@@ -297,6 +297,13 @@ dialog.picker::backdrop{background:rgba(10,15,30,.55)}
 .cd-name{font-family:var(--f-display);font-weight:700;font-size:1.05rem}
 .my-courses{display:flex;gap:6px;flex-wrap:wrap}
 .formula .txt{font-size:.88rem}
+.qz-setup{display:flex;flex-direction:column;gap:14px}
+.qz-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.qz-row > span:first-child{min-width:120px;font-weight:700;font-size:.9rem}
+.qz-stats{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.qz-done{font-family:var(--f-display);font-weight:700}
+.btn.quiz-btn{border-color:var(--accent);color:var(--accent)}
+.tool-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mode{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
 .mode b{font-family:var(--f-display);font-size:1rem}
@@ -578,10 +585,13 @@ nav.tabs .s{display:none}
       <div id="key-status" class="notice" hidden></div>
     </div>
     <div class="panel">
-      <label class="field" for="model">AI-modell
-        <select id="model"></select>
-      </label>
-      <p class="lede" style="margin:0">Välj helst en modell med ”flash” i namnet. De är snabba och ingår i gratisnivån. Listan fylls i automatiskt när du sparar nyckeln.</p>
+      <details>
+        <summary style="cursor:pointer;font-weight:700">Avancerat: välj AI-modell själv</summary>
+        <label class="field" for="model" style="margin-top:10px">AI-modell
+          <select id="model"></select>
+        </label>
+        <p class="lede" style="margin:6px 0 0">Låt stå på Automatiskt. Då används Googles vanliga Flash-modell, och appen byter bara om den inte fungerar.</p>
+      </details>
     </div>
     <div class="panel">
       <b>Mina kurser</b>
@@ -722,7 +732,9 @@ function renderMd(el, src, { inline = false, math = true } = {}){
 /* ---------- Google Gemini ---------- */
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 let apiKey = store.get('pr_key') || '';
-let model = store.get('pr_model') || 'gemini-2.5-flash';
+// Standard: Googles alias som alltid pekar på senaste vanliga Flash-modellen. Andra modeller provas bara om den inte svarar.
+const DEFAULT_MODEL = 'gemini-flash-latest';
+let model = store.get('pr_model_manual') || store.get('pr_model_fallback') || DEFAULT_MODEL;
 let db = null, uid = null;
 const imgLimits = { maxCount: 10 };
 let useSearch = !!store.get('pr_search');
@@ -730,7 +742,7 @@ function errCopy(e){
   switch (e && e.code) {
     case 'no_key': return 'Du behöver lägga in din gratis Gemini-nyckel under Inställningar först.';
     case 'bad_key': return 'Google godkände inte nyckeln. Kolla under Inställningar att du kopierat hela nyckeln.';
-    case 'bad_model': return 'AI-modellen finns inte längre. Välj en annan modell under Inställningar.';
+    case 'bad_model': return 'AI:n svarar inte just nu. Gå till Inställningar och tryck Spara och testa, så hittar appen en modell som fungerar.';
     case 'rate_limited': {
       const u = getUsage(), now = Date.now();
       if (u.blockedModel === model && u.blockKind === 'day' && u.blockedUntil > now) return `Dagens gratisgräns är slut för ${model}. Den nollställs om ${fmtDur((u.blockedUntil - now) / 1000)}. Du kan också prova en annan modell under Inställningar.`;
@@ -845,10 +857,7 @@ async function geminiAuto(input, opts = {}){
     if (!e || e.code !== 'bad_model' || e.text) throw e;
     let names = store.get('pr_models') || [];
     try { names = await loadModels(); store.set('pr_models', names); } catch {}
-    const rest = names.filter(n => n !== model);
-    if (!rest.length) throw e;
-    model = rankModels(rest)[0];
-    await findWorkingModel(rest);
+    await findWorkingModel(names, null, model);
     fillModels(names);
     return gemini(input, opts);
   }
@@ -972,10 +981,12 @@ function keyStatus(t, bad){ const s = $('#key-status'); s.hidden = !t; s.classNa
 function fillModels(names){
   const sel = $('#model');
   sel.innerHTML = '';
+  const auto = document.createElement('option'); auto.value = ''; auto.textContent = 'Automatiskt (rekommenderas)'; sel.append(auto);
+  const manual = store.get('pr_model_manual') || '';
   const all = names.slice();
-  if (!all.includes(model)) all.unshift(model);
+  if (manual && !all.includes(manual)) all.unshift(manual);
   all.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.append(o); });
-  sel.value = model;
+  sel.value = manual;
 }
 const verNum = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
 async function loadModels(){
@@ -994,8 +1005,8 @@ function rankModels(names){
   return names.slice().sort((a, b) => score(b) - score(a));
 }
 // Provar modeller i tur och ordning tills en svarar. Hoppar över borttagna modeller och modeller utan gratiskvot.
-async function findWorkingModel(names, onTry){
-  const order = [model, ...rankModels(names).filter(n => n !== model)].slice(0, 8);
+async function findWorkingModel(names, onTry, exclude){
+  const order = [...new Set([DEFAULT_MODEL, model, ...rankModels(names)])].filter(n => n && n !== exclude).slice(0, 8);
   let lastErr = null;
   for (const n of order) {
     if (onTry) onTry(n);
@@ -1005,7 +1016,8 @@ async function findWorkingModel(names, onTry){
     try {
       await gemini('Svara bara med ordet: OK', { signal: ctl.signal });
       clearTimeout(timer);
-      store.set('pr_model', n);
+      if (n !== store.get('pr_model_manual')) store.set('pr_model_manual', '');
+      store.set('pr_model_fallback', n === DEFAULT_MODEL ? '' : n);
       return n;
     } catch (e) {
       clearTimeout(timer);
@@ -1017,7 +1029,13 @@ async function findWorkingModel(names, onTry){
 }
 $('#key').value = apiKey;
 fillModels(store.get('pr_models') || []);
-$('#model').addEventListener('change', e => { model = e.target.value; store.set('pr_model', model); keyStatus('Modellen är bytt till ' + model + '.'); renderUsage(); });
+$('#model').addEventListener('change', e => {
+  const v = e.target.value;
+  store.set('pr_model_manual', v);
+  model = v || store.get('pr_model_fallback') || DEFAULT_MODEL;
+  keyStatus(v ? 'Modellen är bytt till ' + v + '.' : 'Automatiskt val är på igen.');
+  renderUsage();
+});
 $('#key-save').addEventListener('click', async () => {
   const k = $('#key').value.trim();
   if (!k) { keyStatus('Klistra in nyckeln först.', true); return; }
@@ -1025,13 +1043,12 @@ $('#key-save').addEventListener('click', async () => {
   const btn = $('#key-save'); btn.disabled = true;
   keyStatus('Testar nyckeln...');
   try {
-    const names = await loadModels();
-    if (!names.length) throw { code: 'bad_model', message: 'Google visade inga modeller för nyckeln.' };
-    store.set('pr_models', names);
-    if (!names.includes(model)) model = rankModels(names)[0];
-    const ok = await findWorkingModel(names, n => keyStatus('Testar modellen ' + n + '...'));
+    let names = store.get('pr_models') || [];
+    try { names = await loadModels(); store.set('pr_models', names); } catch (e) { if (e && e.code === 'bad_key') throw e; }
+    if (!store.get('pr_model_manual')) model = DEFAULT_MODEL;
+    const ok = await findWorkingModel(names, n => keyStatus(n === DEFAULT_MODEL ? 'Testar nyckeln...' : 'Standardmodellen svarade inte. Provar ' + n + '...'));
     fillModels(names);
-    keyStatus('Det fungerar! AI:n är redo. Modell: ' + ok + '.');
+    keyStatus('Det fungerar! AI:n är redo.' + (ok !== DEFAULT_MODEL ? ' (Använder ' + ok + '.)' : ''));
   } catch (e) {
     keyStatus(e && e.code === 'bad_model' ? 'Ingen av Googles modeller svarade på din nyckel just nu. Vänta några minuter och tryck Spara och testa igen.' + (e.message ? ' (' + String(e.message).slice(0, 160) + ')' : '') : errCopy(e), true);
   }
@@ -1199,11 +1216,13 @@ function renderCourse(){
   const body = $('#course-body');
   const c = COURSES[activeCourse];
   if (!c) { body.innerHTML = '<div class="empty">Du har inte valt några kurser än. <button class="btn small primary" type="button" data-pick-courses>Välj mina kurser</button></div>'; return; }
+  if (quizState && quizState.course === activeCourse) { renderCourseQuiz(body); return; }
   body.innerHTML = `
     <div class="course-intro">
       <div class="panel"><div class="eyebrow ${c.cls}">Kurs</div><h2 class="${c.cls}">${esc(activeCourse)}</h2><p>${esc(c.intro)}</p>
         <div class="chips"><button class="btn small primary" type="button" data-ask="Gör en pluggplan för 3 veckor inför slutprovet i ${esc(activeCourse)}. Ta med vad jag ska göra varje vecka.">Gör en pluggplan</button>
-        <button class="btn small" type="button" data-ask="Ge mig ett blandat provliknande test i ${esc(activeCourse)} med 6 uppgifter från lätt till svår. Ge inte svaren förrän jag ber om dem.">Testa mig</button></div>
+        <button class="btn small" type="button" data-ask="Ge mig ett blandat provliknande test i ${esc(activeCourse)} med 6 uppgifter från lätt till svår. Ge inte svaren förrän jag ber om dem.">Testa mig</button>
+        <button class="btn small quiz-btn" type="button" data-quiz="all">Quiz på hela kursen</button></div>
       </div>
       <div class="panel"><div class="eyebrow">Tips inför provet</div><ul class="tips">${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
     </div>
@@ -1215,15 +1234,129 @@ function renderCourse(){
         <div class="acts">
           <button class="btn small" type="button" data-ask="Förklara området ”${esc(a.t)}” i ${esc(activeCourse)} från grunden, med ett enkelt exempel och vanliga misstag.">Förklara</button>
           <button class="btn small" type="button" data-ask="Ge mig 3 övningsuppgifter om ”${esc(a.t)}” i ${esc(activeCourse)}, från lätt till svår. Visa lösningarna under en rubrik ”Lösningar” längst ner.">Öva</button>
+          <button class="btn small quiz-btn" type="button" data-quiz="${i}">Quiz</button>
         </div>
       </article>`).join('')}</div>`;
   typeset(body);
 }
 $('#course-select').addEventListener('change', e => {
   activeCourse = e.target.value; store.set('pr_course', activeCourse);
+  if (quizState && quizState.ctl) quizState.ctl.abort();
+  quizState = null;
   renderCourse();
 });
+/* ---------- Quiz per kapitel ---------- */
+let quizState = null;
+const qKey = st => st.course + '|' + st.area;
+function shuffleQ(q){
+  const idx = q.options.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return { ...q, options: idx.map(i => q.options[i]), answer: idx.indexOf(q.answer) };
+}
+function quizPrompt(st){
+  const c = COURSES[st.course];
+  const areas = st.area === 'all' ? c.areas : [c.areas[st.area]];
+  const points = areas.flatMap(a => a.p);
+  const focus = points.slice().sort(() => Math.random() - 0.5).slice(0, 2);
+  const seen = ((store.get('pr_qhist') || {})[qKey(st)] || []).slice(-40);
+  return `Gör ett flervalsquiz på svenska för en gymnasieelev.
+Kurs: ${c.full}.
+${st.area === 'all' ? 'Område: hela kursen, blanda frågor från alla kapitel' : 'Kapitel: ' + areas[0].t}.
+Kapitlets innehåll (håll dig till detta, ta inte med innehåll från andra kurser eller högre kurser):
+${areas.map(a => `- ${a.t}: ${a.p.join(' ')}`).join('\n')}
+Antal frågor: ${st.n}.
+Betygsnivå: ${levels.join(' och ')}, ungefär jämnt fördelat. ${levels.map(l => LV_DESC[l]).join(' ')}
+Variera frågetyperna: begrepp, beräkningar eller tillämpningar, tolkning och resonemang, anpassat efter ämnet. Fyra svarsalternativ med exakt ett rätt. Felalternativen ska vara troliga, vanliga misstag. Förklaringen ska visa varför rätt svar är rätt, och vid beräkningar hur man räknar.
+Lägg lite extra fokus på: ${focus.join(' ')}
+${seen.length ? 'Eleven har redan fått de här frågorna. Ställ INTE dem igen och inte nästan likadana frågor, hitta nya vinklar och nya siffror:\n' + seen.map(q => '- ' + q.slice(0, 160)).join('\n') : ''}
+Variationsnummer: ${Math.floor(Math.random() * 100000)}
+Svara ENDAST med en JSON-array: [{"level": "E" | "C" | "A", "question": "...", "options": ["...", "...", "...", "..."], "answer": 0, "explanation": "..."}]
+Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.`;
+}
+async function startQuiz(){
+  const st = quizState; if (!st) return;
+  if (!apiKey) { st.phase = 'error'; st.err = errCopy({ code: 'no_key' }); renderCourse(); return; }
+  st.phase = 'loading'; st.quiz = {}; st.done = false; st.progress = '';
+  renderCourse();
+  st.ctl = new AbortController();
+  try {
+    const raw = await sampleFn.json(quizPrompt(st), { signal: st.ctl.signal, onText: ({ text }) => { if (quizState === st) { const n = (text.match(/"question"/g) || []).length; const el = $('#qz-progress'); if (el) el.textContent = n ? `${n} av ${st.n} frågor klara...` : 'AI:n tänker ut frågor...'; } } });
+    let qs = normPack({ quiz: Array.isArray(raw) ? raw : (raw && raw.quiz) || [] }).quiz;
+    if (!qs.length) throw { code: 'invalid_json' };
+    qs = qs.map(shuffleQ);
+    const h = store.get('pr_qhist') || {};
+    h[qKey(st)] = [...(h[qKey(st)] || []), ...qs.map(q => q.question)].slice(-80);
+    store.set('pr_qhist', h);
+    st.pk = { quiz: qs };
+    st.phase = 'run';
+  } catch (e) {
+    if (e && e.code === 'cancelled') st.phase = 'setup';
+    else { st.phase = 'error'; st.err = errCopy(e); }
+  }
+  st.ctl = null;
+  if (quizState === st) { renderCourse(); }
+}
+function quizDone(st, right, total){
+  const h = store.get('pr_qstats') || {};
+  const k = qKey(st), pct = Math.round(100 * right / total);
+  const o = h[k] || { n: 0, best: 0 };
+  h[k] = { n: o.n + 1, best: Math.max(o.best, pct), last: pct };
+  store.set('pr_qstats', h);
+  const box = $('#qz-done');
+  if (box) {
+    box.hidden = false;
+    box.querySelector('.qz-done').textContent = `Klart! ${right} av ${total} rätt (${pct} %).` + (pct >= o.best && o.n ? ' Nytt rekord!' : '');
+  }
+}
+function renderCourseQuiz(body){
+  const st = quizState, c = COURSES[st.course];
+  const title = st.area === 'all' ? 'Hela kursen' : c.areas[st.area].t;
+  const stats = (store.get('pr_qstats') || {})[qKey(st)];
+  body.innerHTML = `
+    <div><button class="btn ghost small" type="button" data-qact="back">← Tillbaka till ${esc(c.full)}</button></div>
+    <div class="pack-head"><div class="eyebrow ${c.cls}">Quiz · ${esc(c.full)}</div><h2></h2></div>
+    <div id="qz-body"></div>`;
+  body.querySelector('h2').textContent = title;
+  const qb = body.querySelector('#qz-body');
+  if (st.phase === 'setup' || st.phase === 'error') {
+    qb.innerHTML = `
+      <div class="panel qz-setup">
+        <div class="qz-row"><span>Betygsnivå</span><div class="seg lv-group" role="group" aria-label="Betygsnivå"><span class="lv-label">Nivå</span><button type="button" data-lv="E">E</button><button type="button" data-lv="C">C</button><button type="button" data-lv="A">A</button></div></div>
+        <div class="qz-row"><span>Antal frågor</span><div class="seg" role="group" aria-label="Antal frågor">${[5, 10, 15].map(n => `<button type="button" data-qn="${n}" aria-pressed="${n === st.n}">${n}</button>`).join('')}</div></div>
+        <div class="qz-stats">${stats ? `Du har gjort ${stats.n} quiz här. Bästa resultat: ${stats.best} %. Senaste: ${stats.last} %.` : 'Du har inte gjort något quiz på det här än.'} Frågorna blir nya varje gång.</div>
+        ${st.phase === 'error' ? `<div class="notice bad">${esc(st.err)}</div>` : ''}
+        <div><button class="btn primary" type="button" data-qact="start">Starta quiz</button></div>
+      </div>`;
+    renderLevels();
+  } else if (st.phase === 'loading') {
+    qb.innerHTML = `<div class="progress panel"><b>Skapar ${st.n} nya frågor</b><div class="bar"><i></i></div><small class="lede" style="margin:0" id="qz-progress">AI:n tänker ut frågor...</small><div><button class="btn small" type="button" data-qact="stop">Avbryt</button></div></div>`;
+  } else {
+    const wrap = document.createElement('div');
+    qb.append(wrap);
+    renderQuiz(wrap, st.pk, st, () => renderCourse(), (r, t) => quizDone(st, r, t));
+    const done = document.createElement('div'); done.className = 'panel'; done.id = 'qz-done'; done.hidden = !st.done;
+    done.innerHTML = '<div class="qz-done"></div><div class="key-row"><button class="btn primary" type="button" data-qact="start">Nytt quiz med nya frågor</button><button class="btn" type="button" data-qact="setup">Ändra nivå eller antal</button></div>';
+    qb.append(done);
+    if (st.done) { const r = Object.entries(st.quiz).filter(([i, a]) => st.pk.quiz[i] && st.pk.quiz[i].answer === a).length; done.querySelector('.qz-done').textContent = `Klart! ${r} av ${st.pk.quiz.length} rätt.`; }
+  }
+}
 $('#course-body').addEventListener('click', e => {
+  const qz = e.target.closest('[data-quiz]');
+  if (qz) {
+    quizState = { course: activeCourse, area: qz.dataset.quiz === 'all' ? 'all' : Number(qz.dataset.quiz), phase: 'setup', n: store.get('pr_qn') || 10, quiz: {} };
+    renderCourse(); window.scrollTo(0, 0); return;
+  }
+  const qn = e.target.closest('[data-qn]');
+  if (qn && quizState) { quizState.n = Number(qn.dataset.qn); store.set('pr_qn', quizState.n); $$('[data-qn]').forEach(b => b.setAttribute('aria-pressed', String(b === qn))); return; }
+  const qa = e.target.closest('[data-qact]');
+  if (qa && quizState) {
+    const a = qa.dataset.qact;
+    if (a === 'back') { if (quizState.ctl) quizState.ctl.abort(); quizState = null; renderCourse(); window.scrollTo(0, 0); }
+    else if (a === 'start') { startQuiz(); window.scrollTo(0, 0); }
+    else if (a === 'stop') { if (quizState.ctl) quizState.ctl.abort(); }
+    else if (a === 'setup') { quizState.phase = 'setup'; renderCourse(); window.scrollTo(0, 0); }
+    return;
+  }
   const b = e.target.closest('[data-ask]'); if (!b) return;
   chatCourse = activeCourse; renderCourseChips();
   go('fraga');
@@ -1325,13 +1458,45 @@ Regler:
 - Avsluta med en kort rad "**Testa dig själv:** ..." med en liknande fråga (utan svar).
 - Om eleven skickar en bild på en uppgift: skriv först kort av uppgiften så att eleven ser att du läst rätt.
 - Om något är otydligt, gör ett rimligt antagande och säg vad du antog.
-- I språk- och textkurser (t.ex. svenska): ge konkret respons på struktur, innehåll, språk och källhantering, med exempel och förbättringsförslag. Skriv inte hela inlämningsuppgifter åt eleven. Hjälp med disposition, exempelstycken och respons så att eleven skriver själv.
+- Du gör gärna studiematerial åt eleven: förklaringar, sammanfattningar, övningar och presentationer att plugga på. Det enda du inte gör är att skriva färdiga texter som eleven ska lämna in som sina egna, till exempel en uppsats i svenska. Där hjälper du med disposition, exempelstycken och konkret respons på struktur, innehåll, språk och källor.
+- Appen har egna verktyg för bildspel och dokument. Om eleven ber om en presentation, slides, ett bildspel eller en lektion: skriv 1–2 meningar om vad den kommer att ta upp och avsluta med en egen rad exakt så här: [[SKAPA:lesson|ämne]]. Om eleven ber om ett dokument, en studieguide, instuderingsfrågor, ett formelblad eller en sammanfattning att ladda ner: avsluta på samma sätt med [[SKAPA:doc|ämne|typ]] där typ är studieguide, sammanfattning, fragor, formler eller disposition. Skriv då inte ut hela innehållet i chatten.
 - Håll en vänlig, uppmuntrande ton utan att vara överdriven. Var koncis.`;
-  if (chatMode === 'hint') r += `\nLÄGE: BARA LEDTRÅDAR. Ge INTE hela lösningen. Ge bara nästa lilla ledtråd eller en fråga som hjälper eleven framåt och be eleven försöka själv. Ge hela lösningen bara om eleven uttryckligen ber om den.`;
+  if (chatMode === 'hint') r += `\nLÄGE: BARA LEDTRÅDAR. Ge INTE hela lösningen. Ge bara nästa lilla ledtråd eller en fråga som hjälper eleven framåt och be eleven försöka själv. Ge hela lösningen bara om eleven uttryckligen ber om den. (Detta gäller uppgifter, inte när eleven ber om studiematerial som presentationer eller sammanfattningar.)`;
   r += '\n' + levelText();
-  if (COURSES[chatCourse]) r += `\nKurs just nu: ${COURSES[chatCourse].full}. Håll dig på den kursens nivå.`;
+  if (COURSES[chatCourse]) {
+    const c = COURSES[chatCourse];
+    r += `\nKurs just nu: ${c.full}. Håll dig på den kursens nivå.\nKursens innehåll (håll dig till detta och blanda inte in innehåll från andra kurser eller högre kurser):\n` + c.areas.map(a => `- ${a.t}: ${a.p.join(' ')}`).join('\n');
+  } else if (myCourses.length) {
+    r += `\nElevens kurser och deras huvudområden (blanda inte ihop kurserna):\n` + myCourses.map(n => `- ${COURSES[n].full}: ${COURSES[n].areas.map(a => a.t).join(', ')}`).join('\n');
+  }
   if (chatCtx) r += `\n\nEleven pluggar just nu på detta material (pluggpaketet "${chatCtx.title}"). Utgå från det när det passar:\n${chatCtx.text.slice(0, 12000)}`;
   return r;
+}
+function parseTool(t){
+  const m = String(t).match(/\[\[SKAPA:(lesson|doc)\|([^|\]]+)(?:\|([a-zåäö]+))?\]\]/i);
+  return m ? { kind: m[1].toLowerCase(), topic: m[2].trim(), type: (m[3] || '').toLowerCase() } : null;
+}
+function stripTool(t){ return String(t).replace(/\[\[SKAPA:[^\]]*\]\]/gi, '').replace(/\[\[SKAPA[^\n]*$/i, '').replace(/\[\[[A-Za-z:]*$/, '').replace(/\[\[?$/, '').trimEnd(); }
+function addToolButton(out, tool){
+  const box = document.createElement('div'); box.className = 'tool-cta';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary';
+  b.textContent = tool.kind === 'lesson' ? 'Skapa lektionen nu' : 'Skapa dokumentet nu';
+  const s = document.createElement('span'); s.className = 'gtip';
+  s.textContent = tool.kind === 'lesson' ? `Lektion om ”${tool.topic}” med 10–14 bilder. Kan laddas ner som PowerPoint.` : `Dokument om ”${tool.topic}”. Kan laddas ner som Word-fil.`;
+  b.onclick = () => runTool(tool);
+  box.append(b, s);
+  out.parentElement.append(box);
+}
+function runTool(tool){
+  if (!apiKey) { go('installningar'); return; }
+  makeMode = tool.kind; store.set('pr_make_mode', makeMode); renderMakeMode();
+  $('#pk-focus').value = tool.topic;
+  if (tool.kind === 'doc' && DOC_TYPES[tool.type]) $('#doc-type').value = tool.type;
+  const pc = COURSES[chatCourse];
+  $('#pk-course').value = pc ? pc.full : 'auto';
+  if (!$('#pk-course').value) $('#pk-course').value = 'auto';
+  go('skapa'); renderFiles();
+  if (!makeCtl) makeOther();
 }
 function setBusy(b){
   $('#send').hidden = b; $('#stop').hidden = !b; $('#q').disabled = b;
@@ -1362,7 +1527,7 @@ async function send(text){
   chatCtl = new AbortController();
   setBusy(true);
   let last = 0, timer = null;
-  const paint = t => renderMd(out, t, { math: false });
+  const paint = t => renderMd(out, stripTool(t), { math: false });
   try {
     const opts = { cache: false, signal: chatCtl.signal, onText: ({ text }) => {
       const now = Date.now();
@@ -1373,9 +1538,11 @@ async function send(text){
     opts.search = useSearch;
     const res = await sampleFn(input, opts);
     clearTimeout(timer);
-    renderMd(out, res.text + (res.truncated ? '\n\n*Svaret blev avklippt. Be om fortsättningen.*' : ''));
+    const tool = parseTool(res.text), clean = stripTool(res.text) || (tool ? 'Jag gör det åt dig.' : res.text);
+    renderMd(out, clean + (res.truncated ? '\n\n*Svaret blev avklippt. Be om fortsättningen.*' : ''));
+    if (tool) addToolButton(out, tool);
     addExtras(out, res.sources, text);
-    turns.push({ role: 'assistant', content: res.text });
+    turns.push({ role: 'assistant', content: clean });
   } catch (e) {
     clearTimeout(timer);
     if (e && e.text) { renderMd(out, e.text); turns.push({ role: 'assistant', content: e.text }); }
@@ -2197,17 +2364,18 @@ function renderPackBody(){
     w.append(ol); b.append(w); typeset(w);
   }
 }
-function renderQuiz(b, pk){
+function renderQuiz(b, pk, st = packView, rerender = renderPackBody, onDone = null){
   const w = document.createElement('div'); w.className = 'quiz';
   const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap';
   const sc = document.createElement('span'); sc.className = 'score';
   const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'btn small'; rs.textContent = 'Börja om';
-  rs.onclick = () => { packView.quiz = {}; renderPackBody(); };
+  rs.onclick = () => { st.quiz = {}; st.done = false; rerender(); };
   head.append(sc, rs); w.append(head);
   const sugg = document.createElement('div'); sugg.className = 'notice'; sugg.hidden = true; w.append(sugg);
   const updScore = () => {
-    const ent = Object.entries(packView.quiz);
+    const ent = Object.entries(st.quiz);
     const right = ent.filter(([i, a]) => pk.quiz[i] && pk.quiz[i].answer === a).length;
+    if (onDone && !st.done && ent.length === pk.quiz.length) { st.done = true; onDone(right, pk.quiz.length); }
     const per = {};
     ent.forEach(([i, a]) => { const q = pk.quiz[i]; const l = q && normLv(q.level); if (!l) return; const o = per[l] = per[l] || { r: 0, n: 0 }; o.n++; if (q.answer === a) o.r++; });
     const parts = LEVELS.filter(l => per[l]).map(l => `${l}: ${per[l].r}/${per[l].n}`);
@@ -2243,7 +2411,7 @@ function renderQuiz(b, pk){
     const opts = document.createElement('div'); opts.className = 'opts';
     const ex = document.createElement('div'); ex.className = 'expl md'; ex.hidden = true; ex.innerHTML = mdHTML(q.explanation);
     const paint = () => {
-      const a = packView.quiz[i];
+      const a = st.quiz[i];
       $$('.opt', opts).forEach((o, j) => {
         o.disabled = a !== undefined;
         o.classList.toggle('right', a !== undefined && j === q.answer);
@@ -2256,7 +2424,7 @@ function renderQuiz(b, pk){
       const l = document.createElement('span'); l.className = 'l'; l.textContent = 'ABCDEF'[j];
       const s = document.createElement('span'); s.className = 'md'; s.innerHTML = mdHTML(o, true);
       btn.append(l, s);
-      btn.onclick = () => { packView.quiz[i] = j; paint(); updScore(); };
+      btn.onclick = () => { st.quiz[i] = j; paint(); updScore(); };
       opts.append(btn);
     });
     d.append(n, qt, opts, ex); w.append(d); paint();
