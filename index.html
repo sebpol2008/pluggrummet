@@ -282,6 +282,27 @@ details.ex summary{cursor:pointer;font-weight:700;color:var(--accent);margin-top
 @media (max-width:640px){.usage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .panel > * + *{margin-top:8px}
 footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
+.sheet-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem;display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.sheet-btn .sig{font-family:var(--f-display);font-size:1.05rem;line-height:1}
+.sheet-btn[aria-expanded="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+aside.sheet{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:30;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+.sheet-head{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheet-head .row{display:flex;gap:8px;align-items:center}
+.sheet-head h2{font-size:1.2rem;flex:1}
+.sheet-head input{border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:7px 10px}
+.sheet-body{overflow:auto;padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px));flex:1}
+.sheet-sec h3{font-size:.75rem;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:16px 0 4px}
+.sheet-row{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:7px 4px;border-radius:6px;cursor:copy;min-height:0}
+.sheet-row:hover{background:var(--surface-2)}
+.sheet-row .lbl{font-size:.84rem;color:var(--muted)}
+.sheet-row .val{font-size:.95rem;min-width:0;overflow-wrap:anywhere}
+.sheet-hint{font-size:.78rem;color:var(--muted);margin:0}
+@media (min-width:1180px){ body.sheet-open{padding-right:400px} }
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:60;box-shadow:var(--shadow)}
+.msg.ai .who{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.copy-btn{border:0;background:transparent;color:var(--muted);font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:6px;font-family:var(--f-body);text-transform:none;letter-spacing:0;min-height:0}
+.copy-btn:hover{color:var(--ink);background:var(--surface-2)}
+@media (max-width:640px){ .sheet-btn .txt{display:none} }
 .mini-select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem;max-width:100%;min-height:34px}
 .course-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .course-bar .field{flex:1;min-width:200px}
@@ -417,6 +438,7 @@ nav.tabs .s{display:none}
   <div class="wrap">
     <div class="brand"><b><span>Pluggrummet</span></b><small id="brand-sub"></small></div>
     <a href="#installningar" class="usage-pill" id="usage-pill" hidden title="Se din användning"></a>
+    <button type="button" class="sheet-btn" id="sheet-btn" aria-expanded="false" aria-controls="sheet" title="Visa formelbladet vid sidan om"><span class="sig">Σ</span><span class="txt">Formelblad</span></button>
     <nav class="tabs" aria-label="Sidor">
       <a href="#fraga" data-v="fraga">Fråga<span class="l"> AI</span></a>
       <a href="#skapa" data-v="skapa">Skapa</a>
@@ -427,6 +449,15 @@ nav.tabs .s{display:none}
   </div>
 </header>
 
+<aside class="sheet" id="sheet" hidden aria-labelledby="sheet-title">
+  <div class="sheet-head">
+    <div class="row"><h2 id="sheet-title">Formelblad</h2><button class="btn small" type="button" id="sheet-close">Stäng</button></div>
+    <select id="sheet-course" class="mini-select" aria-label="Kurs"></select>
+    <input id="sheet-search" type="search" placeholder="Sök, t.ex. pH, derivata eller kraft" aria-label="Sök i formelbladet">
+    <p class="sheet-hint">Tryck på en rad för att kopiera den.</p>
+  </div>
+  <div class="sheet-body" id="sheet-body"></div>
+</aside>
 <main class="wrap">
   <div id="ai-off" class="notice bad" hidden></div>
 
@@ -708,7 +739,7 @@ let mjQ = Promise.resolve();
 const mjPending = new Set();
 function typeset(el){
   if (window.MathJax && MathJax.typesetPromise) {
-    mjQ = mjQ.then(() => { if (MathJax.typesetClear) MathJax.typesetClear([el]); return MathJax.typesetPromise([el]); }).catch(() => {});
+    mjQ = mjQ.then(() => { if (MathJax.typesetClear) MathJax.typesetClear([el]); return MathJax.typesetPromise([el]); }).then(tagMath).catch(() => {});
   } else mjPending.add(el);
 }
 window.__mjFlush = () => { mjPending.forEach(el => { if (el.isConnected) typeset(el); }); mjPending.clear(); };
@@ -725,6 +756,55 @@ function mdHTML(src, inline){
   }
   return html.replace(/XQMATH(\d+)QX/g, (_, i) => esc(maths[+i]));
 }
+// Kom ihåg originalformeln för varje renderad formel, så att den går att kopiera.
+function tagMath(){
+  try {
+    for (const item of MathJax.startup.document.math) {
+      const n = item.typesetRoot;
+      if (n && n.dataset && !n.dataset.tex) { n.dataset.tex = item.math; if (item.display) n.dataset.disp = '1'; }
+    }
+  } catch {}
+}
+document.addEventListener('copy', e => {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+  const r = sel.getRangeAt(0);
+  const anc = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement;
+  const inside = anc && anc.closest && anc.closest('mjx-container');
+  let text;
+  if (inside) text = inside.dataset.tex ? texToPlain(inside.dataset.tex) : '';
+  else {
+    const frag = r.cloneContents();
+    const ms = frag.querySelectorAll('mjx-container');
+    if (!ms.length) return;
+    ms.forEach(m => m.replaceWith(document.createTextNode(m.dataset.tex ? (m.dataset.disp ? '\n' + texToPlain(m.dataset.tex) + '\n' : texToPlain(m.dataset.tex)) : '')));
+    frag.querySelectorAll('.lbl').forEach(n => { if (n.textContent.trim()) n.append(': '); });
+    frag.querySelectorAll('p,li,h1,h2,h3,h4,div,tr,br,.sheet-row').forEach(n => n.after(document.createTextNode('\n')));
+    const d = document.createElement('div'); d.append(frag);
+    text = d.textContent;
+  }
+  if (!text) return;
+  e.clipboardData.setData('text/plain', text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim());
+  e.preventDefault();
+});
+function toast(m){
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = m;
+  document.body.append(t); setTimeout(() => t.remove(), 1600);
+}
+function copyText(t){
+  const done = () => toast('Kopierat!');
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.append(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch { toast('Kunde inte kopiera. Markera texten och kopiera själv.'); }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fallback); else fallback();
+}
+function setCopy(mdEl, text){
+  const b = mdEl.parentElement && mdEl.parentElement.querySelector('.copy-btn'); if (!b) return;
+  b.hidden = false; b.onclick = () => copyText(plain(text));
+}
 function renderMd(el, src, { inline = false, math = true } = {}){
   el.innerHTML = mdHTML(src, inline);
   if (math) typeset(el);
@@ -734,10 +814,10 @@ function renderMd(el, src, { inline = false, math = true } = {}){
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 let apiKey = store.get('pr_key') || '';
 // Standard: Googles alias som alltid pekar på senaste vanliga Flash-modellen. Andra modeller provas bara om den inte svarar.
-const DEFAULT_MODEL = 'gemini-flash-latest';
-// Snabb och lätt modell för quizfrågor. Om den inte fungerar används standardmodellen.
-const FAST_MODEL = 'gemini-flash-lite-latest';
-let model = store.get('pr_model_manual') || store.get('pr_model_fallback') || DEFAULT_MODEL;
+// Appen använder ALLTID den här modellen. Bara om den inte svarar provas reserven och sedan andra modeller.
+const DEFAULT_MODEL = 'gemini-3.6-flash';
+const BACKUP_MODEL = 'gemini-flash-latest';
+let model = store.get('pr_model_manual') || DEFAULT_MODEL;
 let db = null, uid = null;
 const imgLimits = { maxCount: 10 };
 let useSearch = !!store.get('pr_search');
@@ -768,6 +848,7 @@ function mapErr(status, j){
   if (status === 429 || st === 'RESOURCE_EXHAUSTED') return { code: 'rate_limited', message: msg };
   if (/api key|api_key/i.test(msg) || status === 401) return { code: 'bad_key', message: msg };
   if (status === 404 || st === 'NOT_FOUND') return { code: 'bad_model', message: msg };
+  if (status === 400 && /model/i.test(msg) && /not found|not supported|unknown|invalid|does not exist/i.test(msg)) return { code: 'bad_model', message: msg };
   if (status === 413 || /too large|exceeds the maximum/i.test(msg)) return { code: 'too_large', message: msg };
   if (status === 400 && /google_search|grounding|search/i.test(msg)) return { code: 'search_unavailable', message: msg };
   if (status === 403) return { code: 'bad_key', message: msg };
@@ -1018,7 +1099,7 @@ function rankModels(names){
 }
 // Provar modeller i tur och ordning tills en svarar. Hoppar över borttagna modeller och modeller utan gratiskvot.
 async function findWorkingModel(names, onTry, exclude){
-  const order = [...new Set([DEFAULT_MODEL, model, ...rankModels(names)])].filter(n => n && n !== exclude).slice(0, 8);
+  const order = [...new Set([DEFAULT_MODEL, BACKUP_MODEL, model, ...rankModels(names)])].filter(n => n && n !== exclude).slice(0, 8);
   let lastErr = null;
   for (const n of order) {
     if (onTry) onTry(n);
@@ -1029,7 +1110,7 @@ async function findWorkingModel(names, onTry, exclude){
       await gemini('Svara bara med ordet: OK', { signal: ctl.signal });
       clearTimeout(timer);
       if (n !== store.get('pr_model_manual')) store.set('pr_model_manual', '');
-      store.set('pr_model_fallback', n === DEFAULT_MODEL ? '' : n);
+      // Reserven gäller bara tills appen startas om. Nästa gång provas gemini-3.6-flash först igen.
       return n;
     } catch (e) {
       clearTimeout(timer);
@@ -1044,7 +1125,7 @@ fillModels(store.get('pr_models') || []);
 $('#model').addEventListener('change', e => {
   const v = e.target.value;
   store.set('pr_model_manual', v);
-  model = v || store.get('pr_model_fallback') || DEFAULT_MODEL;
+  model = v || DEFAULT_MODEL;
   keyStatus(v ? 'Modellen är bytt till ' + v + '.' : 'Automatiskt val är på igen.');
   renderUsage();
 });
@@ -1316,7 +1397,7 @@ async function startQuiz(){
   const tick = setInterval(() => { const el = $('#qz-progress'); if (el && quizState === st && st.phase === 'loading') el.textContent = `AI:n skriver frågor... ${Math.round((Date.now() - st.t0) / 1000)} s`; }, 1000);
   try {
     let r;
-    try { r = await gemini(prompt, { signal: st.ctl.signal, onText, model: FAST_MODEL, noThink: true }); }
+    try { r = await gemini(prompt, { signal: st.ctl.signal, onText, noThink: true }); }
     catch (e) {
       if (e && e.code === 'cancelled') throw e;
       if (st.pk.quiz.length) throw e;
@@ -1491,7 +1572,7 @@ function addUserBubble(text, nImgs){
 function addAiBubble(){
   const d = document.createElement('div');
   d.className = 'msg ai';
-  d.innerHTML = '<div class="who">AI-lärare</div><div class="md"><span class="thinking">Tänker</span></div>';
+  d.innerHTML = '<div class="who"><span>AI-lärare</span><button type="button" class="copy-btn" hidden>Kopiera svaret</button></div><div class="md"><span class="thinking">Tänker</span></div>';
   $('#msgs').append(d);
   return d.querySelector('.md');
 }
@@ -1499,7 +1580,7 @@ function renderChat(){
   $('#msgs').innerHTML = '';
   turns.forEach(t => {
     if (t.role === 'user') addUserBubble(t.display || t.content.replace(/\n\n\[Jag har bifogat.*\]$/s, ''), t.imgs || 0);
-    else renderMd(addAiBubble(), t.content);
+    else { const o = addAiBubble(); renderMd(o, t.content); setCopy(o, t.content); }
   });
   renderStarters();
 }
@@ -1596,6 +1677,7 @@ async function send(text){
     clearTimeout(timer);
     const tool = parseTool(res.text), clean = stripTool(res.text) || (tool ? 'Jag gör det åt dig.' : res.text);
     renderMd(out, clean + (res.truncated ? '\n\n*Svaret blev avklippt. Be om fortsättningen.*' : ''));
+    setCopy(out, clean);
     if (tool) addToolButton(out, tool);
     addExtras(out, res.sources, text);
     turns.push({ role: 'assistant', content: clean });
@@ -2289,13 +2371,19 @@ document.addEventListener('keydown', e => {
 /* ---------- Export till PowerPoint och Word ---------- */
 const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', omega: 'ω', Omega: 'Ω', Phi: 'Φ', phi: 'φ', varphi: 'φ', epsilon: 'ε' };
 function texToPlain(t){
-  let x = t;
+  let x = String(t).replace(/\\left|\\right/g, '').replace(/\\[dt]frac/g, '\\frac').replace(/\\big|\\Big/g, '');
   for (let k = 0; k < 5; k++) x = x.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\ce\{([^{}]*)\}/g, '$1').replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1');
   x = x.replace(/<->|<=>/g, '⇌').replace(/->/g, '→')
     .replace(/\\cdot/g, '·').replace(/\\times/g, '×').replace(/\\pm/g, '±').replace(/\\approx/g, '≈').replace(/\\neq/g, '≠').replace(/\\leq?/g, '≤').replace(/\\geq?/g, '≥')
     .replace(/\\(?:Rightarrow|implies)/g, '⇒').replace(/\\rightarrow|\\to/g, '→').replace(/\\infty/g, '∞').replace(/\\int/g, '∫').replace(/\\lim/g, 'lim').replace(/\\sum/g, 'Σ').replace(/\\(?:sin|cos|tan|ln|lg|log)/g, m => m.slice(1))
     .replace(/\\([A-Za-z]+)/g, (m, w) => GREEK[w] || '').replace(/\\[,;!: ]/g, ' ').replace(/\\left|\\right/g, '')
     .replace(/\^\{([^{}]*)\}/g, '^($1)').replace(/_\{([^{}]*)\}/g, '_$1').replace(/[{}]/g, '');
+  const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '+': '⁺' };
+  const SUB = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+  x = x.replace(/√\(([^()\s+\-·×=±]+)\)/g, '√$1').replace(/\(([^()\s+\-·×=±]+)\)(?=\/)/g, '$1').replace(/\/\(([^()\s+\-·×=±]+)\)/g, '/$1')
+    .replace(/\^\((-?\d+)\)/g, (m, d) => [...d].map(ch => SUP[ch]).join(''))
+    .replace(/\^([0-9])(?![0-9])/g, (m, d) => SUP[d])
+    .replace(/_([0-9])(?![0-9])/g, (m, d) => SUB[d]);
   return x.replace(/\s+/g, ' ').trim();
 }
 function plain(s){
@@ -2612,6 +2700,96 @@ $('#import-input').addEventListener('change', async e => {
   }
 });
 
+/* ---------- Formelblad per kurs ---------- */
+// Skrivna för appen utifrån kursernas innehåll. Kontrollera alltid mot formelbladet ni får använda på proven.
+const SHEETS = {
+  'Matte 3c': [
+    ['Algebra', [['Kvadreringsregler', R`(a\pm b)^2 = a^2 \pm 2ab + b^2`], ['Konjugatregeln', R`(a+b)(a-b) = a^2 - b^2`], ['pq-formeln', R`x = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q}`], ['Faktorsatsen', R`f(a) = 0 \iff (x-a) \text{ är en faktor}`]]],
+    ['Potenser och logaritmer', [['Potenslagar', R`a^x a^y = a^{x+y},\ \frac{a^x}{a^y} = a^{x-y}`], ['', R`(a^x)^y = a^{xy},\ a^{-x} = \frac{1}{a^x}`], ['Rötter', R`a^{1/n} = \sqrt[n]{a}`], ['10-logaritm', R`y = 10^x \iff x = \lg y`], ['Naturlig logaritm', R`y = e^x \iff x = \ln y`], ['Byte av bas', R`a^x = e^{x\ln a}`], ['Logaritmlagar', R`\lg(xy) = \lg x + \lg y`], ['', R`\lg\frac{x}{y} = \lg x - \lg y,\ \lg x^p = p\lg x`]]],
+    ['Räta linjen', [['Lutning', R`k = \frac{y_2 - y_1}{x_2 - x_1}`], ['Ekvation', R`y = kx + m`], ['Parallella linjer', R`k_1 = k_2`], ['Vinkelräta linjer', R`k_1 \cdot k_2 = -1`]]],
+    ['Derivata', [['Definition', R`f'(a) = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h}`], ['Konstant', R`D(k) = 0`], ['Potens', R`D(x^n) = nx^{n-1}`], ['e-funktion', R`D(e^{kx}) = ke^{kx}`], ['Annan bas', R`D(a^x) = a^x \ln a`], ['Bråk', R`D\left(\frac{1}{x}\right) = -\frac{1}{x^2}`], ['Rot', R`D(\sqrt{x}) = \frac{1}{2\sqrt{x}}`], ['Tangent', R`y - f(a) = f'(a)(x - a)`], ['Stationär punkt', R`f'(x) = 0`], ['Max / min', R`f''(x) < 0 \text{ max},\ f''(x) > 0 \text{ min}`]]],
+    ['Integraler', [['Potens', R`\int x^n\,dx = \frac{x^{n+1}}{n+1} + C`], ['Konstant', R`\int k\,dx = kx + C`], ['e-funktion', R`\int e^{kx}\,dx = \frac{e^{kx}}{k} + C`], ['Bestämd integral', R`\int_a^b f(x)\,dx = F(b) - F(a)`], ['Area mellan kurvor', R`\int_a^b \big(f(x) - g(x)\big)\,dx`]]],
+    ['Trigonometri', [['Enhetscirkeln', R`\cos v = x,\ \sin v = y`], ['Tangens', R`\tan v = \frac{\sin v}{\cos v}`], ['Trigonometriska ettan', R`\sin^2 v + \cos^2 v = 1`], ['Supplementvinkel', R`\sin(180^\circ - v) = \sin v`], ['', R`\cos(180^\circ - v) = -\cos v`], ['Sinussatsen', R`\frac{\sin A}{a} = \frac{\sin B}{b} = \frac{\sin C}{c}`], ['Cosinussatsen', R`c^2 = a^2 + b^2 - 2ab\cos C`], ['Areasatsen', R`T = \frac{ab\sin C}{2}`]]],
+    ['Exakta värden', [['30°', R`\sin = \tfrac{1}{2},\ \cos = \tfrac{\sqrt{3}}{2},\ \tan = \tfrac{1}{\sqrt{3}}`], ['45°', R`\sin = \cos = \tfrac{1}{\sqrt{2}},\ \tan = 1`], ['60°', R`\sin = \tfrac{\sqrt{3}}{2},\ \cos = \tfrac{1}{2},\ \tan = \sqrt{3}`], ['0° och 90°', R`\sin 0^\circ = 0,\ \sin 90^\circ = 1`]]]
+  ],
+  'Fysik 2': [
+    ['Konstanter', [['Tyngdacceleration', R`g = 9{,}82\ \text{m/s}^2`], ['Gravitationskonstanten', R`G = 6{,}67\cdot10^{-11}\ \text{Nm}^2/\text{kg}^2`], ['Ljusfarten', R`c = 3{,}00\cdot10^{8}\ \text{m/s}`], ['Elementarladdningen', R`e = 1{,}602\cdot10^{-19}\ \text{C}`], ['Plancks konstant', R`h = 6{,}626\cdot10^{-34}\ \text{Js}`], ['Coulombs konstant', R`k = 8{,}99\cdot10^{9}\ \text{Nm}^2/\text{C}^2`], ['Elektronens massa', R`m_e = 9{,}109\cdot10^{-31}\ \text{kg}`], ['Protonens massa', R`m_p = 1{,}673\cdot10^{-27}\ \text{kg}`], ['Elektronvolt', R`1\ \text{eV} = 1{,}602\cdot10^{-19}\ \text{J}`]]],
+    ['Rörelse och kraft', [['Hastighet', R`v = v_0 + at`], ['Sträcka', R`s = v_0 t + \frac{at^2}{2}`], ['Tidlös', R`v^2 - v_0^2 = 2as`], ['Newtons 2:a lag', R`F = ma`], ['Rörelsemängd', R`p = mv`], ['Impuls', R`F\Delta t = \Delta p`], ['Hookes lag', R`F = kx`]]],
+    ['Energi', [['Rörelseenergi', R`E_k = \frac{mv^2}{2}`], ['Lägesenergi', R`E_p = mgh`], ['Fjäderenergi', R`E_p = \frac{kx^2}{2}`], ['Effekt', R`P = \frac{W}{t}`]]],
+    ['Kaströrelse och cirkelrörelse', [['x-led', R`x = v_0\cos\alpha \cdot t`], ['y-led', R`y = v_0\sin\alpha \cdot t - \frac{gt^2}{2}`], ['Fart i y-led', R`v_y = v_0\sin\alpha - gt`], ['Centripetalacceleration', R`a_c = \frac{v^2}{r}`], ['Centripetalkraft', R`F_c = \frac{mv^2}{r}`], ['Period', R`T = \frac{2\pi r}{v}`]]],
+    ['Gravitation', [['Gravitationslagen', R`F = G\frac{m_1 m_2}{r^2}`], ['Fältstyrka', R`g = \frac{GM}{r^2}`], ['Banfart', R`v = \sqrt{\frac{GM}{r}}`], ['Keplers 3:e lag', R`\frac{T^2}{r^3} = \text{konstant}`]]],
+    ['Svängningar och vågor', [['Frekvens', R`f = \frac{1}{T}`], ['Vågekvationen', R`v = f\lambda`], ['Fjäder', R`T = 2\pi\sqrt{\frac{m}{k}}`], ['Pendel', R`T = 2\pi\sqrt{\frac{l}{g}}`], ['Stående våg (sträng)', R`L = n\frac{\lambda}{2}`], ['Ljudnivå', R`L = 10\lg\frac{I}{I_0},\ I_0 = 10^{-12}\ \text{W/m}^2`]]],
+    ['Elektricitet och magnetism', [['Ohms lag', R`U = RI`], ['Effekt', R`P = UI`], ['Fältstyrka', R`E = \frac{F}{Q}`], ['Homogent fält', R`E = \frac{U}{d}`], ['Coulombs lag', R`F = k\frac{Q_1 Q_2}{r^2}`], ['Arbete i fält', R`W = QU`], ['Kraft på laddning', R`F = QvB`], ['Kraft på ledare', R`F = BIl`], ['Radie i magnetfält', R`r = \frac{mv}{QB}`], ['Magnetiskt flöde', R`\Phi = BA`], ['Induktion', R`e = -N\frac{\Delta\Phi}{\Delta t}`], ['Rörlig ledare', R`e = Blv`], ['Transformator', R`\frac{U_1}{U_2} = \frac{N_1}{N_2}`]]],
+    ['Ljus och kvantfysik', [['Gitter', R`d\sin\theta = k\lambda`], ['Fotonenergi', R`E = hf = \frac{hc}{\lambda}`], ['Fotoeffekten', R`hf = W + E_k`], ['de Broglie', R`\lambda = \frac{h}{p}`], ['Väteatomen', R`E_n = -\frac{13{,}6}{n^2}\ \text{eV}`]]],
+    ['Astrofysik', [['Hubbles lag', R`v = H_0 d`], ['Wiens lag', R`\lambda_{max} T = 2{,}898\cdot10^{-3}\ \text{m K}`], ['Stefan–Boltzmann', R`P = \sigma A T^4,\ \sigma = 5{,}67\cdot10^{-8}`]]]
+  ],
+  'Kemi 1': [
+    ['Konstanter', [['Avogadros konstant', R`N_A = 6{,}022\cdot10^{23}\ \text{mol}^{-1}`], ['Molvolym 25 °C', R`V_m \approx 24{,}5\ \text{dm}^3/\text{mol}`], ['Molvolym 0 °C', R`V_m \approx 22{,}4\ \text{dm}^3/\text{mol}`], ['Allmänna gaskonstanten', R`R = 8{,}314\ \text{J/(mol K)}`], ['Vattnets jonprodukt', R`K_w = 1{,}0\cdot10^{-14}\ (25\ ^\circ\text{C})`]]],
+    ['Substansmängd', [['Substansmängd', R`n = \frac{m}{M}`], ['Koncentration', R`c = \frac{n}{V}`], ['Antal partiklar', R`N = n \cdot N_A`], ['Gas', R`n = \frac{V}{V_m}`], ['Allmänna gaslagen', R`pV = nRT`], ['Spädning', R`c_1 V_1 = c_2 V_2`], ['Masshalt', R`\frac{m_{\text{ämne}}}{m_{\text{totalt}}}\cdot 100\ \%`], ['Utbyte', R`\frac{\text{faktiskt}}{\text{teoretiskt}}\cdot 100\ \%`]]],
+    ['Syror och baser', [['pH', R`\text{pH} = -\lg[\ce{H3O+}]`], ['Tillbaka', R`[\ce{H3O+}] = 10^{-\text{pH}}`], ['pOH', R`\text{pOH} = -\lg[\ce{OH-}]`], ['Samband (25 °C)', R`\text{pH} + \text{pOH} = 14`], ['Jonprodukten', R`K_w = [\ce{H3O+}][\ce{OH-}]`], ['Neutralisation', R`\ce{H3O+ + OH- -> 2H2O}`]]],
+    ['Energi', [['Entalpiändring', R`\Delta H = H_{\text{produkter}} - H_{\text{reaktanter}}`], ['Exoterm', R`\Delta H < 0`], ['Endoterm', R`\Delta H > 0`]]],
+    ['Enheter', [['Volym', R`1\ \text{dm}^3 = 1\ \text{L} = 1000\ \text{cm}^3`], ['', R`1\ \text{cm}^3 = 1\ \text{mL}`], ['Koncentration', R`1\ \text{M} = 1\ \text{mol/dm}^3`], ['Temperatur', R`T\ (\text{K}) = t\ (^\circ\text{C}) + 273{,}15`]]],
+    ['Molmassor (g/mol)', [['H, C, N, O', R`1{,}008;\ 12{,}01;\ 14{,}01;\ 16{,}00`], ['Na, Mg, Al', R`22{,}99;\ 24{,}31;\ 26{,}98`], ['S, Cl, K, Ca', R`32{,}07;\ 35{,}45;\ 39{,}10;\ 40{,}08`], ['Fe, Cu, Zn', R`55{,}85;\ 63{,}55;\ 65{,}38`]]],
+    ['Vanliga joner', [['Positiva', R`\ce{Na+, K+, Mg^2+, Ca^2+, Al^3+, NH4+}`], ['Negativa', R`\ce{Cl-, O^2-, S^2-, OH-}`], ['Sammansatta', R`\ce{NO3-, SO4^2-, CO3^2-, PO4^3-}`]]],
+    ['Organisk kemi', [['Alkaner', R`\ce{C_nH_{2n+2}}`], ['Alkener', R`\ce{C_nH_{2n}}`], ['Alkyner', R`\ce{C_nH_{2n-2}}`], ['Prefix 1–5', R`\text{met, et, prop, but, pent}`], ['Prefix 6–10', R`\text{hex, hept, okt, non, dek}`], ['Alkohol', R`\ce{-OH}\ (\text{-ol})`], ['Karboxylsyra', R`\ce{-COOH}\ (\text{-syra})`], ['Ester', R`\ce{-COO-}`]]]
+  ],
+  'Svenska 2': [
+    ['Utredande text', [['Struktur', 'Inledning (syfte och frågeställning) → avhandling → avslutning'], ['Stil', 'Saklig, neutral, tydlig'], ['Referera', '”Enligt X …”, ”X menar att …”, ”I artikeln … hävdar X att …”'], ['Citera', 'Citattecken och källhänvisning, t.ex. (Andersson, 2023)'], ['Källkritik', 'Äkthet, tid, beroende, tendens']]],
+    ['Argumentation och retorik', [['Tes', 'Det du vill övertyga om'], ['Argument', 'Skäl för tesen, med belägg'], ['Motargument', 'Skäl emot, som du bemöter'], ['Ethos', 'Trovärdighet'], ['Logos', 'Fakta och logik'], ['Pathos', 'Känslor'], ['Talets delar', 'Inledning, bakgrund, tes, argument, motargument, avslutning']]],
+    ['Stilfigurer', [['Metafor', 'Livet är en resa'], ['Liknelse', 'Stark som en björn'], ['Besjälning', 'Vinden viskade'], ['Allitteration', 'Ljuva, ljusa lördag'], ['Anafor', 'Samma ord först i flera rader'], ['Retorisk fråga', 'Fråga som inte kräver svar'], ['Kontrast', 'Motsatser ställs mot varandra'], ['Hyperbol', 'Kraftig överdrift'], ['Ironi', 'Säga motsatsen till vad man menar']]],
+    ['Litteraturens epoker', [['Upplysningen', '1700-talet: förnuft och kritik (Voltaire)'], ['Romantiken', 'Sent 1700-tal till mitten av 1800-talet: känsla, natur, fantasi'], ['Realismen', '1800-talets andra hälft: vardag, samhällskritik (Strindberg, Ibsen)'], ['Naturalismen', 'Arv och miljö styr människan (Zola)'], ['Modernismen', '1900-talet: nya former (Kafka, Södergran)']]],
+    ['Litteraturanalys', [['Tema', 'Vad texten handlar om på djupet'], ['Motiv', 'Återkommande situation eller bild'], ['Berättarperspektiv', 'Jag-berättare, allvetande, begränsad tredje person'], ['Miljöskildring', 'Var och när, och vad miljön betyder'], ['Personskildring', 'Direkt eller indirekt beskrivning']]],
+    ['Språkhistoria', [['Urnordiska', 'ca 200–800'], ['Runsvenska', 'ca 800–1225'], ['Fornsvenska', 'ca 1225–1526'], ['Nysvenska', 'från 1526'], ['Lånord i tidsordning', 'latin → lågtyska → franska → engelska'], ['Exempel', 'skola (latin), betala (lågtyska), fåtölj (franska), mejl (engelska)']]],
+    ['Språklig variation', [['Dialekt', 'Språk knutet till ett område'], ['Sociolekt', 'Språk knutet till en social grupp'], ['Etnolekt', 'Språk påverkat av andra modersmål'], ['Grannspråk', 'Danska och norska'], ['Minoritetsspråk', 'Finska, meänkieli, samiska, romani chib, jiddisch']]]
+  ]
+};
+let sheetCourse = store.get('pr_sheet_course') || '';
+function sheetOpen(open){
+  $('#sheet').hidden = !open;
+  document.body.classList.toggle('sheet-open', open);
+  $('#sheet-btn').setAttribute('aria-expanded', String(open));
+  store.set('pr_sheet_open', open);
+  if (open) renderSheet();
+}
+function renderSheetSelect(){
+  if (!myCourses.includes(sheetCourse)) sheetCourse = myCourses.includes(chatCourse) ? chatCourse : (myCourses.includes(activeCourse) ? activeCourse : (myCourses[0] || ''));
+  fillSelect($('#sheet-course'), myCourses.map(n => [n, COURSES[n].full]), sheetCourse);
+  if (!$('#sheet').hidden) renderSheet();
+}
+function renderSheet(){
+  const body = $('#sheet-body');
+  body.innerHTML = '';
+  const c = COURSES[sheetCourse], sh = SHEETS[sheetCourse];
+  $('#sheet-title').textContent = c && !c.math ? 'Begreppsblad' : 'Formelblad';
+  if (!c) { body.innerHTML = '<p class="sheet-hint" style="margin-top:14px">Välj dina kurser under Inställningar först.</p>'; return; }
+  if (!sh) { body.innerHTML = '<p class="sheet-hint" style="margin-top:14px">Det finns inget blad för den här kursen än.</p>'; return; }
+  const q = $('#sheet-search').value.trim().toLowerCase();
+  let any = false;
+  sh.forEach(([h, rows]) => {
+    const vis = rows.filter(([l, v]) => !q || (h + ' ' + l + ' ' + v).toLowerCase().includes(q));
+    if (!vis.length) return;
+    any = true;
+    const sec = document.createElement('div'); sec.className = 'sheet-sec';
+    const hh = document.createElement('h3'); hh.textContent = h; sec.append(hh);
+    vis.forEach(([l, v]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sheet-row';
+      const a = document.createElement('span'); a.className = 'lbl'; a.textContent = l;
+      const val = document.createElement('span'); val.className = 'val'; val.textContent = c.math ? '$\\displaystyle ' + v + '$' : v;
+      b.append(a, val);
+      b.onclick = () => copyText((l ? l + ': ' : '') + (c.math ? texToPlain(v) : v));
+      sec.append(b);
+    });
+    body.append(sec);
+  });
+  if (!any) body.innerHTML = '<p class="sheet-hint" style="margin-top:14px">Inget hittades.</p>';
+  typeset(body);
+}
+$('#sheet-btn').addEventListener('click', () => sheetOpen($('#sheet').hidden));
+$('#sheet-close').addEventListener('click', () => sheetOpen(false));
+$('#sheet-course').addEventListener('change', e => { sheetCourse = e.target.value; store.set('pr_sheet_course', sheetCourse); renderSheet(); });
+$('#sheet-search').addEventListener('input', renderSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden && window.innerWidth < 1180) sheetOpen(false); });
+
 /* ---------- Mina kurser ---------- */
 function renderCourseUI(){
   $('#brand-sub').textContent = myCourses.length > 3 ? myCourses.length + ' kurser' : myCourses.join(' · ');
@@ -2621,7 +2799,7 @@ function renderCourseUI(){
   mc.innerHTML = '';
   if (!myCourses.length) { const e = document.createElement('span'); e.className = 'lede'; e.textContent = 'Inga kurser valda än.'; mc.append(e); }
   myCourses.forEach(n => { const b = document.createElement('span'); b.className = 'badge ' + COURSES[n].cls; b.textContent = COURSES[n].full; mc.append(b); });
-  renderCourseTabs(); renderCourse(); renderCourseChips(); renderStarters();
+  renderCourseTabs(); renderCourse(); renderCourseChips(); renderStarters(); renderSheetSelect();
 }
 const courseDlg = $('#course-dialog');
 function openCoursePicker(){
@@ -2660,6 +2838,7 @@ if (!store.get('pr_packs_seen')) store.set('pr_packs_seen', 1);
 packs = store.get('pr_packs') || [];
 renderLevels(); renderChat(); renderCourseUI(); renderCtx(); renderMakeMode();
 if (!Array.isArray(store.get('pr_courses'))) openCoursePicker();
+if (store.get('pr_sheet_open') && window.innerWidth >= 1180) sheetOpen(true);
 renderFiles(); renderPackList();
 show(location.hash.slice(1));
 })();
