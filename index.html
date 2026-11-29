@@ -297,6 +297,67 @@ dialog.picker::backdrop{background:rgba(10,15,30,.55)}
 .cd-name{font-family:var(--f-display);font-weight:700;font-size:1.05rem}
 .my-courses{display:flex;gap:6px;flex-wrap:wrap}
 .formula .txt{font-size:.88rem}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mode{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.mode b{font-family:var(--f-display);font-size:1rem}
+.mode span{font-size:.82rem;color:var(--muted);line-height:1.35}
+.mode:hover{border-color:var(--ink)}
+.mode[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--surface-2)}
+.gtip{font-size:.85rem;color:var(--muted);margin:0}
+.field.full{grid-column:1 / -1}
+label.field textarea{font-weight:400;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 10px;resize:vertical;font-size:1rem}
+.kind{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.thumb .file{width:100%;height:100%;display:grid;place-items:center;font-family:var(--f-mono);font-size:.7rem;font-weight:700;background:var(--surface-2);color:var(--muted);text-transform:uppercase;padding:2px;text-align:center;overflow:hidden}
+/* Lektion */
+.slide-stage{display:flex;flex-direction:column;gap:10px}
+.slide{position:relative;width:100%;aspect-ratio:16 / 9;max-width:100%;background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:14px;box-shadow:var(--shadow);padding:clamp(16px,4%,44px);display:flex;flex-direction:column;gap:clamp(6px,1.4%,14px);overflow:auto}
+.slide h3{font-size:clamp(1.15rem,3vw,2.1rem)}
+.slide.first{justify-content:center}
+.slide.first h3{font-size:clamp(1.5rem,4.5vw,3rem)}
+.slide .md{font-size:clamp(.92rem,1.7vw,1.2rem)}
+.slide ul.pts{margin:0;padding-left:1.2em;font-size:clamp(.95rem,1.9vw,1.3rem)}
+.slide ul.pts li{margin:.25em 0}
+.slide .ex{background:var(--surface-2);border-radius:10px;padding:10px 14px}
+.slide .snum{position:absolute;right:14px;bottom:10px;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.slide:fullscreen{border-radius:0;aspect-ratio:auto;padding:5vw;font-size:1.3em;cursor:pointer}
+.slide-nav{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.slide-nav .count{font-variant-numeric:tabular-nums;color:var(--muted);min-width:64px;text-align:center}
+details.notes{border:1px dashed var(--line);border-radius:10px;padding:8px 14px;background:var(--surface)}
+details.notes summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.dots button{width:9px;height:9px;border-radius:50%;border:0;background:var(--line);padding:0;min-height:0}
+.dots button[aria-current="true"]{background:var(--accent)}
+/* Bedömning */
+.rv-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.grade{font-family:var(--f-display);font-weight:800;font-size:3rem;line-height:1;width:92px;height:92px;border-radius:18px;display:grid;place-items:center;background:var(--hl);color:var(--ink);flex:none}
+.rv-top .md{flex:1;min-width:220px}
+.crit{display:flex;flex-direction:column;gap:8px}
+.crit-row{display:grid;grid-template-columns:minmax(0,180px) auto minmax(0,1fr);gap:10px;align-items:baseline;border-bottom:1px dashed var(--line);padding-block:8px}
+.crit-row:last-child{border-bottom:0}
+.crit-row b{font-family:var(--f-display)}
+.crit-row > span{justify-self:start}
+.imp{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.imp li{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+.imp li b{display:block;margin-bottom:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:640px){
+  .modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slide{aspect-ratio:auto;min-height:48vh}
+  .slide.first{justify-content:flex-start;padding-top:28px}
+  .crit-row{grid-template-columns:auto minmax(0,1fr)}
+  .crit-row .md{grid-column:1 / -1}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .grade{width:72px;height:72px;font-size:2.4rem}
+}
+.lv-label{padding:0 8px;font-size:.78rem;color:var(--muted);font-weight:700;align-self:center;font-family:var(--f-mono);letter-spacing:.04em;text-transform:uppercase}
+.seg button[data-lv]{min-width:36px;font-family:var(--f-mono)}
+.lvb{display:inline-block;font-family:var(--f-mono);font-size:.7rem;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:1px;letter-spacing:0;text-transform:none}
+.lv-E{background:var(--ok-bg);color:var(--ok)}
+.lv-C{background:var(--surface-2);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lv-A{background:var(--hl);color:var(--ink)}
+.lv-field{grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
+.lv-field small{font-weight:400;color:var(--muted)}
+.lv-field .seg{width:fit-content}
 .look{display:flex;flex-direction:column;gap:12px}
 .look-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .look-row > span{min-width:110px;font-weight:700;font-size:.9rem}
@@ -350,9 +411,9 @@ nav.tabs .s{display:none}
     <a href="#installningar" class="usage-pill" id="usage-pill" hidden title="Se din användning"></a>
     <nav class="tabs" aria-label="Sidor">
       <a href="#fraga" data-v="fraga">Fråga<span class="l"> AI</span></a>
-      <a href="#skapa" data-v="skapa">Skapa<span class="l"> pluggpaket</span></a>
+      <a href="#skapa" data-v="skapa">Skapa</a>
       <a href="#kurser" data-v="kurser">Kurser<span class="l">na</span></a>
-      <a href="#paket" data-v="paket"><span class="l">Mina paket</span><span class="s">Paket</span></a>
+      <a href="#paket" data-v="paket"><span class="l">Sparat</span><span class="s">Sparat</span></a>
       <a href="#installningar" data-v="installningar" aria-label="Inställningar"><span class="l">Inställningar</span><span class="s"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span></a>
     </nav>
   </div>
@@ -377,16 +438,17 @@ nav.tabs .s{display:none}
       <div id="ctx-row" hidden></div>
       <div class="thumbs" id="thumbs"></div>
       <div class="composer-row">
-        <button class="btn" type="button" id="attach" title="Bifoga bild på uppgiften" aria-label="Bifoga bild">
+        <button class="btn" type="button" id="attach" title="Bifoga bild eller fil (PDF, Word, PowerPoint)" aria-label="Bifoga bild eller fil">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 7"/></svg>
         </button>
-        <input type="file" id="img-input" accept="image/*" multiple hidden>
+        <input type="file" id="img-input" accept="image/*,.pdf,.docx,.pptx,.txt,application/pdf" multiple hidden>
         <textarea id="q" rows="1" placeholder="Skriv din fråga här..." aria-label="Din fråga"></textarea>
         <button class="btn primary" type="submit" id="send">Skicka</button>
         <button class="btn" type="button" id="stop" hidden>Stopp</button>
       </div>
       <div class="composer-opts">
         <select id="chat-course" class="mini-select" aria-label="Kurs för frågan"></select>
+        <div class="seg lv-group" role="group" aria-label="Betygsnivå"><span class="lv-label">Nivå</span><button type="button" data-lv="E">E</button><button type="button" data-lv="C">C</button><button type="button" data-lv="A">A</button></div>
         <button type="button" class="chip" id="search-tgl" aria-pressed="false" title="Låt AI:n söka på Google när den svarar">Sök på Google</button>
         <div class="seg" role="group" aria-label="Svarsläge">
           <button type="button" data-mode="full" aria-pressed="true">Hela lösningen</button>
@@ -399,16 +461,23 @@ nav.tabs .s{display:none}
   <!-- SKAPA -->
   <section class="view" id="view-skapa" hidden>
     <div>
-      <div class="eyebrow">Från ditt material</div>
-      <h1 style="font-size:1.8rem">Skapa ett pluggpaket</h1>
-      <p class="lede">Ladda upp anteckningar, kapitel, gamla prov eller foton av sidor. Du får en sammanfattning, viktiga begrepp, formler, lösta exempel, quiz, flashcards och en plan för hur du pluggar.</p>
+      <div class="eyebrow">Skapa</div>
+      <h1 style="font-size:1.8rem">Vad vill du göra?</h1>
     </div>
+    <div class="modes" role="group" aria-label="Verktyg">
+      <button type="button" class="mode" data-make="pack"><b>Pluggpaket</b><span>Sammanfattning, quiz och flashcards av ditt material</span></button>
+      <button type="button" class="mode" data-make="review"><b>Bedöm mitt arbete</b><span>Uppskattat betyg och tips på din text eller presentation</span></button>
+      <button type="button" class="mode" data-make="lesson"><b>Lektion med slides</b><span>AI:n lär ut ett område med bilder du bläddrar i</span></button>
+      <button type="button" class="mode" data-make="doc"><b>Skriv dokument</b><span>Studieguide, sammanfattning eller frågor som Word-fil</span></button>
+    </div>
+    <p class="lede" id="make-intro" style="margin:0"></p>
     <div class="drop" id="drop">
       <div class="big">Släpp filer här</div>
-      <small>PDF, Word (.docx), text eller bilder. AI:n läser även inskannade PDF:er och foton. Max cirka 14 MB totalt.</small>
+      <small>PDF, Word (.docx), PowerPoint (.pptx), text eller bilder. AI:n läser även inskannade PDF:er och foton. Max cirka 14 MB totalt.</small>
       <button class="btn" type="button" id="pick">Välj filer</button>
-      <input type="file" id="file-input" multiple hidden accept=".pdf,.docx,.txt,.md,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      <input type="file" id="file-input" multiple hidden accept=".pdf,.docx,.pptx,.txt,.md,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation">
     </div>
+    <p class="gtip"><b>Från Google Docs eller Slides:</b> Arkiv → Ladda ned → PDF, Word (.docx) eller PowerPoint (.pptx). Ladda sedan upp filen här.</p>
     <ul class="files" id="files"></ul>
     <div class="panel form-grid">
       <label class="field" for="pk-course">Kurs
@@ -416,12 +485,31 @@ nav.tabs .s{display:none}
           <option value="auto">Avgör automatiskt</option>
         </select>
       </label>
-      <label class="field" for="pk-focus">Vad vill du fokusera på? (valfritt)
+      <label class="field" for="pk-focus" id="pk-focus-field"><span id="pk-focus-label">Vad vill du fokusera på? (valfritt)</span>
         <input id="pk-focus" type="text" placeholder="T.ex. provet på fredag om derivata, jag fattar inte optimering">
       </label>
+      <label class="field" for="doc-type" id="doc-type-field" hidden>Typ av dokument
+        <select id="doc-type">
+          <option value="studieguide">Studieguide inför prov</option>
+          <option value="sammanfattning">Sammanfattning</option>
+          <option value="fragor">Instuderingsfrågor med svar</option>
+          <option value="formler">Formel- och begreppsblad</option>
+          <option value="disposition">Disposition och skrivmall för en text</option>
+        </select>
+      </label>
+      <label class="field full" for="rv-task" id="rv-task-field" hidden>Vad var uppgiften? (valfritt, men ger bättre bedömning)
+        <textarea id="rv-task" rows="3" placeholder="Klistra in lärarens instruktion eller bedömningskriterier"></textarea>
+      </label>
+      <label class="field full" for="rv-text" id="rv-text-field" hidden>Klistra in din text här (eller ladda upp en fil ovanför)
+        <textarea id="rv-text" rows="6" placeholder="Din text..."></textarea>
+      </label>
+      <div class="lv-field" id="lv-field">Vilken betygsnivå vill du öva på?
+        <div class="seg lv-group" role="group" aria-label="Betygsnivå"><span class="lv-label">Nivå</span><button type="button" data-lv="E">E</button><button type="button" data-lv="C">C</button><button type="button" data-lv="A">A</button></div>
+        <small>Välj en eller flera. Uppgifterna och quizet märks med sin nivå.</small>
+      </div>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <button class="btn primary" type="button" id="make" disabled>Skapa pluggpaket</button>
+      <button class="btn primary" type="button" id="make" disabled>Skapa</button>
       <button class="btn" type="button" id="make-stop" hidden>Avbryt</button>
       <span id="make-hint" class="lede" style="margin:0">Lägg till minst en fil först.</span>
     </div>
@@ -455,10 +543,10 @@ nav.tabs .s{display:none}
       <div class="chat-head">
         <div>
           <div class="eyebrow">Sparat</div>
-          <h1 style="font-size:1.8rem">Mina pluggpaket</h1>
+          <h1 style="font-size:1.8rem">Sparat</h1>
           <p class="lede" id="save-note">Paketen sparas i den här webbläsaren på den här datorn.</p>
         </div>
-        <a class="btn primary" href="#skapa">Nytt paket</a>
+        <a class="btn primary" href="#skapa">Skapa nytt</a>
       </div>
       <div id="pack-list" class="pack-list"></div>
     </div>
@@ -1142,6 +1230,33 @@ $('#course-body').addEventListener('click', e => {
   send(b.dataset.ask);
 });
 
+/* ---------- Betygsnivå ---------- */
+const LEVELS = ['E', 'C', 'A'];
+let levels = (store.get('pr_levels') || ['E', 'C']).filter(l => LEVELS.includes(l));
+if (!levels.length) levels = ['E', 'C'];
+const LV_DESC = {
+  E: 'E-nivå: grundläggande begrepp och standarduppgifter i ett eller två steg, med enkla förklaringar.',
+  C: 'C-nivå: uppgifter i flera steg som kombinerar begrepp, med välgrundade resonemang och motiveringar.',
+  A: 'A-nivå: komplexa och okända problem, generaliseringar och utförliga, nyanserade motiveringar.'
+};
+const normLv = v => { const x = String(v || '').trim().toUpperCase(); return LEVELS.includes(x) ? x : ''; };
+function setLevels(list){
+  levels = LEVELS.filter(l => list.includes(l));
+  if (!levels.length) levels = ['E'];
+  store.set('pr_levels', levels);
+  renderLevels();
+}
+function renderLevels(){ $$('[data-lv]').forEach(b => b.setAttribute('aria-pressed', String(levels.includes(b.dataset.lv)))); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-lv]'); if (!b) return;
+  const l = b.dataset.lv;
+  if (levels.includes(l)) { if (levels.length > 1) setLevels(levels.filter(x => x !== l)); }
+  else setLevels([...levels, l]);
+});
+function levelText(){
+  return `Eleven vill just nu öva på betygsnivå ${levels.join(' och ')} (svensk betygsskala E–A). ${levels.map(l => LV_DESC[l]).join(' ')} Anpassa förklaringar och svårighetsgrad efter det. När du ger övningsuppgifter: fördela dem på de valda nivåerna och märk varje uppgift med nivån, t.ex. **[E]**, **[C]** eller **[A]**.`;
+}
+
 /* ---------- Chatt ---------- */
 let turns = store.get('pr_chat') || [];
 let chatCourse = store.get('pr_chat_course') || 'Alla';
@@ -1180,7 +1295,7 @@ function addUserBubble(text, nImgs){
   const d = document.createElement('div');
   d.className = 'msg user';
   d.textContent = text;
-  if (nImgs) { const a = document.createElement('span'); a.className = 'att'; a.textContent = nImgs === 1 ? '1 bild bifogad' : nImgs + ' bilder bifogade'; d.append(a); }
+  if (nImgs) { const a = document.createElement('span'); a.className = 'att'; a.textContent = nImgs === 1 ? '1 fil bifogad' : nImgs + ' filer bifogade'; d.append(a); }
   $('#msgs').append(d);
   return d;
 }
@@ -1194,7 +1309,7 @@ function addAiBubble(){
 function renderChat(){
   $('#msgs').innerHTML = '';
   turns.forEach(t => {
-    if (t.role === 'user') addUserBubble(t.content.replace(/\n\n\[Jag har bifogat.*\]$/s, ''), t.imgs || 0);
+    if (t.role === 'user') addUserBubble(t.display || t.content.replace(/\n\n\[Jag har bifogat.*\]$/s, ''), t.imgs || 0);
     else renderMd(addAiBubble(), t.content);
   });
   renderStarters();
@@ -1213,6 +1328,7 @@ Regler:
 - I språk- och textkurser (t.ex. svenska): ge konkret respons på struktur, innehåll, språk och källhantering, med exempel och förbättringsförslag. Skriv inte hela inlämningsuppgifter åt eleven. Hjälp med disposition, exempelstycken och respons så att eleven skriver själv.
 - Håll en vänlig, uppmuntrande ton utan att vara överdriven. Var koncis.`;
   if (chatMode === 'hint') r += `\nLÄGE: BARA LEDTRÅDAR. Ge INTE hela lösningen. Ge bara nästa lilla ledtråd eller en fråga som hjälper eleven framåt och be eleven försöka själv. Ge hela lösningen bara om eleven uttryckligen ber om den.`;
+  r += '\n' + levelText();
   if (COURSES[chatCourse]) r += `\nKurs just nu: ${COURSES[chatCourse].full}. Håll dig på den kursens nivå.`;
   if (chatCtx) r += `\n\nEleven pluggar just nu på detta material (pluggpaketet "${chatCtx.title}"). Utgå från det när det passar:\n${chatCtx.text.slice(0, 12000)}`;
   return r;
@@ -1223,14 +1339,19 @@ function setBusy(b){
 async function send(text){
   text = String(text || '').trim();
   if (!text && !pendingImgs.length) return;
-  if (!text) text = 'Hjälp mig lösa uppgiften på bilden.';
+  if (pendingImgs.some(p => p.loading)) return;
+  if (!text) text = pendingImgs.some(p => p.kind === 'img') ? 'Hjälp mig lösa uppgiften på bilden.' : 'Läs filen jag bifogade och hjälp mig med den.';
   if (chatCtl) return;
   const imgs = pendingImgs.slice();
   pendingImgs = []; renderThumbs();
   $('#q').value = ''; autoGrow();
   $('#starters').hidden = true;
-  const content = text + (imgs.length ? `\n\n[Jag har bifogat ${imgs.length} bild(er) av uppgiften.]` : '');
-  turns.push({ role: 'user', content, imgs: imgs.length });
+  const blobs = imgs.filter(p => p.blob);
+  const texts = imgs.filter(p => p.text);
+  let content = text;
+  if (blobs.length) content += `\n\n[Jag har bifogat ${blobs.length} fil(er)/bild(er).]`;
+  texts.forEach(p => { content += `\n\n[Bifogad fil: ${p.name}]\n${p.text.slice(0, 20000)}`; });
+  turns.push({ role: 'user', content, display: text, imgs: imgs.length });
   addUserBubble(text, imgs.length);
   const out = addAiBubble();
   out.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1248,7 +1369,7 @@ async function send(text){
       clearTimeout(timer);
       if (now - last > 120) { last = now; paint(text); } else timer = setTimeout(() => paint(text), 130);
     } };
-    if (imgs.length) opts.images = imgs.map(i => i.blob);
+    if (blobs.length) opts.images = blobs.map(i => i.blob);
     opts.search = useSearch;
     const res = await sampleFn(input, opts);
     clearTimeout(timer);
@@ -1287,19 +1408,39 @@ document.addEventListener('paste', e => {
 function addImgs(list){
   const max = imgLimits ? imgLimits.maxCount : 0;
   for (const f of Array.from(list)) {
-    if (!f.type.startsWith('image/') || pendingImgs.length >= max) continue;
-    pendingImgs.push({ blob: f, url: URL.createObjectURL(f) });
+    if (pendingImgs.length >= max) break;
+    if (f.type.startsWith('image/')) { pendingImgs.push({ kind: 'img', blob: f, url: URL.createObjectURL(f), name: f.name }); continue; }
+    const att = { kind: 'file', name: f.name, loading: true, ext: (f.name.split('.').pop() || 'fil').slice(0, 4) };
+    pendingImgs.push(att);
+    const item = { file: f, status: '' };
+    readFile(item).then(r => {
+      att.loading = false;
+      if (item.images && item.images.length) att.blob = item.images[0];
+      else if (r.text) att.text = r.text;
+      else throw new Error('Hittade ingen text');
+      renderThumbs();
+    }).catch(e => {
+      const i = pendingImgs.indexOf(att); if (i >= 0) pendingImgs.splice(i, 1);
+      renderThumbs();
+      alertChat((e && e.message && e.message !== 'load') ? e.message : 'Filen kunde inte läsas.');
+    });
   }
   renderThumbs();
+}
+function alertChat(m){
+  const d = document.createElement('p'); d.className = 'notice bad'; d.textContent = m;
+  $('#thumbs').after(d); setTimeout(() => d.remove(), 6000);
 }
 function renderThumbs(){
   const t = $('#thumbs');
   t.innerHTML = '';
   pendingImgs.forEach((p, i) => {
     const d = document.createElement('div'); d.className = 'thumb';
-    const im = document.createElement('img'); im.src = p.url; im.alt = 'Bifogad bild ' + (i + 1);
-    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Ta bort bild');
-    x.onclick = () => { URL.revokeObjectURL(p.url); pendingImgs.splice(i, 1); renderThumbs(); };
+    let im;
+    if (p.kind === 'img') { im = document.createElement('img'); im.src = p.url; im.alt = 'Bifogad bild ' + (i + 1); }
+    else { im = document.createElement('div'); im.className = 'file'; im.textContent = p.loading ? 'läser…' : p.ext; im.title = p.name; }
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Ta bort ' + (p.name || 'bilaga'));
+    x.onclick = () => { if (p.url) URL.revokeObjectURL(p.url); pendingImgs.splice(i, 1); renderThumbs(); };
     d.append(im, x); t.append(d);
   });
 }
@@ -1323,6 +1464,8 @@ function loadScript(src){
   });
   return loaded[src];
 }
+const JSZIP = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+const PPTXGEN = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
 const MAMMOTH = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
 async function readFile(item){
   const f = item.file, n = f.name.toLowerCase();
@@ -1336,6 +1479,27 @@ async function readFile(item){
     return { text: r.value, note: '' };
   }
   if (n.endsWith('.doc')) throw new Error('Gamla .doc stöds inte. Spara som .docx eller PDF i Word.');
+  if (n.endsWith('.ppt')) throw new Error('Gamla .ppt stöds inte. Spara som .pptx eller PDF.');
+  if (n.endsWith('.pptx')) {
+    await loadScript(JSZIP);
+    const zip = await JSZip.loadAsync(await f.arrayBuffer());
+    const num = x => parseInt((x.match(/(\d+)\.xml$/) || [0, 0])[1], 10);
+    const slides = Object.keys(zip.files).filter(x => /^ppt\/slides\/slide\d+\.xml$/.test(x)).sort((a, b) => num(a) - num(b));
+    const readParas = async name => {
+      const fz = zip.file(name); if (!fz) return [];
+      const doc = new DOMParser().parseFromString(await fz.async('string'), 'application/xml');
+      return Array.from(doc.getElementsByTagNameNS('*', 'p')).map(pp => Array.from(pp.getElementsByTagNameNS('*', 't')).map(t => t.textContent).join('')).filter(x => x.trim());
+    };
+    let text = '';
+    for (const sl of slides) {
+      const k = num(sl);
+      text += `\n[Bild ${k}]\n` + (await readParas(sl)).join('\n');
+      const notes = await readParas(`ppt/notesSlides/notesSlide${k}.xml`);
+      const realNotes = notes.filter(x => !/^\d+$/.test(x.trim()));
+      if (realNotes.length) text += '\n(Talmanus: ' + realNotes.join(' ') + ')';
+    }
+    return { text, note: `${slides.length} bilder` };
+  }
   if (f.type.startsWith('image/')) {
     item.images = [f];
     return { text: '', note: 'bild' };
@@ -1358,8 +1522,7 @@ function renderFiles(){
   });
   const ready = files.filter(f => f.done && !f.error);
   const reading = files.some(f => !f.done);
-  $('#make').disabled = !ready.length || reading || !!makeCtl;
-  $('#make-hint').textContent = !files.length ? 'Lägg till minst en fil först.' : reading ? 'Läser in filerna...' : ready.length ? `${ready.length} fil(er) redo.` : 'Ingen fil kunde läsas.';
+  updateMakeBtn(ready, reading);
 }
 async function addFiles(list){
   for (const file of Array.from(list)) {
@@ -1396,11 +1559,12 @@ Svara ENDAST med ett JSON-objekt i exakt denna form:
  "summary": "sammanfattning i markdown, 250–500 ord, med ###-rubriker och fetstil på det viktigaste",
  "concepts": [{"term": "...", "explanation": "1–3 meningar"}],
  "formulas": [{"name": "...", "tex": "LaTeX UTAN dollartecken", "explanation": "vad bokstäverna betyder och när den används"}],
- "examples": [{"problem": "en typisk uppgift", "solution": "lösning steg för steg i markdown med svar sist"}],
- "quiz": [{"question": "...", "options": ["A","B","C","D"], "answer": 0, "explanation": "varför rätt svar är rätt"}],
+ "examples": [{"level": "E" | "C" | "A", "problem": "en typisk uppgift", "solution": "lösning steg för steg i markdown med svar sist"}],
+ "quiz": [{"level": "E" | "C" | "A", "question": "...", "options": ["A","B","C","D"], "answer": 0, "explanation": "varför rätt svar är rätt"}],
  "flashcards": [{"front": "fråga/begrepp", "back": "svar"}],
  "plan": ["konkret steg för hur eleven ska plugga detta"]}
 Antal: concepts 6–12, formulas 0–10 (bara om ämnet har formler), examples 3–4, quiz 8 (variera vilket svarsalternativ som är rätt), flashcards 10–14, plan 4–6.
+Betygsnivå: eleven vill öva på ${levels.join(' och ')}. ${levels.map(l => LV_DESC[l]).join(' ')} Gör examples och quiz BARA på dessa nivåer, ungefär jämnt fördelade, och sätt rätt "level" på varje. Anpassa sammanfattningen och planen efter nivån.
 Matematik i textfält skrivs med $...$; kemi med $\\ce{...}$. Kom ihåg att varje backslash måste skrivas dubbelt (\\\\) i JSON.
 Bygg på materialet. Där det är tunt, fyll i med vanlig kunskap från den svenska gymnasiekursen. Följ svensk terminologi.
 
@@ -1415,14 +1579,113 @@ function normPack(p){
     summary: String(p.summary || ''),
     concepts: arr(p.concepts).filter(c => c && c.term).map(c => ({ term: String(c.term), explanation: String(c.explanation || '') })),
     formulas: arr(p.formulas).filter(f => f && f.tex).map(f => ({ name: String(f.name || ''), tex: String(f.tex), explanation: String(f.explanation || '') })),
-    examples: arr(p.examples).filter(x => x && x.problem).map(x => ({ problem: String(x.problem), solution: String(x.solution || '') })),
-    quiz: arr(p.quiz).filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ question: String(q.question), options: q.options.map(String), answer: Math.max(0, Math.min(q.options.length - 1, Number(q.answer) || 0)), explanation: String(q.explanation || '') })),
+    examples: arr(p.examples).filter(x => x && x.problem).map(x => ({ level: normLv(x.level), problem: String(x.problem), solution: String(x.solution || '') })),
+    quiz: arr(p.quiz).filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ level: normLv(q.level), question: String(q.question), options: q.options.map(String), answer: Math.max(0, Math.min(q.options.length - 1, Number(q.answer) || 0)), explanation: String(q.explanation || '') })),
     flashcards: arr(p.flashcards).filter(f => f && f.front).map(f => ({ front: String(f.front), back: String(f.back || '') })),
     plan: arr(p.plan).map(String)
   };
 }
+/* ---------- Verktygsval under Skapa ---------- */
+const MODES = {
+  pack: { btn: 'Skapa pluggpaket', intro: 'Ladda upp anteckningar, kapitel, gamla prov eller foton av sidor. Du får en sammanfattning, viktiga begrepp, formler, lösta exempel, quiz, flashcards och en plan för hur du pluggar.', focus: 'Vad vill du fokusera på? (valfritt)', ph: 'T.ex. provet på fredag om derivata, jag fattar inte optimering' },
+  review: { btn: 'Bedöm mitt arbete', intro: 'Ladda upp din text, rapport eller presentation, eller klistra in texten. AI:n jämför med betygskriterierna och ger ett uppskattat betyg, vad som är bra och exakt vad du ska göra för att nå nästa nivå.' },
+  lesson: { btn: 'Skapa lektion', intro: 'Skriv vad du vill lära dig. AI:n gör en lektion med 10–14 bilder som du bläddrar i, och du kan ladda ner den som PowerPoint (öppnas i Google Slides). Du kan också ladda upp material som lektionen ska bygga på.', focus: 'Vad vill du lära dig?', ph: 'T.ex. redoxreaktioner, kaströrelse eller romantiken' },
+  doc: { btn: 'Skapa dokument', intro: 'AI:n skriver ett dokument som du läser i appen och kan ladda ner som Word-fil (öppnas i Google Docs). Ladda gärna upp material som det ska bygga på.', focus: 'Vad ska dokumentet handla om?', ph: 'T.ex. kemisk bindning inför provet' }
+};
+let makeMode = MODES[store.get('pr_make_mode')] ? store.get('pr_make_mode') : 'pack';
+function renderMakeMode(){
+  const m = MODES[makeMode];
+  $$('[data-make]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.make === makeMode)));
+  $('#make-intro').textContent = m.intro;
+  $('#pk-focus-field').hidden = makeMode === 'review';
+  if (m.focus) { $('#pk-focus-label').textContent = m.focus; $('#pk-focus').placeholder = m.ph; }
+  $('#doc-type-field').hidden = makeMode !== 'doc';
+  $('#rv-task-field').hidden = makeMode !== 'review';
+  $('#rv-text-field').hidden = makeMode !== 'review';
+  $('#lv-field').hidden = makeMode === 'review';
+  $('#make').textContent = m.btn;
+  renderFiles();
+}
+function updateMakeBtn(ready, reading){
+  const topic = $('#pk-focus').value.trim(), pasted = $('#rv-text').value.trim();
+  let ok = false, hint = '';
+  if (reading) hint = 'Läser in filerna...';
+  else if (makeMode === 'pack') { ok = ready.length > 0; hint = ok ? `${ready.length} fil(er) redo.` : files.length ? 'Ingen fil kunde läsas.' : 'Lägg till minst en fil först.'; }
+  else if (makeMode === 'review') { ok = ready.length > 0 || pasted.length > 20; hint = ok ? 'Redo att bedöma.' : 'Ladda upp ditt arbete eller klistra in texten.'; }
+  else { ok = ready.length > 0 || topic.length > 1; hint = ok ? (ready.length ? `${ready.length} fil(er) redo.` : 'Redo.') : 'Skriv ett ämne eller ladda upp material.'; }
+  $('#make').disabled = !ok || reading || !!makeCtl;
+  $('#make-hint').textContent = hint;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-make]'); if (!b) return; makeMode = b.dataset.make; store.set('pr_make_mode', makeMode); renderMakeMode(); });
+['pk-focus', 'rv-text'].forEach(id => $('#' + id).addEventListener('input', () => renderFiles()));
+
+const courseNameFor = v => v === 'auto' ? '' : v;
+const lvLine = () => `Betygsnivå: eleven vill jobba på ${levels.join(' och ')}. ${levels.map(l => LV_DESC[l]).join(' ')}`;
+function reviewPrompt(material, course, task, nImgs){
+  return `Du är en erfaren och rättvis gymnasielärare i Sverige. Bedöm elevens arbete enligt den svenska betygsskalan A–F och kursens betygskriterier från Skolverket.
+Kurs: ${course || 'avgör själv utifrån arbetet (' + packCourseNames().join(', ') + ')'}.
+${task ? 'Uppgiften/instruktionen från läraren:\n' + task.slice(0, 6000) : 'Ingen uppgiftsbeskrivning finns. Utgå från vad arbetet verkar vara.'}
+${nImgs ? `Arbetet finns i ${nImgs} bifogad(e) fil(er). Läs alla sidor.\n` : ''}Var ärlig men uppmuntrande. Betyget är en uppskattning. Citera gärna korta delar av elevens arbete som exempel, men skriv inte om hela arbetet.
+Svara ENDAST med ett JSON-objekt:
+{"title": "kort namn på arbetet",
+ "course": ${packCourseNames().map(n => '"' + n + '"').join(' | ')},
+ "grade": "A" | "B" | "C" | "D" | "E" | "F",
+ "confidence": "låg" | "medel" | "hög",
+ "summary": "helhetsomdöme, 2–4 meningar",
+ "criteria": [{"name": "bedömningsaspekt, t.ex. Innehåll, Struktur, Språk, Källor, Resonemang, Beräkningar", "level": "F" | "E" | "C" | "A", "comment": "1–3 meningar"}],
+ "strengths": ["vad som är bra"],
+ "improvements": [{"issue": "vad som brister", "how": "konkret hur man fixar det, gärna med exempel"}],
+ "nextLevel": "vad som konkret krävs för att nå nästa betygssteg"}
+Antal: criteria 3–6, strengths 2–5, improvements 3–6. Matematik med $...$, dubbla backslash i JSON.
+
+ARBETET:
+${material || '(se bifogade filer)'}`;
+}
+function lessonPrompt(material, course, topic, nImgs){
+  return `Du gör en lektion i form av en bildserie (slides) på svenska för en gymnasieelev.
+Kurs: ${course || 'avgör själv (' + packCourseNames().join(', ') + ')'}.
+Ämne: ${topic || 'det viktigaste i materialet'}.
+${lvLine()}
+${material || nImgs ? 'Bygg lektionen på elevens material nedan' + (nImgs ? ' och i de bifogade filerna' : '') + '.' : ''}
+Svara ENDAST med ett JSON-objekt:
+{"title": "lektionens titel",
+ "course": ${packCourseNames().map(n => '"' + n + '"').join(' | ')},
+ "slides": [{"title": "kort rubrik", "bullets": ["kort punkt"], "body": "valfri kort förklaring i markdown", "example": "valfritt exempel med lösning i markdown", "notes": "vad en lärare skulle säga till bilden, 2–4 meningar"}]}
+Gör 10–14 slides i den här ordningen: 1) titelbild med lektionens mål i bullets, 2) varför ämnet är viktigt, sedan kärnan steg för steg (en idé per bild), minst två bilder med exempel, en bild med vanliga misstag, en sammanfattning och sist en bild "Testa dig själv" med 3 frågor i bullets (svaren i notes).
+Max 5 bullets per bild och korta meningar. Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.
+${material ? '\nMATERIAL:\n' + material : ''}`;
+}
+const DOC_TYPES = {
+  studieguide: 'Studieguide inför prov: vad som kommer på provet, nyckelbegrepp, typuppgifter med lösningar och en checklista.',
+  sammanfattning: 'Sammanfattning med tydliga rubriker och det viktigaste i fetstil.',
+  fragor: 'Instuderingsfrågor: 15–25 frågor från lätt till svår, och ett facit med korta svar sist under rubriken "Facit".',
+  formler: 'Formel- och begreppsblad: kort och kompakt, gärna tabeller, allt viktigt på 1–2 sidor.',
+  disposition: 'Disposition och skrivmall för en text: struktur, vad varje del ska innehålla, exempel på inledande meningar och användbara formuleringar. Skriv INTE en färdig text, eleven ska skriva själv.'
+};
+function docPrompt(material, course, topic, type, nImgs){
+  return `Skriv ett dokument på svenska för en gymnasieelev.
+Typ: ${DOC_TYPES[type]}
+Kurs: ${course || 'avgör själv'}.
+Ämne: ${topic || 'det viktigaste i materialet'}.
+${lvLine()}
+${material || nImgs ? 'Bygg på elevens material' + (nImgs ? ' (även bifogade filer)' : '') + '.' : ''}
+Format: Markdown. Börja med en rad "# Titel". Använd ## och ### för rubriker, punktlistor, fetstil och tabeller där det passar. Matematik med $...$, kemi med $\\ce{...}$. Längd: lagom för typen, oftast 500–1200 ord. Skriv bara dokumentet, ingen inledande kommentar.
+${material ? '\nMATERIAL:\n' + material : ''}`;
+}
+function normItem(kind, d){
+  d = d || {};
+  const arr = x => Array.isArray(x) ? x : [];
+  const base = { title: String(d.title || '').slice(0, 100), course: String(d.course || 'Annat') };
+  if (kind === 'lesson') return { ...base, title: base.title || 'Lektion', slides: arr(d.slides).filter(x => x && (x.title || x.body)).map(x => ({ title: String(x.title || ''), bullets: arr(x.bullets).map(String).slice(0, 8), body: String(x.body || ''), example: String(x.example || ''), notes: String(x.notes || '') })) };
+  if (kind === 'doc') return { ...base, title: base.title || 'Dokument', docType: DOC_TYPES[d.docType] ? d.docType : 'sammanfattning', md: String(d.md || '') };
+  if (kind === 'review') return { ...base, title: base.title || 'Bedömning', grade: /^[A-F]$/.test(String(d.grade).trim().toUpperCase()) ? String(d.grade).trim().toUpperCase() : '?', confidence: String(d.confidence || ''), summary: String(d.summary || ''),
+    criteria: arr(d.criteria).filter(c => c && c.name).map(c => ({ name: String(c.name), level: /^[A-F]$/.test(String(c.level).trim().toUpperCase()) ? String(c.level).trim().toUpperCase() : '', comment: String(c.comment || '') })),
+    strengths: arr(d.strengths).map(String), improvements: arr(d.improvements).filter(x => x && x.issue).map(x => ({ issue: String(x.issue), how: String(x.how || '') })), nextLevel: String(d.nextLevel || '') };
+  return normPack(d);
+}
 $('#make').addEventListener('click', async () => {
   if (!apiKey) { showMakeErr('Lägg in din gratis Gemini-nyckel under Inställningar först.'); return; }
+  if (makeMode !== 'pack') return makeOther();
   const ready = files.filter(f => f.done && !f.error);
   let material = ready.filter(f => f.text).map(f => `=== Fil: ${f.file.name} ===\n${f.text}`).join('\n\n');
   let cut = false;
@@ -1456,6 +1719,50 @@ $('#make').addEventListener('click', async () => {
     makeCtl = null; $('#make-stop').hidden = true; $('#make-progress').hidden = true; renderFiles();
   }
 });
+async function makeOther(){
+  const mode = makeMode;
+  const ready = files.filter(f => f.done && !f.error);
+  let material = ready.filter(f => f.text).map(f => `=== Fil: ${f.file.name} ===\n${f.text}`).join('\n\n');
+  if (mode === 'review' && $('#rv-text').value.trim()) material = ($('#rv-text').value.trim() + (material ? '\n\n' + material : ''));
+  let cut = false;
+  if (material.length > 110000) { material = material.slice(0, 110000); cut = true; }
+  const images = ready.flatMap(f => f.images || []);
+  if (images.reduce((t, b) => t + b.size, 0) > 14e6) { showMakeErr('Filerna är för stora tillsammans (max cirka 14 MB). Ta bort några eller dela upp dem.'); return; }
+  const course = courseNameFor($('#pk-course').value), topic = $('#pk-focus').value.trim();
+  const labels = { review: ['AI:n läser ditt arbete', 'Skriver bedömningen'], lesson: ['AI:n planerar lektionen', 'Gör bilderna'], doc: ['AI:n planerar dokumentet', 'Skriver dokumentet'] }[mode];
+  $('#make-err').hidden = true;
+  $('#make-progress').hidden = false;
+  $('#make-stage').textContent = labels[0];
+  $('#make-detail').textContent = (cut ? 'Materialet var stort, så bara första delen används. ' : '') + 'Det brukar ta 30–90 sekunder.';
+  makeCtl = new AbortController();
+  $('#make-stop').hidden = false; renderFiles();
+  try {
+    const opts = { signal: makeCtl.signal, onText: ({ text }) => { $('#make-stage').textContent = labels[1]; $('#make-detail').textContent = text.length.toLocaleString('sv-SE') + ' tecken skrivna'; } };
+    if (images.length) opts.images = images;
+    let data;
+    if (mode === 'review') data = normItem('review', await sampleFn.json(reviewPrompt(material, course, $('#rv-task').value.trim(), images.length), opts));
+    else if (mode === 'lesson') { data = normItem('lesson', await sampleFn.json(lessonPrompt(material, course, topic, images.length), opts)); if (!data.slides.length) throw { code: 'invalid_json' }; }
+    else {
+      const type = $('#doc-type').value;
+      const r = await sampleFn(docPrompt(material, course, topic, type, images.length), opts);
+      const m = r.text.match(/^#\s+(.+)$/m);
+      data = normItem('doc', { title: m ? m[1].trim() : (topic || 'Dokument'), course: course || 'Annat', docType: type, md: r.text });
+    }
+    if (!data.course || data.course === 'Annat') data.course = course || data.course;
+    $('#make-stage').textContent = 'Sparar';
+    const sources = ready.map(f => f.file.name).slice(0, 12);
+    if (mode === 'review' && $('#rv-text').value.trim()) sources.unshift('Inklistrad text');
+    const id = await savePack({ kind: mode, title: data.title, course: data.course, createdAt: Date.now(), sources, pack: data });
+    files = []; renderFiles();
+    $('#pk-focus').value = ''; $('#rv-text').value = ''; $('#rv-task').value = '';
+    openPackId = id; packView.slide = 0;
+    go('paket'); renderPackView();
+  } catch (e) {
+    if (!e || e.code !== 'cancelled') showMakeErr(errCopy(e));
+  } finally {
+    makeCtl = null; $('#make-stop').hidden = true; $('#make-progress').hidden = true; renderFiles();
+  }
+}
 $('#make-stop').addEventListener('click', () => makeCtl && makeCtl.abort());
 function showMakeErr(m){ const b = $('#make-err'); b.hidden = false; b.textContent = m; }
 
@@ -1524,20 +1831,20 @@ Där $f'(x) = 0$ har grafen en **stationär punkt** (max, min eller terrass). G�
     { name: 'e-funktion', tex: R`D(e^{kx})=ke^{kx}`, explanation: 'k är en konstant.' }
   ],
   examples: [
-    { problem: R`Derivera $f(x) = 4x^3 - 5x + 2$.`, solution: R`1. Derivera term för term.
+    { level: 'E', problem: R`Derivera $f(x) = 4x^3 - 5x + 2$.`, solution: R`1. Derivera term för term.
 2. $4x^3 \to 4 \cdot 3x^2 = 12x^2$
 3. $-5x \to -5$ och $2 \to 0$
 
 **Svar:** $f'(x) = 12x^2 - 5$` },
-    { problem: R`Bestäm lutningen för $y = e^{2x}$ där $x = 0$.`, solution: R`1. $y' = 2e^{2x}$
+    { level: 'C', problem: R`Bestäm lutningen för $y = e^{2x}$ där $x = 0$.`, solution: R`1. $y' = 2e^{2x}$
 2. Sätt in $x = 0$: $y'(0) = 2e^0 = 2 \cdot 1$
 
 **Svar:** lutningen är $2$` }
   ],
   quiz: [
-    { question: R`Vad är derivatan av $x^5$?`, options: [R`$x^4$`, R`$5x^4$`, R`$5x^5$`, R`$4x^5$`], answer: 1, explanation: 'Potensregeln: exponenten ner som faktor och minska exponenten med 1.' },
-    { question: 'Vad betyder det att $f\'(2) = 0$?', options: ['Grafen skär x-axeln i x = 2', 'Funktionen är 0 i x = 2', 'Tangenten är vågrät i x = 2', 'Funktionen saknar värde i x = 2'], answer: 2, explanation: 'Derivatan är tangentens lutning. Lutning 0 betyder vågrät tangent.' },
-    { question: R`Derivatan av $3e^{4x}$ är`, options: [R`$3e^{4x}$`, R`$4e^{4x}$`, R`$12e^{4x}$`, R`$12e^{3x}$`], answer: 2, explanation: R`$3 \cdot 4e^{4x} = 12e^{4x}$.` }
+    { level: 'E', question: R`Vad är derivatan av $x^5$?`, options: [R`$x^4$`, R`$5x^4$`, R`$5x^5$`, R`$4x^5$`], answer: 1, explanation: 'Potensregeln: exponenten ner som faktor och minska exponenten med 1.' },
+    { level: 'C', question: 'Vad betyder det att $f\'(2) = 0$?', options: ['Grafen skär x-axeln i x = 2', 'Funktionen är 0 i x = 2', 'Tangenten är vågrät i x = 2', 'Funktionen saknar värde i x = 2'], answer: 2, explanation: 'Derivatan är tangentens lutning. Lutning 0 betyder vågrät tangent.' },
+    { level: 'E', question: R`Derivatan av $3e^{4x}$ är`, options: [R`$3e^{4x}$`, R`$4e^{4x}$`, R`$12e^{4x}$`, R`$12e^{3x}$`], answer: 2, explanation: R`$3 \cdot 4e^{4x} = 12e^{4x}$.` }
   ],
   flashcards: [
     { front: 'Vad visar derivatan grafiskt?', back: 'Tangentens lutning i punkten.' },
@@ -1550,7 +1857,7 @@ Där $f'(x) = 0$ har grafen en **stationär punkt** (max, min eller terrass). G�
 
 /* ---------- Paketlista och visning ---------- */
 let openPackId = null;
-const packView = { tab: 'summary', fc: 0, fcFlip: false, quiz: {}, dirty: false, order: null };
+const packView = { tab: 'summary', fc: 0, fcFlip: false, quiz: {}, dirty: false, order: null, slide: 0 };
 function fmtDate(ts){ try { return new Date(ts).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }); } catch { return ''; } }
 function renderPackList(){
   const el = $('#pack-list');
@@ -1558,7 +1865,7 @@ function renderPackList(){
   el.innerHTML = '';
   if (!packs.length) {
     const e = document.createElement('div'); e.className = 'empty'; e.style.gridColumn = '1 / -1';
-    e.innerHTML = 'Du har inga egna paket än. Gå till <a href="#skapa">Skapa pluggpaket</a> och ladda upp en fil. Exemplet nedan visar hur det blir.';
+    e.innerHTML = 'Du har inget sparat än. Gå till <a href="#skapa">Skapa</a> och gör ett pluggpaket, en lektion, ett dokument eller en bedömning. Exemplet nedan visar hur ett pluggpaket ser ut.';
     el.append(e);
   }
   all.forEach(p => {
@@ -1567,9 +1874,11 @@ function renderPackList(){
     const h = document.createElement('h3'); h.textContent = p.title;
     const m = document.createElement('span'); m.className = 'meta';
     const pk = p.pack || {};
-    m.textContent = (p.example ? '' : fmtDate(p.createdAt) + ' · ') + `${(pk.quiz || []).length} quizfrågor · ${(pk.flashcards || []).length} flashcards`;
-    b.append(bd, h, m);
-    b.onclick = () => { openPackId = p.id; Object.assign(packView, { tab: 'summary', fc: 0, fcFlip: false, quiz: {}, order: null }); renderPackView(); };
+    const kd = document.createElement('span'); kd.className = 'kind'; kd.textContent = KIND_LABEL[p.kind || 'pack'];
+    const detail = p.kind === 'lesson' ? `${(pk.slides || []).length} bilder` : p.kind === 'doc' ? (DOC_TYPE_LABEL[pk.docType] || 'Dokument') : p.kind === 'review' ? `Uppskattat betyg ${pk.grade}` : `${(pk.quiz || []).length} quizfrågor · ${(pk.flashcards || []).length} flashcards`;
+    m.textContent = (p.example ? '' : fmtDate(p.createdAt) + ' · ') + detail;
+    b.append(kd, bd, h, m);
+    b.onclick = () => { openPackId = p.id; Object.assign(packView, { tab: 'summary', fc: 0, fcFlip: false, quiz: {}, order: null, slide: 0 }); renderPackView(); };
     el.append(b);
   });
   if (!openPackId) { $('#packs-list-view').hidden = false; $('#pack-view').hidden = true; }
@@ -1581,6 +1890,7 @@ function renderPackView(){
   const v = $('#pack-view');
   if (!p) { openPackId = null; $('#packs-list-view').hidden = false; v.hidden = true; return; }
   $('#packs-list-view').hidden = true; v.hidden = false;
+  if (p.kind && p.kind !== 'pack') { renderItemView(p, v); return; }
   const pk = p.pack;
   const tabs = TABS.filter(([k]) => k === 'summary' || (Array.isArray(pk[k]) && pk[k].length));
   if (!tabs.some(([k]) => k === packView.tab)) packView.tab = 'summary';
@@ -1620,6 +1930,230 @@ function renderPackView(){
   };
   renderPackBody();
 }
+/* ---------- Lektioner, dokument och bedömningar ---------- */
+const KIND_LABEL = { pack: 'Pluggpaket', lesson: 'Lektion', doc: 'Dokument', review: 'Bedömning' };
+const DOC_TYPE_LABEL = { studieguide: 'Studieguide', sammanfattning: 'Sammanfattning', fragor: 'Instuderingsfrågor', formler: 'Formelblad', disposition: 'Disposition' };
+function itemText(p){
+  const d = p.pack;
+  if (p.kind === 'lesson') return d.slides.map((s, i) => `Bild ${i + 1}: ${s.title}\n${s.bullets.map(b => '- ' + b).join('\n')}\n${s.body}\n${s.example}`).join('\n\n');
+  if (p.kind === 'doc') return d.md;
+  if (p.kind === 'review') return reviewMd(d);
+  return '';
+}
+function reviewMd(d){
+  return `# Bedömning: ${d.title}\n\n**Uppskattat betyg: ${d.grade}** (säkerhet: ${d.confidence || 'okänd'})\n\n${d.summary}\n\n## Bedömning per del\n${d.criteria.map(c => `- **${c.name}${c.level ? ' (' + c.level + ')' : ''}:** ${c.comment}`).join('\n')}\n\n## Det här är bra\n${d.strengths.map(x => '- ' + x).join('\n')}\n\n## Det här kan bli bättre\n${d.improvements.map(x => `- **${x.issue}** ${x.how}`).join('\n')}\n\n## För att nå nästa betyg\n${d.nextLevel}\n\n*Betyget är en uppskattning från AI. Din lärare kan bedöma annorlunda.*`;
+}
+function renderItemView(p, v){
+  const d = p.pack;
+  const dl = p.kind === 'lesson' ? 'Ladda ner PowerPoint' : 'Ladda ner Word';
+  v.innerHTML = `
+    <div><button class="btn ghost small" type="button" id="pk-back">← Sparat</button></div>
+    <div class="pack-head">
+      <span class="kind"></span>
+      <span class="badge ${courseCls(d.course)}" style="width:fit-content"></span>
+      <h2></h2>
+      <div class="lede" id="pk-src" style="margin:0"></div>
+      <div class="row">
+        <button class="btn small primary" type="button" id="pk-ask">Fråga AI om det här</button>
+        <button class="btn small" type="button" id="pk-dl">${dl}</button>
+        <button class="btn small ghost danger" type="button" id="pk-del">Ta bort</button>
+      </div>
+      <div id="pk-msg" class="notice" hidden></div>
+    </div>
+    <div id="pk-body"></div>`;
+  v.querySelector('.kind').textContent = KIND_LABEL[p.kind] + (p.kind === 'doc' ? ' · ' + (DOC_TYPE_LABEL[d.docType] || '') : '');
+  v.querySelector('.badge').textContent = d.course;
+  v.querySelector('h2').textContent = p.title;
+  $('#pk-src').textContent = (p.sources || []).length ? 'Från: ' + p.sources.join(', ') : '';
+  $('#pk-back').onclick = () => { openPackId = null; renderPackList(); };
+  $('#pk-ask').onclick = () => {
+    chatCtx = { title: p.title, text: itemText(p) };
+    const pc = findCourse(d.course);
+    chatCourse = pc && myCourses.includes(pc) ? pc : 'Alla';
+    renderCourseChips(); renderCtx(); go('fraga'); $('#q').focus();
+  };
+  $('#pk-dl').onclick = async () => {
+    const b = $('#pk-dl'); b.disabled = true; const old = b.textContent; b.textContent = 'Skapar fil...';
+    try {
+      if (p.kind === 'lesson') await exportPptx(p);
+      else await exportDocx(p.title, p.kind === 'review' ? reviewMd(d) : d.md);
+      packMsg(p.kind === 'lesson' ? 'Filen är nedladdad. Öppna den i PowerPoint, eller ladda upp den på Google Drive och öppna med Google Slides.' : 'Filen är nedladdad. Öppna den i Word, eller ladda upp den på Google Drive och öppna med Google Docs.');
+    } catch { packMsg('Kunde inte skapa filen. Kolla internetanslutningen och försök igen.', true); }
+    b.disabled = false; b.textContent = old;
+  };
+  const del = $('#pk-del');
+  del.onclick = async () => {
+    if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Säker? Tryck igen för att ta bort'; return; }
+    del.disabled = true;
+    try { await deletePack(p.id); openPackId = null; renderPackList(); }
+    catch { packMsg('Kunde inte ta bort. Försök igen.', true); del.disabled = false; }
+  };
+  const body = $('#pk-body');
+  if (p.kind === 'doc') { const w = document.createElement('div'); w.className = 'panel md'; renderMd(w, d.md); body.append(w); }
+  else if (p.kind === 'review') renderReview(body, d);
+  else renderLesson(body, p);
+}
+function renderReview(body, d){
+  const top = document.createElement('div'); top.className = 'panel rv-top';
+  const g = document.createElement('div'); g.className = 'grade'; g.textContent = d.grade; g.setAttribute('aria-label', 'Uppskattat betyg ' + d.grade);
+  const sm = document.createElement('div'); sm.className = 'md';
+  sm.innerHTML = `<p class="eyebrow" style="margin:0 0 4px">Uppskattat betyg${d.confidence ? ' · säkerhet: ' + esc(d.confidence) : ''}</p>` + mdHTML(d.summary);
+  top.append(g, sm);
+  const crit = document.createElement('div'); crit.className = 'panel crit';
+  crit.innerHTML = '<b>Bedömning per del</b>';
+  d.criteria.forEach(c => {
+    const r = document.createElement('div'); r.className = 'crit-row';
+    const n = document.createElement('b'); n.textContent = c.name;
+    const l = document.createElement('span'); if (c.level) { l.className = 'lvb lv-' + (['E', 'C', 'A'].includes(c.level) ? c.level : 'E'); l.textContent = c.level; l.style.marginLeft = '0'; }
+    const t = document.createElement('div'); t.className = 'md'; t.innerHTML = mdHTML(c.comment, true);
+    r.append(n, l, t); crit.append(r);
+  });
+  const two = document.createElement('div'); two.className = 'two';
+  const good = document.createElement('div'); good.className = 'panel md';
+  good.innerHTML = '<b>Det här är bra</b>' + mdHTML(d.strengths.map(x => '- ' + x).join('\n'));
+  const next = document.createElement('div'); next.className = 'panel md';
+  next.innerHTML = '<b>För att nå nästa betyg</b>' + mdHTML(d.nextLevel);
+  two.append(good, next);
+  const imp = document.createElement('div'); imp.className = 'panel';
+  imp.innerHTML = '<b>Det här kan bli bättre</b>';
+  const ul = document.createElement('ul'); ul.className = 'imp';
+  d.improvements.forEach(x => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = x.issue; const t = document.createElement('div'); t.className = 'md'; t.innerHTML = mdHTML(x.how); li.append(b, t); ul.append(li); });
+  imp.append(ul);
+  const note = document.createElement('p'); note.className = 'gtip'; note.textContent = 'Betyget är en uppskattning från AI. Din lärare kan bedöma annorlunda. Det viktigaste är tipsen.';
+  body.append(top, crit, two, imp, note);
+  typeset(body);
+}
+function renderLesson(body, p){
+  const slides = p.pack.slides;
+  const i = Math.max(0, Math.min(slides.length - 1, packView.slide || 0));
+  packView.slide = i;
+  const sl = slides[i];
+  const stage = document.createElement('div'); stage.className = 'slide-stage';
+  const box = document.createElement('div'); box.className = 'slide' + (i === 0 ? ' first' : ''); box.tabIndex = 0;
+  box.setAttribute('aria-label', `Bild ${i + 1} av ${slides.length}`);
+  const h = document.createElement('h3'); h.innerHTML = mdHTML(sl.title, true);
+  box.append(h);
+  if (sl.bullets.length) { const ul = document.createElement('ul'); ul.className = 'pts md'; sl.bullets.forEach(b => { const li = document.createElement('li'); li.innerHTML = mdHTML(b, true); ul.append(li); }); box.append(ul); }
+  if (sl.body) { const t = document.createElement('div'); t.className = 'md'; t.innerHTML = mdHTML(sl.body); box.append(t); }
+  if (sl.example) { const t = document.createElement('div'); t.className = 'md ex'; t.innerHTML = '<p class="eyebrow" style="margin:0 0 4px">Exempel</p>' + mdHTML(sl.example); box.append(t); }
+  const num = document.createElement('span'); num.className = 'snum'; num.textContent = `${i + 1} / ${slides.length}`; box.append(num);
+  box.onclick = () => { if (document.fullscreenElement === box && i < slides.length - 1) { packView.slide = i + 1; renderPackBody2(p); requestAnimationFrame(() => { const nb = $('.slide'); if (nb && nb.requestFullscreen) nb.requestFullscreen().catch(() => {}); }); } };
+  const nav = document.createElement('div'); nav.className = 'slide-nav';
+  const mk = (t, f, dis) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn small'; x.textContent = t; x.disabled = !!dis; x.onclick = f; return x; };
+  const cnt = document.createElement('span'); cnt.className = 'count'; cnt.textContent = `${i + 1} / ${slides.length}`;
+  nav.append(
+    mk('← Förra', () => { packView.slide = i - 1; renderPackBody2(p); }, i === 0),
+    cnt,
+    mk('Nästa →', () => { packView.slide = i + 1; renderPackBody2(p); }, i >= slides.length - 1),
+    mk('Helskärm', () => { if (box.requestFullscreen) box.requestFullscreen().catch(() => packMsg('Helskärm fungerar inte här.', true)); })
+  );
+  const dots = document.createElement('div'); dots.className = 'dots';
+  slides.forEach((_, j) => { const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Bild ' + (j + 1)); if (j === i) d.setAttribute('aria-current', 'true'); d.onclick = () => { packView.slide = j; renderPackBody2(p); }; dots.append(d); });
+  stage.append(box, nav, dots);
+  if (sl.notes) { const n = document.createElement('details'); n.className = 'notes'; const s = document.createElement('summary'); s.textContent = 'Lärarens kommentar'; const t = document.createElement('div'); t.className = 'md'; t.innerHTML = mdHTML(sl.notes); n.append(s, t); stage.append(n); }
+  body.append(stage);
+  typeset(stage);
+}
+function renderPackBody2(p){ const b = $('#pk-body'); if (!b) return; b.innerHTML = ''; renderLesson(b, p); }
+document.addEventListener('keydown', e => {
+  if ($('#view-paket').hidden || !$('.slide') || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) return;
+  const p = curPack(); if (!p || p.kind !== 'lesson') return;
+  const n = p.pack.slides.length;
+  if (e.key === 'ArrowRight' && packView.slide < n - 1) { packView.slide++; renderPackBody2(p); }
+  if (e.key === 'ArrowLeft' && packView.slide > 0) { packView.slide--; renderPackBody2(p); }
+});
+
+/* ---------- Export till PowerPoint och Word ---------- */
+const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', omega: 'ω', Omega: 'Ω', Phi: 'Φ', phi: 'φ', varphi: 'φ', epsilon: 'ε' };
+function texToPlain(t){
+  let x = t;
+  for (let k = 0; k < 5; k++) x = x.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\ce\{([^{}]*)\}/g, '$1').replace(/\\(?:text|mathrm|mathbf|operatorname)\{([^{}]*)\}/g, '$1');
+  x = x.replace(/<->|<=>/g, '⇌').replace(/->/g, '→')
+    .replace(/\\cdot/g, '·').replace(/\\times/g, '×').replace(/\\pm/g, '±').replace(/\\approx/g, '≈').replace(/\\neq/g, '≠').replace(/\\leq?/g, '≤').replace(/\\geq?/g, '≥')
+    .replace(/\\(?:Rightarrow|implies)/g, '⇒').replace(/\\rightarrow|\\to/g, '→').replace(/\\infty/g, '∞').replace(/\\int/g, '∫').replace(/\\lim/g, 'lim').replace(/\\sum/g, 'Σ').replace(/\\(?:sin|cos|tan|ln|lg|log)/g, m => m.slice(1))
+    .replace(/\\([A-Za-z]+)/g, (m, w) => GREEK[w] || '').replace(/\\[,;!: ]/g, ' ').replace(/\\left|\\right/g, '')
+    .replace(/\^\{([^{}]*)\}/g, '^($1)').replace(/_\{([^{}]*)\}/g, '_$1').replace(/[{}]/g, '');
+  return x.replace(/\s+/g, ' ').trim();
+}
+function plain(s){
+  return String(s || '').replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, a, b) => texToPlain(a || b)).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|\s)\*([^*\n]+)\*/g, '$1$2').replace(/^#+\s*/gm, '').replace(/`([^`]+)`/g, '$1');
+}
+const safeName = t => String(t || 'Pluggrummet').replace(/[\\/:*?"<>|]+/g, '').slice(0, 60).trim() || 'Pluggrummet';
+function downloadBlob(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+}
+async function exportPptx(p){
+  await loadScript(PPTXGEN);
+  const pptx = new PptxGenJS();
+  pptx.layout = 'LAYOUT_WIDE';
+  pptx.title = p.title;
+  const accent = (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().replace('#', '') || '2344C9').slice(0, 6);
+  p.pack.slides.forEach((sl, i) => {
+    const s = pptx.addSlide();
+    s.background = { color: 'FFFFFF' };
+    s.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.16, fill: { color: i === 0 ? accent : 'DDE3F0' }, line: { color: i === 0 ? accent : 'DDE3F0' } });
+    let y = i === 0 ? 2.2 : 0.45;
+    s.addText(plain(sl.title), { x: 0.6, y, w: 12.1, h: i === 0 ? 1.4 : 0.9, fontSize: i === 0 ? 40 : 30, bold: true, color: '152039', fontFace: 'Calibri', valign: 'top', fit: 'shrink' });
+    y += i === 0 ? 1.5 : 1.0;
+    if (sl.bullets.length) {
+      const h = Math.min(3.6, 0.55 * sl.bullets.length + 0.3);
+      s.addText(sl.bullets.map(b => ({ text: plain(b), options: { bullet: true, breakLine: true } })), { x: 0.7, y, w: 12, h, fontSize: 20, color: '152039', fontFace: 'Calibri', valign: 'top', fit: 'shrink' });
+      y += h + 0.1;
+    }
+    const rest = [plain(sl.body), sl.example ? 'Exempel: ' + plain(sl.example) : ''].filter(Boolean).join('\n\n');
+    if (rest && y < 6.9) s.addText(rest, { x: 0.7, y, w: 12, h: 7.1 - y, fontSize: 16, color: '3A4660', fontFace: 'Calibri', valign: 'top', fit: 'shrink' });
+    if (sl.notes) s.addNotes(plain(sl.notes));
+    s.addText(String(i + 1), { x: 12.2, y: 7.0, w: 0.8, h: 0.3, fontSize: 10, color: '8890A6', align: 'right' });
+  });
+  const blob = await pptx.write({ outputType: 'blob' });
+  downloadBlob(blob, safeName(p.title) + '.pptx');
+}
+const xmlEsc = t => String(t).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+function docxRuns(line){
+  const t = String(line).replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, a, b) => texToPlain(a || b)).replace(/`([^`]+)`/g, '$1');
+  return t.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(part => {
+    const bold = /^\*\*[^*]+\*\*$/.test(part);
+    const txt = bold ? part.slice(2, -2) : part.replace(/(^|\s)\*([^*\n]+)\*/g, '$1$2');
+    return `<w:r>${bold ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${xmlEsc(txt)}</w:t></w:r>`;
+  }).join('');
+}
+function mdToDocxBody(md){
+  const out = [];
+  let titled = false;
+  const para = (runs, style, extra) => `<w:p><w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${extra || ''}</w:pPr>${runs}</w:p>`;
+  String(md).split(/\r?\n/).forEach(raw => {
+    const line = raw.trimEnd();
+    if (!line.trim()) return;
+    let m;
+    if (/^\s*\|?\s*:?-{3,}/.test(line) && /\|/.test(line)) return;
+    if ((m = line.match(/^#\s+(.*)/))) { out.push(para(docxRuns(m[1]), titled ? 'Heading1' : 'Title')); titled = true; return; }
+    if ((m = line.match(/^##\s+(.*)/))) { out.push(para(docxRuns(m[1]), 'Heading1')); return; }
+    if ((m = line.match(/^###+\s+(.*)/))) { out.push(para(docxRuns(m[1]), 'Heading2')); return; }
+    if ((m = line.match(/^(\s*)[-*+]\s+(.*)/))) { const lvl = Math.min(2, Math.floor(m[1].length / 2)); out.push(para(docxRuns('• ' + m[2]), '', `<w:ind w:left="${360 + lvl * 360}" w:hanging="240"/>`)); return; }
+    if ((m = line.match(/^(\s*)(\d+)[.)]\s+(.*)/))) { out.push(para(docxRuns(m[2] + '. ' + m[3]), '', '<w:ind w:left="360" w:hanging="300"/>')); return; }
+    if ((m = line.match(/^>\s?(.*)/))) { out.push(para(`<w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">${xmlEsc(plain(m[1]))}</w:t></w:r>`, '', '<w:ind w:left="360"/>')); return; }
+    if (/^\s*\|.*\|\s*$/.test(line)) { out.push(para(docxRuns(line.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim()).join('   |   ')))); return; }
+    out.push(para(docxRuns(line)));
+  });
+  return out.join('');
+}
+async function exportDocx(title, md){
+  await loadScript(JSZIP);
+  const zip = new JSZip();
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  zip.file('[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  zip.file('_rels/.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  zip.file('word/_rels/document.xml.rels', X + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  const hs = (id, name, sz, color, lvl, before) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${before}" w:after="120"/>${lvl >= 0 ? `<w:outlineLvl w:val="${lvl}"/>` : ''}</w:pPr><w:rPr><w:b/><w:color w:val="${color}"/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
+  zip.file('word/styles.xml', X + `<w:styles xmlns:w="${W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="22"/><w:lang w:val="sv-SE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs('Title', 'Title', 44, '152039', -1, 0)}${hs('Heading1', 'heading 1', 30, '2344C9', 0, 320)}${hs('Heading2', 'heading 2', 25, '152039', 1, 240)}</w:styles>`);
+  zip.file('word/document.xml', X + `<w:document xmlns:w="${W}"><w:body>${mdToDocxBody(md)}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  downloadBlob(blob, safeName(title) + '.docx');
+}
+
 function packMsg(t, bad){ const m = $('#pk-msg'); if (!m) return; m.hidden = !t; m.className = 'notice' + (bad ? ' bad' : ''); m.textContent = t || ''; }
 function renderPackBody(){
   const p = curPack(); if (!p) return;
@@ -1645,7 +2179,7 @@ function renderPackBody(){
     const l = document.createElement('div'); l.className = 'ex-list';
     pk.examples.forEach((x, i) => {
       const d = document.createElement('details'); d.className = 'ex';
-      const pr = document.createElement('div'); pr.className = 'md'; pr.innerHTML = `<p class="eyebrow" style="margin:0 0 4px">Uppgift ${i + 1}</p>` + mdHTML(x.problem);
+      const pr = document.createElement('div'); pr.className = 'md'; pr.innerHTML = `<p class="eyebrow" style="margin:0 0 4px">Uppgift ${i + 1}${normLv(x.level) ? `<span class="lvb lv-${normLv(x.level)}">${normLv(x.level)}</span>` : ''}</p>` + mdHTML(x.problem);
       const s = document.createElement('summary'); s.textContent = 'Visa lösning';
       const so = document.createElement('div'); so.className = 'md'; so.style.marginTop = '8px'; so.innerHTML = mdHTML(x.solution);
       d.append(pr, s, so);
@@ -1670,10 +2204,41 @@ function renderQuiz(b, pk){
   const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'btn small'; rs.textContent = 'Börja om';
   rs.onclick = () => { packView.quiz = {}; renderPackBody(); };
   head.append(sc, rs); w.append(head);
-  const updScore = () => { const done = Object.keys(packView.quiz).length; const right = Object.entries(packView.quiz).filter(([i, a]) => pk.quiz[i] && pk.quiz[i].answer === a).length; sc.textContent = `${right} rätt av ${done} besvarade (${pk.quiz.length} frågor)`; };
+  const sugg = document.createElement('div'); sugg.className = 'notice'; sugg.hidden = true; w.append(sugg);
+  const updScore = () => {
+    const ent = Object.entries(packView.quiz);
+    const right = ent.filter(([i, a]) => pk.quiz[i] && pk.quiz[i].answer === a).length;
+    const per = {};
+    ent.forEach(([i, a]) => { const q = pk.quiz[i]; const l = q && normLv(q.level); if (!l) return; const o = per[l] = per[l] || { r: 0, n: 0 }; o.n++; if (q.answer === a) o.r++; });
+    const parts = LEVELS.filter(l => per[l]).map(l => `${l}: ${per[l].r}/${per[l].n}`);
+    sc.textContent = `${right} rätt av ${ent.length} besvarade (${pk.quiz.length} frågor)` + (parts.length ? ' · ' + parts.join(' · ') : '');
+    // Förslag: klarar du en nivå bra, föreslå nästa. Går det tungt, föreslå nivån under.
+    let msg = '', add = '';
+    for (const [from, to] of [['C', 'A'], ['E', 'C']]) {
+      const o = per[from];
+      if (o && o.n >= 3 && o.r / o.n >= 0.8 && !levels.includes(to)) { msg = `Du klarar ${from}-frågorna bra (${o.r}/${o.n} rätt)! Vill du lägga till ${to}-nivå?`; add = to; break; }
+    }
+    if (!add) for (const [from, to] of [['A', 'C'], ['C', 'E']]) {
+      const o = per[from];
+      if (o && o.n >= 3 && o.r / o.n <= 0.4 && !levels.includes(to)) { msg = `${from}-frågorna är svåra just nu (${o.r}/${o.n} rätt). Vill du lägga till ${to}-nivå och bygga upp grunden först?`; add = to; break; }
+    }
+    sugg.hidden = !add;
+    sugg.innerHTML = '';
+    if (!add) return;
+    const t = document.createElement('span'); t.textContent = msg;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small primary'; b.textContent = `Lägg till ${add}`;
+    b.onclick = () => {
+      setLevels([...levels, add]);
+      sugg.innerHTML = '';
+      const d = document.createElement('span'); d.textContent = `Klart! Nya uppgifter blir nu också på ${add}-nivå. Tryck på ”Fler övningsuppgifter” för att få några direkt.`;
+      sugg.append(d);
+    };
+    sugg.append(t, b);
+  };
   pk.quiz.forEach((q, i) => {
     const d = document.createElement('div'); d.className = 'q';
     const n = document.createElement('div'); n.className = 'qn'; n.textContent = `FRÅGA ${i + 1}`;
+    if (normLv(q.level)) { const lb = document.createElement('span'); lb.className = 'lvb lv-' + normLv(q.level); lb.textContent = normLv(q.level); n.append(lb); }
     const qt = document.createElement('div'); qt.className = 'md'; qt.innerHTML = mdHTML(q.question);
     const opts = document.createElement('div'); opts.className = 'opts';
     const ex = document.createElement('div'); ex.className = 'expl md'; ex.hidden = true; ex.innerHTML = mdHTML(q.explanation);
@@ -1729,12 +2294,12 @@ async function moreExercises(p){
   packView.dirty = true;
   try {
     const pk = p.pack;
-    const prompt = `Gör 4 NYA övningsuppgifter på svenska (gymnasienivå, ${pk.course}) om samma innehåll som detta pluggpaket. De ska skilja sig från de befintliga och gå från lätt till svår.
-Svara ENDAST med en JSON-array: [{"problem": "...", "solution": "lösning steg för steg i markdown med **Svar:** sist"}]. Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.
+    const prompt = `Gör 4 NYA övningsuppgifter på svenska (gymnasienivå, ${pk.course}) om samma innehåll som detta pluggpaket, på betygsnivå ${levels.join(' och ')} (fördela jämnt). ${levels.map(l => LV_DESC[l]).join(' ')} De ska skilja sig från de befintliga.
+Svara ENDAST med en JSON-array: [{"level": "E" | "C" | "A", "problem": "...", "solution": "lösning steg för steg i markdown med **Svar:** sist"}]. Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.
 Sammanfattning:\n${pk.summary.slice(0, 6000)}
 Befintliga uppgifter:\n${pk.examples.map(e => '- ' + e.problem).join('\n')}`;
     const raw = await sampleFn.json(prompt, { cache: false });
-    const add = (Array.isArray(raw) ? raw : []).filter(x => x && x.problem).map(x => ({ problem: String(x.problem), solution: String(x.solution || '') }));
+    const add = (Array.isArray(raw) ? raw : []).filter(x => x && x.problem).map(x => ({ level: normLv(x.level), problem: String(x.problem), solution: String(x.solution || '') }));
     if (!add.length) throw { code: 'invalid_json' };
     const np = { ...p, pack: { ...pk, examples: [...pk.examples, ...add] } };
     if (p.example) { EXAMPLE.pack = np.pack; }
@@ -1788,7 +2353,7 @@ window.addEventListener('appinstalled', () => { $('#install-status').textContent
 function moveStatus(t, bad){ const m = $('#move-status'); m.hidden = !t; m.className = 'notice' + (bad ? ' bad' : ''); m.textContent = t || ''; }
 $('#export-btn').addEventListener('click', () => {
   const mine = packs.filter(p => p.pack && !p.example);
-  if (!mine.length) { moveStatus('Du har inga egna paket att spara än.', true); return; }
+  if (!mine.length) { moveStatus('Du har inget sparat att flytta än.', true); return; }
   const blob = new Blob([JSON.stringify({ app: 'pluggrummet', version: 1, exported: Date.now(), packs: mine })], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1809,8 +2374,9 @@ $('#import-input').addEventListener('change', async e => {
       if (!p || !p.pack || typeof p.id !== 'string') continue;
       const id = p.id[0] === 'l' ? p.id : 'l' + p.id;
       if (packs.some(x => x.id === id)) continue;
-      const pk = normPack(p.pack);
-      packs.push({ id, title: pk.title, course: pk.course, createdAt: Number(p.createdAt) || Date.now(), sources: Array.isArray(p.sources) ? p.sources.map(String).slice(0, 12) : [], pack: pk });
+      const kind = ['lesson', 'doc', 'review'].includes(p.kind) ? p.kind : 'pack';
+      const pk = normItem(kind, p.pack);
+      packs.push({ id, kind, title: pk.title, course: pk.course, createdAt: Number(p.createdAt) || Date.now(), sources: Array.isArray(p.sources) ? p.sources.map(String).slice(0, 12) : [], pack: pk });
       added++;
     }
     packs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -1868,7 +2434,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-pick-cours
 /* ---------- Start ---------- */
 if (!store.get('pr_packs_seen')) store.set('pr_packs_seen', 1);
 packs = store.get('pr_packs') || [];
-renderChat(); renderCourseUI(); renderCtx();
+renderLevels(); renderChat(); renderCourseUI(); renderCtx(); renderMakeMode();
 if (!Array.isArray(store.get('pr_courses'))) openCoursePicker();
 renderFiles(); renderPackList();
 show(location.hash.slice(1));
