@@ -302,7 +302,7 @@ aside.sheet{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index
 .msg.ai .who{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .copy-btn{border:0;background:transparent;color:var(--muted);font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:6px;font-family:var(--f-body);text-transform:none;letter-spacing:0;min-height:0}
 .copy-btn:hover{color:var(--ink);background:var(--surface-2)}
-@media (max-width:640px){ .sheet-btn .txt{display:none} }
+@media (max-width:640px){ .sheet-btn{margin-left:auto} }
 .mini-select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem;max-width:100%;min-height:34px}
 .course-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .course-bar .field{flex:1;min-width:200px}
@@ -325,6 +325,9 @@ dialog.picker::backdrop{background:rgba(10,15,30,.55)}
 .qz-stats{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .qz-done{font-family:var(--f-display);font-weight:700}
 .btn.quiz-btn{border-color:var(--accent);color:var(--accent)}
+.more-expl{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.more-expl .md{border-left:3px solid var(--accent);padding:2px 0 2px 14px;width:100%}
+.more-expl .more-btn{border-color:var(--accent);color:var(--accent)}
 .tool-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mode{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -1377,7 +1380,7 @@ function rerenderKeepScroll(){ const y = window.scrollY; renderCourse(); window.
 async function startQuiz(){
   const st = quizState; if (!st) return;
   if (!apiKey) { st.phase = 'error'; st.err = errCopy({ code: 'no_key' }); renderCourse(); return; }
-  st.phase = 'loading'; st.quiz = {}; st.done = false; st.pk = { quiz: [] }; st.t0 = Date.now();
+  st.phase = 'loading'; st.quiz = {}; st.more = {}; st.done = false; st.pk = { quiz: [] }; st.t0 = Date.now();
   renderCourse();
   st.ctl = new AbortController();
   const prompt = quizPrompt(st);
@@ -2183,7 +2186,7 @@ function renderPackList(){
     const detail = p.kind === 'lesson' ? `${(pk.slides || []).length} bilder` : p.kind === 'doc' ? (DOC_TYPE_LABEL[pk.docType] || 'Dokument') : p.kind === 'review' ? `Uppskattat betyg ${pk.grade}` : `${(pk.quiz || []).length} quizfrågor · ${(pk.flashcards || []).length} flashcards`;
     m.textContent = (p.example ? '' : fmtDate(p.createdAt) + ' · ') + detail;
     b.append(kd, bd, h, m);
-    b.onclick = () => { openPackId = p.id; Object.assign(packView, { tab: 'summary', fc: 0, fcFlip: false, quiz: {}, order: null, slide: 0 }); renderPackView(); };
+    b.onclick = () => { openPackId = p.id; Object.assign(packView, { tab: 'summary', fc: 0, fcFlip: false, quiz: {}, more: {}, order: null, slide: 0 }); renderPackView(); };
     el.append(b);
   });
   if (!openPackId) { $('#packs-list-view').hidden = false; $('#pack-view').hidden = true; }
@@ -2508,12 +2511,49 @@ function renderPackBody(){
     w.append(ol); b.append(w); typeset(w);
   }
 }
+/* ---------- "Förklara mer" i quiz ---------- */
+function moreExplainPrompt(q, picked, course){
+  const L = 'ABCDEF';
+  return `En gymnasieelev gjorde en quizfråga och förstod inte förklaringen. Förklara mycket tydligt och pedagogiskt på svenska, för någon som inte har förstått ämnet än.
+${course ? 'Kurs: ' + course + '.\n' : ''}Fråga: ${q.question}
+Alternativ:
+${q.options.map((o, j) => `${L[j]}) ${o}`).join('\n')}
+Rätt svar: ${L[q.answer]}) ${q.options[q.answer]}
+Eleven svarade: ${L[picked]}) ${q.options[picked]}${picked === q.answer ? ' (rätt, men eleven vill förstå varför)' : ' (fel)'}
+Kort förklaring som eleven inte förstod: ${q.explanation}
+
+Gör så här, med en kort rubrik i fetstil för varje del:
+1. **Grundidén:** förklara begreppet bakom frågan med enkla ord och gärna en vardaglig jämförelse.
+2. **Steg för steg:** visa lösningen i små steg och förklara varför varje steg görs.
+${picked === q.answer ? '3. **Vanliga fällor:** förklara varför de andra alternativen är fel.' : '3. **Varför ditt svar blev fel:** förklara vilket tankefel som troligen ledde till elevens svar.'}
+4. **Testa dig själv:** ge en liknande men lite enklare fråga, och skriv svaret sist under rubriken **Svar**.
+Matematik med $...$, kemi med $\\ce{...}$. Var konkret och vänlig, högst cirka 250 ord.`;
+}
+async function explainMore(st, i, q, course){
+  st.more = st.more || {};
+  const key = st.uid + '-' + i;
+  const box = () => document.querySelector(`[data-more="${key}"]`);
+  const paintBox = (txt, math) => { const el = box(); if (!el) return; const md = el.querySelector('.md'); md.hidden = false; renderMd(md, txt, { math }); };
+  if (!apiKey) { st.more[i] = { text: errCopy({ code: 'no_key' }), err: true }; paintBox(st.more[i].text, false); return; }
+  st.more[i] = { text: '', loading: true };
+  const el = box(); if (el) { el.querySelector('.more-btn').hidden = true; const md = el.querySelector('.md'); md.hidden = false; md.innerHTML = '<span class="thinking">Tänker</span>'; }
+  try {
+    const r = await sampleFn(moreExplainPrompt(q, st.quiz[i], course), { noThink: true, onText: ({ text }) => { st.more[i].text = text; paintBox(text, false); } });
+    st.more[i] = { text: r.text, done: true };
+  } catch (e) {
+    st.more[i] = { text: (e && e.text ? e.text + '\n\n' : '') + errCopy(e), err: true };
+  }
+  const e2 = box();
+  if (e2) { paintBox(st.more[i].text, true); e2.querySelector('.more-chat').hidden = !st.more[i].done; e2.querySelector('.more-btn').hidden = !st.more[i].err; }
+}
 function renderQuiz(b, pk, st = packView, rerender = renderPackBody, onDone = null){
+  if (!st.uid) st.uid = Math.random().toString(36).slice(2, 8);
+  const quizCourse = pk.course || (st.course && COURSES[st.course] ? COURSES[st.course].full : '');
   const w = document.createElement('div'); w.className = 'quiz';
   const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap';
   const sc = document.createElement('span'); sc.className = 'score';
   const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'btn small'; rs.textContent = 'Börja om';
-  rs.onclick = () => { st.quiz = {}; st.done = false; rerender(); };
+  rs.onclick = () => { st.quiz = {}; st.more = {}; st.done = false; rerender(); };
   head.append(sc, rs); w.append(head);
   const sugg = document.createElement('div'); sugg.className = 'notice'; sugg.hidden = true; w.append(sugg);
   const updScore = () => {
@@ -2562,6 +2602,7 @@ function renderQuiz(b, pk, st = packView, rerender = renderPackBody, onDone = nu
         o.classList.toggle('wrong', a !== undefined && j === a && a !== q.answer);
       });
       ex.hidden = a === undefined;
+      more.hidden = a === undefined;
     };
     q.options.forEach((o, j) => {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt';
@@ -2571,7 +2612,32 @@ function renderQuiz(b, pk, st = packView, rerender = renderPackBody, onDone = nu
       btn.onclick = () => { st.quiz[i] = j; paint(); updScore(); };
       opts.append(btn);
     });
-    d.append(n, qt, opts, ex); w.append(d); paint();
+    const more = document.createElement('div'); more.className = 'more-expl'; more.dataset.more = st.uid + '-' + i; more.hidden = true;
+    const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'btn small more-btn'; mb.textContent = 'Jag förstår inte – förklara mer';
+    const mmd = document.createElement('div'); mmd.className = 'md'; mmd.hidden = true;
+    const mc = document.createElement('button'); mc.type = 'button'; mc.className = 'btn small more-chat'; mc.textContent = 'Fråga vidare i chatten'; mc.hidden = true;
+    const saved = st.more && st.more[i];
+    if (saved) {
+      mb.hidden = !saved.err;
+      if (saved.loading && !saved.text) { mmd.hidden = false; mmd.innerHTML = '<span class="thinking">Tänker</span>'; }
+      else if (saved.text) { mmd.hidden = false; mmd.innerHTML = mdHTML(saved.text); }
+      mc.hidden = !saved.done;
+    }
+    mb.onclick = () => explainMore(st, i, q, quizCourse);
+    mc.onclick = () => {
+      const L = 'ABCDEF';
+      chatCtx = { title: 'Quizfråga', text: `Fråga: ${q.question}
+Alternativ: ${q.options.map((o, j) => L[j] + ') ' + o).join(' ')}
+Rätt svar: ${L[q.answer]}) ${q.options[q.answer]}
+Eleven svarade: ${L[st.quiz[i]]}) ${q.options[st.quiz[i]]}
+Förklaring som eleven fått:
+${(st.more[i] && st.more[i].text) || q.explanation}` };
+      const pc = findCourse(quizCourse);
+      chatCourse = pc && myCourses.includes(pc) ? pc : 'Alla';
+      renderCourseChips(); renderCtx(); go('fraga'); $('#q').focus();
+    };
+    more.append(mb, mmd, mc);
+    d.append(n, qt, opts, ex, more); w.append(d); paint();
   });
   updScore();
   b.append(w); typeset(w);
