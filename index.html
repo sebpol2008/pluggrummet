@@ -492,10 +492,10 @@ nav.tabs .s{display:none}
   </div>
 </div>
 <script>
-// Visa introt när appen öppnas, om det gått mer än 10 minuter sedan sist (även om appen legat i bakgrunden).
+// Visa introt varje gång appen öppnas på nytt (efter att ha stängts helt), men inte vid omladdning.
 // Med "minska rörelse" på enheten visas en lugn version som bara tonar in och ut.
-try{var _i=document.getElementById('intro');window.__introHTML=_i.outerHTML;var _off=JSON.parse(localStorage.getItem('pr_intro')||'"on"')==='off',_last=+localStorage.getItem('pr_intro_at')||0,_rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(_off||Date.now()-_last<600000){_i.remove();}else{localStorage.setItem('pr_intro_at',String(Date.now()));document.documentElement.classList.add('intro-on');if(_rm)document.documentElement.classList.add('intro-calm');}}catch(e){var _j=document.getElementById('intro');if(_j)_j.remove();}
+try{var _i=document.getElementById('intro');window.__introHTML=_i.outerHTML;var _off=JSON.parse(localStorage.getItem('pr_intro')||'"on"')==='off',_nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type,_rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(_off||_nav==='reload'||_nav==='back_forward'){_i.remove();}else{document.documentElement.classList.add('intro-on');if(_rm)document.documentElement.classList.add('intro-calm');}}catch(e){var _j=document.getElementById('intro');if(_j)_j.remove();}
 </script>
 <header class="top">
   <div class="wrap">
@@ -3539,19 +3539,6 @@ function runIntro(){
   setTimeout(fly, 1500);
   setTimeout(finish, 4000);
 }
-
-// När appen kommer tillbaka från bakgrunden (mobil) efter mer än 10 minuter visas introt igen.
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || $('#intro') || !window.__introHTML) return;
-  if ((store.get('pr_intro') || 'on') === 'off') return;
-  let last = 0; try { last = +localStorage.getItem('pr_intro_at') || 0; } catch {}
-  if (Date.now() - last < 600000) return;
-  try { localStorage.setItem('pr_intro_at', String(Date.now())); } catch {}
-  document.body.insertAdjacentHTML('afterbegin', window.__introHTML);
-  document.documentElement.classList.add('intro-on');
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro-calm');
-  runIntro();
-});
 
 /* ---------- Start ---------- */
 if (!store.get('pr_packs_seen')) store.set('pr_packs_seen', 1);
