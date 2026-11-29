@@ -298,6 +298,39 @@ aside.sheet{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index
 .sheet-row .val{font-size:.95rem;min-width:0;overflow-wrap:anywhere}
 .sheet-hint{font-size:.78rem;color:var(--muted);margin:0}
 @media (min-width:1180px){ body.sheet-open{padding-right:400px} }
+.pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:2px;margin-top:4px}
+.pt.big{gap:3px;min-width:780px}
+.pt-cell{border:0;border-radius:3px;padding:0;font-family:var(--f-mono);font-size:9px;line-height:1.1;color:var(--ink);background:var(--surface-2);min-height:0;aspect-ratio:1 / 1.15;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;text-align:center}
+.pt-cell b{font-family:var(--f-body);font-size:10px;font-weight:700}
+.pt.big .pt-cell{aspect-ratio:auto;padding:4px 1px;gap:1px}
+.pt.big .pt-cell b{font-size:16px}
+.pt.big .pt-cell .z,.pt.big .pt-cell .m{font-size:9px;color:var(--muted)}
+.pt-cell[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:0;position:relative;z-index:1}
+.pt-ph{background:transparent;border:1px dashed var(--line);cursor:default;color:var(--muted)}
+.pt-gap{grid-column:1 / -1;height:6px}
+.pc-alk{background:color-mix(in srgb, var(--fysik) 32%, var(--surface))}
+.pc-jord{background:color-mix(in srgb, var(--hl) 70%, var(--surface))}
+.pc-over{background:color-mix(in srgb, var(--matte) 22%, var(--surface))}
+.pc-annan{background:color-mix(in srgb, var(--muted) 25%, var(--surface))}
+.pc-halv{background:color-mix(in srgb, var(--kemi) 22%, var(--surface))}
+.pc-icke{background:color-mix(in srgb, var(--kemi) 45%, var(--surface))}
+.pc-hal{background:color-mix(in srgb, var(--svenska) 30%, var(--surface))}
+.pc-adel{background:color-mix(in srgb, var(--accent) 38%, var(--surface))}
+.pc-lan{background:color-mix(in srgb, var(--fysik) 15%, var(--surface))}
+.pc-akt{background:color-mix(in srgb, var(--svenska) 15%, var(--surface))}
+.pt-info{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:var(--surface)}
+.pt-ihead{display:flex;gap:12px;align-items:center}
+.pt-isym{font-family:var(--f-display);font-weight:800;font-size:1.6rem;width:52px;height:52px;border-radius:10px;display:grid;place-items:center}
+.pt-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0;font-size:.88rem}
+.pt-dl dt{color:var(--muted)}
+.pt-dl dd{margin:0;font-variant-numeric:tabular-nums}
+.pt-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--muted);margin-top:10px}
+.pt-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+dialog.picker.pt-dialog{width:min(1100px,calc(100vw - 16px));max-width:none}
+.pt-dhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.pt-dhead h2{font-size:1.3rem}
+.pt-dhead form{margin:0}
+.pt-scroll{overflow-x:auto;padding-bottom:6px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:999px;font-weight:700;font-size:.9rem;z-index:60;box-shadow:var(--shadow)}
 .msg.ai .who{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .copy-btn{border:0;background:transparent;color:var(--muted);font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:6px;font-family:var(--f-body);text-transform:none;letter-spacing:0;min-height:0}
@@ -461,6 +494,11 @@ nav.tabs .s{display:none}
   </div>
   <div class="sheet-body" id="sheet-body"></div>
 </aside>
+<dialog class="picker pt-dialog" id="pt-dialog" aria-labelledby="pt-title">
+  <div class="pt-dhead"><h2 id="pt-title">Periodiska systemet</h2><form method="dialog"><button class="btn small">Stäng</button></form></div>
+  <div class="pt-scroll" id="pt-big"></div>
+  <div class="pt-info" id="pt-big-info"></div>
+</dialog>
 <main class="wrap">
   <div id="ai-off" class="notice bad" hidden></div>
 
@@ -714,6 +752,7 @@ window.MathJax = {
   startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => window.__mjFlush && window.__mjFlush()); } }
 };
 </script>
+<script src="bank.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
@@ -858,6 +897,7 @@ function errCopy(e){
     case 'bad_key': return 'Google godkände inte nyckeln. Kolla under Inställningar att du kopierat hela nyckeln.';
     case 'bad_model': return 'AI:n svarar inte just nu. Gå till Inställningar och tryck Spara och testa, så hittar appen en modell som fungerar.';
     case 'rate_limited': {
+      if (e.allLimited) return 'Alla gratis-AI-modeller har nått sin gräns just nu. Vänta en stund och försök igen. Gränsen nollställs kl 09:00 varje morgon. Quiz fungerar ändå med appens egen frågebank.';
       const u = getUsage(), now = Date.now();
       if (u.blockedModel === model && u.blockKind === 'day' && u.blockedUntil > now) return `Dagens gratisgräns är slut för ${model}. Den nollställs om ${fmtDur((u.blockedUntil - now) / 1000)}. Du kan också prova en annan modell under Inställningar.`;
       const s = u.blockedUntil > now ? Math.ceil((u.blockedUntil - now) / 1000) : 60;
@@ -975,16 +1015,45 @@ function parseJsonLoose(t){
   return undefined;
 }
 // Om modellen har tagits bort: byt automatiskt till en som fungerar och försök en gång till.
+// Varje modell har en egen gratisgräns hos Google. Tar gränsen slut, eller finns modellen inte,
+// provar appen automatiskt nästa modell. Användaren behöver inte göra något.
+const limitedUntil = {};
+function limitMs(m){
+  const u = getUsage();
+  if (u.blockedModel === m && u.blockedUntil > Date.now()) return u.blockedUntil - Date.now();
+  return 60000;
+}
 async function geminiAuto(input, opts = {}){
-  try { return await gemini(input, opts); }
-  catch (e) {
-    if (!e || e.code !== 'bad_model' || e.text) throw e;
-    let names = store.get('pr_models') || [];
-    try { names = await loadModels(); store.set('pr_models', names); } catch {}
-    await findWorkingModel(names, null, model);
-    fillModels(names);
-    return gemini(input, opts);
+  let names = store.get('pr_models') || [];
+  const tried = new Set();
+  const now = () => Date.now();
+  const candidates = () => [...new Set([model, DEFAULT_MODEL, BACKUP_MODEL, ...rankModels(names).filter(n => !/pro/.test(n))])]
+    .filter(n => n && !tried.has(n) && (limitedUntil[n] || 0) <= now());
+  let lastErr = null, loaded = false;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    let list = candidates();
+    if (!list.length && !loaded && apiKey) { loaded = true; try { names = await loadModels(); store.set('pr_models', names); } catch {} list = candidates(); }
+    const next = list[0];
+    if (!next) break;
+    tried.add(next);
+    try {
+      const r = await gemini(input, { ...opts, model: next });
+      if (next !== model) {
+        const old = model; model = next;
+        toast(lastErr && lastErr.code === 'rate_limited' ? `Gränsen var nådd för ${old}. Bytte till ${next}.` : `Bytte AI-modell till ${next}.`);
+        renderUsage();
+      }
+      return r;
+    } catch (e) {
+      lastErr = e;
+      if (!e || e.text || e.code === 'cancelled') throw e;
+      if (e.code === 'rate_limited') { limitedUntil[next] = now() + limitMs(next); continue; }
+      if (e.code === 'bad_model') { limitedUntil[next] = now() + 6 * 3600e3; continue; }
+      throw e;
+    }
   }
+  if (lastErr && lastErr.code === 'rate_limited') lastErr.allLimited = true;
+  throw lastErr || { code: 'rate_limited', message: '', allLimited: true };
 }
 const sampleFn = (input, opts) => geminiAuto(input, opts);
 sampleFn.json = async (input, opts = {}) => {
@@ -1296,7 +1365,7 @@ const COURSES = {
     ]
   },
   'Svenska 2': {
-    cls: 'c-svenska', key: 'svenska', full: 'Svenska 2', subject: 'Svenska', math: false, match: /svenska ?2\b/i,
+    cls: 'c-svenska', key: 'svenska', writing: true, full: 'Svenska 2', subject: 'Svenska', math: false, match: /svenska ?2\b/i,
     starter: 'Hur bygger jag upp en utredande text? Ge mig en mall.',
     intro: 'Svenska 2 handlar om att skriva utredande texter med källor, hålla argumenterande tal, läsa litteratur från olika epoker och förstå hur svenskan har utvecklats och varierar.',
     tips: ['Gör alltid en disposition innan du skriver: inledning, avhandling och avslutning.', 'Skilj på vad källan säger och vad du själv tycker. Referera och citera korrekt.', 'Lär dig varje epok med några typiska författare och verk.', 'Läs din text högt innan du lämnar in. Då hittar du krångliga meningar.'],
@@ -1340,13 +1409,14 @@ function renderCourse(){
   const body = $('#course-body');
   const c = COURSES[activeCourse];
   if (!c) { body.innerHTML = '<div class="empty">Du har inte valt några kurser än. <button class="btn small primary" type="button" data-pick-courses>Välj mina kurser</button></div>'; return; }
+  if (writeState && writeState.course === activeCourse) { renderWrite(body); return; }
   if (quizState && quizState.course === activeCourse) { renderCourseQuiz(body); return; }
   body.innerHTML = `
     <div class="course-intro">
       <div class="panel"><div class="eyebrow ${c.cls}">Kurs</div><h2 class="${c.cls}">${esc(activeCourse)}</h2><p>${esc(c.intro)}</p>
         <div class="chips"><button class="btn small primary" type="button" data-ask="Gör en pluggplan för 3 veckor inför slutprovet i ${esc(activeCourse)}. Ta med vad jag ska göra varje vecka.">Gör en pluggplan</button>
         <button class="btn small" type="button" data-ask="Ge mig ett blandat provliknande test i ${esc(activeCourse)} med 6 uppgifter från lätt till svår. Ge inte svaren förrän jag ber om dem.">Testa mig</button>
-        <button class="btn small quiz-btn" type="button" data-quiz="all">Quiz på hela kursen</button></div>
+        <button class="btn small quiz-btn" type="button" data-quiz="all">Quiz på hela kursen</button>${c.writing ? '<button class="btn small quiz-btn" type="button" data-write="1">Skrivträning</button>' : ''}</div>
       </div>
       <div class="panel"><div class="eyebrow">Tips inför provet</div><ul class="tips">${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
     </div>
@@ -1366,6 +1436,7 @@ function renderCourse(){
 $('#course-select').addEventListener('change', e => {
   activeCourse = e.target.value; store.set('pr_course', activeCourse);
   if (quizState && quizState.ctl) quizState.ctl.abort();
+  writeState = null;
   quizState = null;
   renderCourse();
 });
@@ -1405,9 +1476,36 @@ function parseQLine(line){
   try { return normPack({ quiz: [JSON.parse(t)] }).quiz[0] || null; } catch { return null; }
 }
 function rerenderKeepScroll(){ const y = window.scrollY; renderCourse(); window.scrollTo(0, y); }
+// Hämtar frågor från appens egen frågebank (bank.js). Nya frågor prioriteras före sådana du redan sett.
+function bankQuestions(st, peek){
+  const bank = window.QBANK && window.QBANK[st.course];
+  if (!bank) return [];
+  const raw = st.area === 'all' ? bank.flat() : (bank[st.area] || []);
+  let pool = raw.map(a => ({ level: a[0], question: a[1], options: [a[2], a[3], a[4], a[5]], answer: 0, explanation: a[6] }));
+  if (peek) return pool;
+  const atLevel = pool.filter(q => levels.includes(q.level));
+  if (atLevel.length >= Math.min(st.n, 4)) pool = atLevel;
+  const seenAll = store.get('pr_bank_seen') || {};
+  const seen = seenAll[qKey(st)] || [];
+  pool = pool.map(q => ({ q, r: Math.random() + (seen.includes(q.question) ? 1 : 0) })).sort((a, b) => a.r - b.r).map(x => x.q);
+  const pick = pool.slice(0, st.n).map(shuffleQ);
+  seenAll[qKey(st)] = [...seen.filter(x => !pick.some(q => q.question === x)), ...pick.map(q => q.question)].slice(-40);
+  store.set('pr_bank_seen', seenAll);
+  return pick;
+}
+function startBankQuiz(reason){
+  const st = quizState; if (!st) return;
+  st.quiz = {}; st.more = {}; st.done = false; st.ctl = null;
+  st.pk = { quiz: bankQuestions(st) };
+  st.fromBank = reason || 'Snabbquiz';
+  st.phase = st.pk.quiz.length ? 'run' : 'error';
+  if (!st.pk.quiz.length) st.err = 'Det finns inga frågor i frågebanken för den här kursen än.';
+  renderCourse(); window.scrollTo(0, 0);
+}
 async function startQuiz(){
   const st = quizState; if (!st) return;
-  if (!apiKey) { st.phase = 'error'; st.err = errCopy({ code: 'no_key' }); renderCourse(); return; }
+  st.fromBank = '';
+  if (!apiKey) { startBankQuiz('Du har ingen AI-nyckel ännu'); return; }
   st.phase = 'loading'; st.quiz = {}; st.more = {}; st.done = false; st.pk = { quiz: [] }; st.t0 = Date.now();
   renderCourse();
   st.ctl = new AbortController();
@@ -1428,13 +1526,7 @@ async function startQuiz(){
   const tick = setInterval(() => { const el = $('#qz-progress'); if (el && quizState === st && st.phase === 'loading') el.textContent = `AI:n skriver frågor... ${Math.round((Date.now() - st.t0) / 1000)} s`; }, 1000);
   try {
     let r;
-    try { r = await gemini(prompt, { signal: st.ctl.signal, onText, noThink: true }); }
-    catch (e) {
-      if (e && e.code === 'cancelled') throw e;
-      if (st.pk.quiz.length) throw e;
-      seen = 0;
-      r = await sampleFn(prompt, { signal: st.ctl.signal, onText, noThink: true });
-    }
+    r = await sampleFn(prompt, { signal: st.ctl.signal, onText, noThink: true });
     r.text.split('\n').forEach(l => addQ(parseQLine(l)));
     if (!st.pk.quiz.length) {
       const v = parseJsonLoose(r.text);
@@ -1445,6 +1537,10 @@ async function startQuiz(){
   } catch (e) {
     if (st.pk.quiz.length) st.phase = 'run';
     else if (e && e.code === 'cancelled') st.phase = 'setup';
+    else if (e && /rate_limited|no_key|offline|upstream_error|bad_model/.test(e.code) && bankQuestions(st, true).length) {
+      st.pk.quiz = bankQuestions(st); st.phase = 'run';
+      st.fromBank = e.code === 'no_key' ? 'Du har ingen AI-nyckel ännu' : e.code === 'offline' ? 'Du är inte uppkopplad' : 'AI-gränsen är nådd just nu';
+    }
     else { st.phase = 'error'; st.err = errCopy(e); }
   }
   clearInterval(tick);
@@ -1486,7 +1582,7 @@ function renderCourseQuiz(body){
         <div class="qz-row"><span>Antal frågor</span><div class="seg" role="group" aria-label="Antal frågor">${[5, 10, 15].map(n => `<button type="button" data-qn="${n}" aria-pressed="${n === st.n}">${n}</button>`).join('')}</div></div>
         <div class="qz-stats">${stats ? `Du har gjort ${stats.n} quiz här. Bästa resultat: ${stats.best} %. Senaste: ${stats.last} %.` : 'Du har inte gjort något quiz på det här än.'} Frågorna blir nya varje gång.</div>
         ${st.phase === 'error' ? `<div class="notice bad">${esc(st.err)}</div>` : ''}
-        <div><button class="btn primary" type="button" data-qact="start">Starta quiz</button></div>
+        <div class="key-row" style="margin-top:0"><button class="btn primary" type="button" data-qact="start">Starta quiz</button>${bankQuestions(st, true).length ? '<button class="btn" type="button" data-qact="bank">Snabbquiz från frågebanken (utan AI)</button>' : ''}</div>
       </div>`;
     renderLevels();
     const sel = qb.querySelector('#qz-area'); sel.value = String(st.area);
@@ -1494,6 +1590,11 @@ function renderCourseQuiz(body){
   } else if (st.phase === 'loading') {
     qb.innerHTML = `<div class="progress panel"><b>Skapar ${st.n} nya frågor</b><div class="bar"><i></i></div><small class="lede" style="margin:0" id="qz-progress">AI:n skriver frågor... första frågan brukar komma inom några sekunder</small><div><button class="btn small" type="button" data-qact="stop">Avbryt</button></div></div>`;
   } else {
+    if (st.fromBank) {
+      const nb = document.createElement('div'); nb.className = 'notice'; nb.style.marginBottom = '12px';
+      nb.textContent = (st.fromBank === 'Snabbquiz' ? 'Snabbquiz' : st.fromBank + ', så') + ' frågorna kommer från appens egen frågebank (8 frågor per kapitel). För helt nya frågor: tryck ”Nytt quiz” när AI:n fungerar igen.';
+      qb.append(nb);
+    }
     const wrap = document.createElement('div');
     qb.append(wrap);
     renderQuiz(wrap, st.pk, st, () => renderCourse(), (r, t) => { if (st.ctl) { st.done = false; return; } quizDone(st, r, t); });
@@ -1508,7 +1609,187 @@ function renderCourseQuiz(body){
     if (st.done) { const r = Object.entries(st.quiz).filter(([i, a]) => st.pk.quiz[i] && st.pk.quiz[i].answer === a).length; done.querySelector('.qz-done').textContent = `Klart! ${r} av ${st.pk.quiz.length} rätt.`; }
   }
 }
+/* ---------- Skrivträning ---------- */
+let writeState = null;
+const WRITE_TYPES = {
+  pm: { name: 'PM med källor', words: '500–800 ord', sources: true, desc: 'Ett PM (promemoria) som utreder en fråga med stöd i källor. Referat, citat och källhänvisningar ska finnas.' },
+  utredande: { name: 'Utredande text', words: '500–800 ord', sources: true, desc: 'En utredande text som belyser en fråga från flera håll och drar en slutsats.' },
+  argumenterande: { name: 'Argumenterande text (debattartikel)', words: '400–600 ord', sources: false, desc: 'En debattartikel med tydlig tes, argument med belägg och bemötta motargument.' },
+  tal: { name: 'Manus till argumenterande tal', words: '300–500 ord', sources: false, desc: 'Ett talmanus som övertygar en publik med retoriska medel (ethos, logos, pathos).' },
+  analys: { name: 'Litteraturanalys', words: '400–700 ord', excerpt: true, desc: 'En analys av ett kort skönlitterärt utdrag: tema, berättarteknik, språk och koppling till epoken.' }
+};
+const WRITE_THEMES = ['Ska mobiltelefoner vara förbjudna under skoltid?', 'Hur påverkar sociala medier ungas psykiska hälsa?', 'Bör rösträttsåldern sänkas till 16 år?', 'Är fyradagarsvecka en bra idé?', 'Hur bör skolan förhålla sig till AI-verktyg?', 'Är snabbmode (fast fashion) ett problem för miljön?', 'Ska läxor finnas i gymnasiet?', 'Bör Sverige satsa mer på kollektivtrafik på landsbygden?', 'Hur kan unga läsa mer skönlitteratur?', 'Är det rätt att ha betyg från tidig ålder?', 'Ska skolmaten vara helt vegetarisk vissa dagar?', 'Hur påverkar engelskan det svenska språket?'];
+const WRITE_GENERIC = {
+  pm: '**Uppdrag:** Skriv ett PM som utreder frågan ovan.\n\n- Inled med bakgrund, syfte och frågeställning.\n- Använd 2–3 källor som du hittar själv. Referera och citera, och skriv källhänvisningar.\n- Jämför källornas perspektiv i avhandlingen.\n- Avsluta med en sammanfattande slutsats som svarar på frågeställningen.\n- Skriv sakligt. Avsluta med en källförteckning.',
+  utredande: '**Uppdrag:** Skriv en utredande text om frågan ovan.\n\n- Inled med syfte och frågeställning.\n- Belys frågan från minst två perspektiv, gärna med källor.\n- Avsluta med en slutsats som väger perspektiven mot varandra.',
+  argumenterande: '**Uppdrag:** Skriv en debattartikel om frågan ovan.\n\n- Rubrik och tydlig tes i inledningen.\n- 2–3 argument med belägg.\n- Bemöt minst ett motargument.\n- Avsluta med en uppmaning eller tydlig slutsats.',
+  tal: '**Uppdrag:** Skriv ett manus till ett argumenterande tal om frågan ovan.\n\n- Fånga publiken i inledningen.\n- Tes, argument och motargument.\n- Använd ethos, logos och pathos.\n- Avsluta så att publiken minns budskapet.',
+  analys: '**Uppdrag:** Välj en novell eller ett utdrag som du läst i kursen och analysera det.\n\n- Presentera verket och författaren.\n- Analysera tema, berättarperspektiv och språkliga drag med citat som exempel.\n- Koppla texten till sin epok.\n- Avsluta med din tolkning.'
+};
+function saveWriteDraft(){ if (writeState && writeState.task) store.set('pr_write', { course: writeState.course, type: writeState.type, task: writeState.task, text: writeState.text || '' }); }
+function writeTaskText(t){
+  return `${t.title}\n${t.question || ''}\n${t.instructions || ''}\n${(t.criteria || []).length ? 'Bedömningsaspekter: ' + t.criteria.join(', ') : ''}\n${(t.sources || []).map(x => `Källa: ${x.title} (${x.author}, ${x.publication} ${x.year})`).join('\n')}${t.excerpt ? '\nUtdrag (' + t.excerpt.epoch + '):\n' + t.excerpt.text : ''}\nLängd: ${t.words || ''}`;
+}
+function writeTaskPrompt(type, topic){
+  const T = WRITE_TYPES[type];
+  return `Du är lärare i Svenska 2 på gymnasiet i Sverige. Skapa en skrivuppgift av typen: ${T.name}. ${T.desc}
+${topic ? 'Elevens önskade tema: ' + topic : 'Välj själv ett aktuellt och engagerande tema som passar gymnasieelever. Variationsnummer: ' + Math.floor(Math.random() * 100000)}
+${lvLine()}
+${T.sources ? 'Skriv 2–3 korta övningskällor (120–200 ord var) med olika perspektiv på frågan, som eleven ska använda. De är påhittade för övningen: hitta på rimliga men fiktiva författare och publikationer. Påstå inte att de är verkliga.' : ''}
+${T.excerpt ? 'Skriv ett eget, nyskrivet skönlitterärt utdrag (200–300 ord) i stil med en tydlig litterär epok och ange epoken. Det får inte vara ett citat från ett verkligt verk.' : ''}
+Svara ENDAST med ett JSON-objekt:
+{"title": "rubrik på uppgiften", "question": "frågeställningen eller uppdraget i en mening", "instructions": "instruktioner i markdown: vad texten ska innehålla, struktur, mottagare och krav på källhänvisning", "sources": [{"title": "...", "author": "...", "publication": "...", "year": "...", "text": "..."}], "excerpt": ${T.excerpt ? '{"epoch": "...", "text": "..."}' : 'null'}, "criteria": ["bedömningsaspekt"], "words": "${T.words}"}`;
+}
+function normTask(d, type){
+  d = d || {};
+  const arr = x => Array.isArray(x) ? x : [];
+  return {
+    title: String(d.title || 'Skrivuppgift'), question: String(d.question || ''), instructions: String(d.instructions || WRITE_GENERIC[type]),
+    sources: arr(d.sources).filter(x => x && x.text).map(x => ({ title: String(x.title || 'Källa'), author: String(x.author || ''), publication: String(x.publication || ''), year: String(x.year || ''), text: String(x.text) })),
+    excerpt: d.excerpt && d.excerpt.text ? { epoch: String(d.excerpt.epoch || ''), text: String(d.excerpt.text) } : null,
+    criteria: arr(d.criteria).map(String), words: String(d.words || WRITE_TYPES[type].words), ai: !!d.ai
+  };
+}
+function offlineTask(type, topic){
+  const theme = topic || WRITE_THEMES[Math.floor(Math.random() * WRITE_THEMES.length)];
+  return normTask({ title: type === 'analys' ? 'Litteraturanalys' : theme, question: type === 'analys' ? 'Analysera en novell eller ett utdrag som du har läst.' : theme, instructions: WRITE_GENERIC[type], criteria: ['Innehåll', 'Struktur', 'Språk och stil', type === 'pm' || type === 'utredande' ? 'Källhantering' : 'Argumentation'] }, type);
+}
+async function newWriteTask(useAI){
+  const st = writeState; if (!st) return;
+  const topic = ($('#wr-topic') && $('#wr-topic').value.trim()) || '';
+  st.topic = topic;
+  if (!useAI || !apiKey) { st.task = offlineTask(st.type, topic); st.text = ''; st.phase = 'write'; st.note = !useAI ? '' : 'Du har ingen AI-nyckel ännu, så du fick ett tema utan källtexter.'; saveWriteDraft(); renderCourse(); return; }
+  st.phase = 'loading'; renderCourse();
+  try {
+    const d = await sampleFn.json(writeTaskPrompt(st.type, topic), { noThink: true });
+    if (writeState !== st) return;
+    st.task = normTask({ ...d, ai: true }, st.type); st.text = ''; st.phase = 'write'; st.note = '';
+  } catch (e) {
+    if (writeState !== st) return;
+    st.task = offlineTask(st.type, topic); st.text = ''; st.phase = 'write';
+    st.note = (e && e.allLimited ? 'AI-gränsen är nådd' : 'AI:n svarade inte') + ', så du fick ett tema utan källtexter. Du kan ändå skriva och få bedömning senare.';
+  }
+  saveWriteDraft(); renderCourse(); window.scrollTo(0, 0);
+}
+async function gradeWrite(){
+  const st = writeState; if (!st) return;
+  const text = (st.text || '').trim();
+  if (text.split(/\s+/).length < 40) { st.err = 'Skriv lite mer först (minst cirka 40 ord) så att AI:n har något att bedöma.'; renderCourse(); return; }
+  if (!apiKey) { st.err = errCopy({ code: 'no_key' }); renderCourse(); return; }
+  st.phase = 'grading'; st.err = ''; renderCourse(); window.scrollTo(0, 0);
+  try {
+    const d = normItem('review', await sampleFn.json(reviewPrompt(text, COURSES[st.course].full, writeTaskText(st.task), 0), {}));
+    d.course = COURSES[st.course].full;
+    const id = await savePack({ kind: 'review', title: d.title || st.task.title, course: d.course, createdAt: Date.now(), sources: ['Skrivuppgift: ' + st.task.title], pack: d });
+    if (writeState !== st) return;
+    st.review = d; st.reviewId = id; st.phase = 'result';
+  } catch (e) {
+    if (writeState !== st) return;
+    st.phase = 'write'; st.err = errCopy(e) + ' Din text är sparad.';
+  }
+  renderCourse(); window.scrollTo(0, 0);
+}
+function renderWrite(body){
+  const st = writeState, c = COURSES[st.course];
+  body.innerHTML = `
+    <div><button class="btn ghost small" type="button" data-wact="back">← Tillbaka till ${esc(c.full)}</button></div>
+    <div class="pack-head"><div class="eyebrow ${c.cls}">Skrivträning · ${esc(c.full)}</div><h2></h2></div>
+    <div id="wr-body" style="display:flex;flex-direction:column;gap:14px"></div>`;
+  const h2 = body.querySelector('h2');
+  const wb = body.querySelector('#wr-body');
+  if (st.phase === 'setup') {
+    h2.textContent = 'Välj vad du vill skriva';
+    wb.innerHTML = `
+      <div class="panel qz-setup">
+        <p class="lede" style="margin:0">Bästa sättet att bli bättre på att skriva är att skriva, få konkret respons och sedan förbättra texten. Välj en texttyp så ger AI:n dig en uppgift, med påhittade övningskällor när det behövs.</p>
+        <label class="field" for="wr-type">Texttyp
+          <select id="wr-type">${Object.entries(WRITE_TYPES).map(([k, t]) => `<option value="${k}">${esc(t.name)} (${esc(t.words)})</option>`).join('')}</select>
+        </label>
+        <label class="field" for="wr-topic">Eget tema (valfritt)
+          <input id="wr-topic" type="text" placeholder="Lämna tomt så väljer AI:n ett tema">
+        </label>
+        <div class="key-row" style="margin-top:0">
+          <button class="btn primary" type="button" data-wact="new">Ge mig en uppgift</button>
+          <button class="btn" type="button" data-wact="offline">Bara ett tema (utan AI)</button>
+        </div>
+      </div>`;
+    wb.querySelector('#wr-type').value = st.type;
+    wb.querySelector('#wr-type').onchange = e => { st.type = e.target.value; };
+    if (st.topic) wb.querySelector('#wr-topic').value = st.topic;
+    return;
+  }
+  if (st.phase === 'loading' || st.phase === 'grading') {
+    h2.textContent = st.phase === 'loading' ? 'Skapar din uppgift' : 'Bedömer din text';
+    wb.innerHTML = `<div class="progress panel"><b>${st.phase === 'loading' ? 'AI:n skriver uppgiften och källorna...' : 'AI:n läser och bedömer din text...'}</b><div class="bar"><i></i></div><small class="lede" style="margin:0">Det brukar ta 15–60 sekunder.</small></div>`;
+    return;
+  }
+  const t = st.task;
+  h2.textContent = t.title;
+  if (st.phase === 'result') {
+    const top = document.createElement('div'); top.className = 'key-row'; top.style.marginTop = '0';
+    top.innerHTML = '<button class="btn primary" type="button" data-wact="improve">Förbättra texten</button><button class="btn" type="button" data-wact="setup">Ny uppgift</button><a class="btn ghost" href="#paket">Finns i Sparat</a>';
+    wb.append(top);
+    const rv = document.createElement('div'); rv.style.cssText = 'display:flex;flex-direction:column;gap:14px';
+    renderReview(rv, st.review);
+    wb.append(rv);
+    return;
+  }
+  // Skrivläge
+  if (st.note) { const n = document.createElement('div'); n.className = 'notice'; n.textContent = st.note; wb.append(n); }
+  const task = document.createElement('div'); task.className = 'panel md';
+  task.innerHTML = (t.question ? `<p><b>${esc(t.question)}</b></p>` : '') + mdHTML(t.instructions) + `<p class="gtip">Längd: ${esc(t.words)}${t.criteria.length ? ' · Bedöms på: ' + esc(t.criteria.join(', ')) : ''}</p>`;
+  wb.append(task);
+  if (t.excerpt) {
+    const ex = document.createElement('div'); ex.className = 'panel md';
+    ex.innerHTML = `<p class="eyebrow" style="margin:0 0 6px">Textutdrag · ${esc(t.excerpt.epoch)} · skrivet av AI för övningen</p>` + mdHTML(t.excerpt.text);
+    wb.append(ex);
+  }
+  t.sources.forEach((src, i) => {
+    const d = document.createElement('details'); d.className = 'ex'; if (i === 0) d.open = true;
+    const sm = document.createElement('summary'); sm.style.marginTop = '0'; sm.textContent = `Källa ${i + 1}: ${src.title}`;
+    const meta = document.createElement('p'); meta.className = 'gtip'; meta.textContent = `${src.author}${src.publication ? ', ' + src.publication : ''}${src.year ? ' (' + src.year + ')' : ''} · Övningskälla skriven av AI, inte en verklig källa`;
+    const tx = document.createElement('div'); tx.className = 'md'; tx.innerHTML = mdHTML(src.text);
+    d.append(sm, meta, tx); wb.append(d);
+  });
+  const ed = document.createElement('div'); ed.className = 'panel'; ed.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+  ed.innerHTML = `<label class="field" for="wr-text">Din text</label><textarea id="wr-text" rows="16" style="width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;font-size:1rem;line-height:1.6;resize:vertical" placeholder="Skriv här. Texten sparas automatiskt medan du skriver."></textarea><div class="gtip" id="wr-count"></div>`;
+  wb.append(ed);
+  const ta = ed.querySelector('#wr-text'); ta.value = st.text || '';
+  const cnt = ed.querySelector('#wr-count');
+  const upd = () => { const n = (ta.value.trim().match(/\S+/g) || []).length; cnt.textContent = `${n} ord · mål: ${t.words} · sparas automatiskt`; };
+  let tm = null;
+  ta.addEventListener('input', () => { st.text = ta.value; upd(); clearTimeout(tm); tm = setTimeout(saveWriteDraft, 600); });
+  upd();
+  if (st.err) { const er = document.createElement('div'); er.className = 'notice bad'; er.textContent = st.err; wb.append(er); }
+  const acts = document.createElement('div'); acts.className = 'key-row'; acts.style.marginTop = '0';
+  acts.innerHTML = '<button class="btn primary" type="button" data-wact="grade">Lämna in för bedömning</button><button class="btn" type="button" data-wact="help">Fråga AI om hjälp</button><button class="btn ghost" type="button" data-wact="setup">Ny uppgift</button>';
+  wb.append(acts);
+  typeset(wb);
+}
 $('#course-body').addEventListener('click', e => {
+  const wr = e.target.closest('[data-write]');
+  if (wr) {
+    const d = store.get('pr_write');
+    writeState = d && d.course === activeCourse && d.task
+      ? { course: activeCourse, type: d.type || 'pm', task: normTask(d.task, d.type || 'pm'), text: d.text || '', phase: 'write', note: 'Du fortsätter där du var. Tryck ”Ny uppgift” för att börja om.' }
+      : { course: activeCourse, type: 'pm', phase: 'setup' };
+    quizState = null; renderCourse(); window.scrollTo(0, 0); return;
+  }
+  const wa = e.target.closest('[data-wact]');
+  if (wa && writeState) {
+    const a = wa.dataset.wact, st = writeState;
+    if (a === 'back') { writeState = null; renderCourse(); window.scrollTo(0, 0); }
+    else if (a === 'new') newWriteTask(true);
+    else if (a === 'offline') newWriteTask(false);
+    else if (a === 'setup') { st.phase = 'setup'; st.err = ''; renderCourse(); window.scrollTo(0, 0); }
+    else if (a === 'grade') gradeWrite();
+    else if (a === 'improve') { st.phase = 'write'; st.note = 'Förbättra texten utifrån bedömningen och lämna in igen.'; renderCourse(); window.scrollTo(0, 0); }
+    else if (a === 'help') {
+      chatCtx = { title: 'Skrivuppgift: ' + st.task.title, text: writeTaskText(st.task) + '\n\nElevens text hittills:\n' + (st.text || '(inget skrivet än)').slice(0, 8000) };
+      chatCourse = st.course; renderCourseChips(); renderCtx(); go('fraga'); $('#q').focus();
+    }
+    return;
+  }
   const qz = e.target.closest('[data-quiz]');
   if (qz) {
     quizState = { course: activeCourse, area: qz.dataset.quiz === 'all' ? 'all' : Number(qz.dataset.quiz), phase: 'setup', n: store.get('pr_qn') || 10, quiz: {} };
@@ -1523,6 +1804,7 @@ $('#course-body').addEventListener('click', e => {
     else if (a === 'start') { startQuiz(); window.scrollTo(0, 0); }
     else if (a === 'stop') { if (quizState.ctl) quizState.ctl.abort(); }
     else if (a === 'setup') { quizState.phase = 'setup'; renderCourse(); window.scrollTo(0, 0); }
+    else if (a === 'bank') startBankQuiz('Snabbquiz');
     return;
   }
   const b = e.target.closest('[data-ask]'); if (!b) return;
@@ -2837,6 +3119,109 @@ const SHEETS = {
     ['Språklig variation', [['Dialekt', 'Språk knutet till ett område'], ['Sociolekt', 'Språk knutet till en social grupp'], ['Etnolekt', 'Språk påverkat av andra modersmål'], ['Grannspråk', 'Danska och norska'], ['Minoritetsspråk', 'Finska, meänkieli, samiska, romani chib, jiddisch']]]
   ]
 };
+/* ---------- Periodiska systemet ---------- */
+const PT_RAW = 'H|väte|1,008;He|helium|4,003;Li|litium|6,94;Be|beryllium|9,012;B|bor|10,81;C|kol|12,01;N|kväve|14,01;O|syre|16,00;F|fluor|19,00;Ne|neon|20,18;Na|natrium|22,99;Mg|magnesium|24,31;Al|aluminium|26,98;Si|kisel|28,09;P|fosfor|30,97;S|svavel|32,07;Cl|klor|35,45;Ar|argon|39,95;K|kalium|39,10;Ca|kalcium|40,08;Sc|skandium|44,96;Ti|titan|47,87;V|vanadin|50,94;Cr|krom|52,00;Mn|mangan|54,94;Fe|järn|55,85;Co|kobolt|58,93;Ni|nickel|58,69;Cu|koppar|63,55;Zn|zink|65,38;Ga|gallium|69,72;Ge|germanium|72,63;As|arsenik|74,92;Se|selen|78,97;Br|brom|79,90;Kr|krypton|83,80;Rb|rubidium|85,47;Sr|strontium|87,62;Y|yttrium|88,91;Zr|zirkonium|91,22;Nb|niob|92,91;Mo|molybden|95,95;Tc|teknetium|(98);Ru|rutenium|101,1;Rh|rodium|102,9;Pd|palladium|106,4;Ag|silver|107,9;Cd|kadmium|112,4;In|indium|114,8;Sn|tenn|118,7;Sb|antimon|121,8;Te|tellur|127,6;I|jod|126,9;Xe|xenon|131,3;Cs|cesium|132,9;Ba|barium|137,3;La|lantan|138,9;Ce|cerium|140,1;Pr|praseodym|140,9;Nd|neodym|144,2;Pm|prometium|(145);Sm|samarium|150,4;Eu|europium|152,0;Gd|gadolinium|157,3;Tb|terbium|158,9;Dy|dysprosium|162,5;Ho|holmium|164,9;Er|erbium|167,3;Tm|tulium|168,9;Yb|ytterbium|173,0;Lu|lutetium|175,0;Hf|hafnium|178,5;Ta|tantal|180,9;W|volfram|183,8;Re|rhenium|186,2;Os|osmium|190,2;Ir|iridium|192,2;Pt|platina|195,1;Au|guld|197,0;Hg|kvicksilver|200,6;Tl|tallium|204,4;Pb|bly|207,2;Bi|vismut|209,0;Po|polonium|(209);At|astat|(210);Rn|radon|(222);Fr|francium|(223);Ra|radium|(226);Ac|aktinium|(227);Th|torium|232,0;Pa|protaktinium|231,0;U|uran|238,0;Np|neptunium|(237);Pu|plutonium|(244);Am|americium|(243);Cm|curium|(247);Bk|berkelium|(247);Cf|californium|(251);Es|einsteinium|(252);Fm|fermium|(257);Md|mendelevium|(258);No|nobelium|(259);Lr|lawrencium|(266);Rf|rutherfordium|(267);Db|dubnium|(268);Sg|seaborgium|(269);Bh|bohrium|(270);Hs|hassium|(269);Mt|meitnerium|(278);Ds|darmstadtium|(281);Rg|röntgenium|(282);Cn|copernicium|(285);Nh|nihonium|(286);Fl|flerovium|(289);Mc|moscovium|(290);Lv|livermorium|(293);Ts|tenness|(294);Og|oganesson|(294)';
+const PTE = PT_RAW.split(';').map((x, i) => { const [sym, name, mass] = x.split('|'); return { z: i + 1, sym, name, mass }; });
+const PT_CAT = {
+  alk: { name: 'Alkalimetall', z: [3, 11, 19, 37, 55, 87] },
+  jord: { name: 'Alkalisk jordartsmetall', z: [4, 12, 20, 38, 56, 88] },
+  icke: { name: 'Icke-metall', z: [1, 6, 7, 8, 15, 16, 34] },
+  hal: { name: 'Halogen', z: [9, 17, 35, 53, 85, 117] },
+  adel: { name: 'Ädelgas', z: [2, 10, 18, 36, 54, 86, 118] },
+  halv: { name: 'Halvmetall', z: [5, 14, 32, 33, 51, 52] },
+  annan: { name: 'Övrig metall', z: [13, 31, 49, 50, 81, 82, 83, 84, 113, 114, 115, 116] }
+};
+function ptCat(z){
+  for (const [k, v] of Object.entries(PT_CAT)) if (v.z.includes(z)) return k;
+  if (z >= 57 && z <= 71) return 'lan';
+  if (z >= 89 && z <= 103) return 'akt';
+  return 'over';
+}
+const PT_CATNAME = { ...Object.fromEntries(Object.entries(PT_CAT).map(([k, v]) => [k, v.name])), over: 'Övergångsmetall', lan: 'Lantanoid', akt: 'Aktinoid' };
+function ptPos(z){
+  if (z === 1) return [1, 1];
+  if (z === 2) return [1, 18];
+  if (z <= 18) { const s = z <= 10 ? 3 : 11, i = z - s; return [z <= 10 ? 2 : 3, i < 2 ? i + 1 : i + 11]; }
+  if (z <= 54) { const s = z <= 36 ? 19 : 37; return [z <= 36 ? 4 : 5, z - s + 1]; }
+  const per = z <= 86 ? 6 : 7, s = per === 6 ? 55 : 87, i = z - s;
+  if (i < 2) return [per, i + 1];
+  if (i <= 16) return [per === 6 ? 9 : 10, i + 1];
+  return [per, i - 13];
+}
+function ptFacts(el){
+  const [row, col] = ptPos(el.z);
+  const fblock = row >= 9;
+  const period = fblock ? (row === 9 ? 6 : 7) : row;
+  const group = fblock ? null : col;
+  let valence = null;
+  if (group === 1 || group === 2) valence = group;
+  else if (group >= 13) valence = el.z === 2 ? 2 : group - 10;
+  let shells = '';
+  if (el.z <= 20) { const caps = [2, 8, 8, 2]; let r = el.z; const sh = []; for (const cap of caps) { if (r <= 0) break; sh.push(Math.min(cap, r)); r -= cap; } shells = sh.join(', '); }
+  const IONS = { 1: 'H⁺', 3: 'Li⁺', 11: 'Na⁺', 19: 'K⁺', 37: 'Rb⁺', 55: 'Cs⁺', 4: 'Be²⁺', 12: 'Mg²⁺', 20: 'Ca²⁺', 38: 'Sr²⁺', 56: 'Ba²⁺', 13: 'Al³⁺', 7: 'N³⁻', 15: 'P³⁻', 8: 'O²⁻', 16: 'S²⁻', 34: 'Se²⁻', 9: 'F⁻', 17: 'Cl⁻', 35: 'Br⁻', 53: 'I⁻', 26: 'Fe²⁺ / Fe³⁺', 29: 'Cu⁺ / Cu²⁺', 30: 'Zn²⁺', 47: 'Ag⁺', 82: 'Pb²⁺' };
+  return { period, group, valence, shells, ion: IONS[el.z] || '', cat: PT_CATNAME[ptCat(el.z)] };
+}
+let ptSel = 6;
+function ptGrid(big, onPick){
+  const g = document.createElement('div'); g.className = 'pt' + (big ? ' big' : '');
+  PTE.forEach(el => {
+    const [r, c] = ptPos(el.z);
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'pt-cell pc-' + ptCat(el.z);
+    b.style.gridRow = String(r === 9 || r === 10 ? r : r); b.style.gridColumn = String(c);
+    b.setAttribute('aria-label', `${el.name}, atomnummer ${el.z}`);
+    b.setAttribute('aria-pressed', String(el.z === ptSel));
+    b.innerHTML = big ? `<span class="z">${el.z}</span><b>${el.sym}</b><span class="m">${el.mass}</span>` : `<b>${el.sym}</b>`;
+    b.onclick = () => { ptSel = el.z; onPick(); };
+    g.append(b);
+  });
+  [[6, 'La–Lu'], [7, 'Ac–Lr']].forEach(([r, t]) => { const d = document.createElement('div'); d.className = 'pt-cell pt-ph'; d.style.gridRow = String(r); d.style.gridColumn = '3'; d.textContent = big ? t : '*'; g.append(d); });
+  const gap = document.createElement('div'); gap.className = 'pt-gap'; gap.style.gridRow = '8'; g.append(gap);
+  return g;
+}
+function ptInfo(box){
+  const el = PTE[ptSel - 1], f = ptFacts(el);
+  box.innerHTML = '';
+  const h = document.createElement('div'); h.className = 'pt-ihead';
+  const sym = document.createElement('span'); sym.className = 'pt-isym pc-' + ptCat(el.z); sym.textContent = el.sym;
+  const t = document.createElement('div');
+  const nm = document.createElement('b'); nm.textContent = el.name[0].toUpperCase() + el.name.slice(1);
+  const ct = document.createElement('div'); ct.className = 'gtip'; ct.textContent = f.cat;
+  t.append(nm, ct); h.append(sym, t);
+  const dl = document.createElement('dl'); dl.className = 'pt-dl';
+  const rows = [['Atomnummer', el.z], ['Molmassa', el.mass + ' g/mol'], ['Period', f.period], ['Grupp', f.group || 'f-blocket']];
+  if (f.valence) rows.push(['Valenselektroner', f.valence]);
+  if (f.shells) rows.push(['Elektroner per skal', f.shells]);
+  if (f.ion) rows.push(['Vanlig jon', f.ion]);
+  rows.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
+  const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'btn small'; cp.textContent = 'Kopiera';
+  cp.onclick = () => copyText(`${nm.textContent} (${el.sym}): atomnummer ${el.z}, molmassa ${el.mass} g/mol${f.ion ? ', vanlig jon ' + f.ion : ''}`);
+  box.append(h, dl, cp);
+}
+function renderPTSection(body, q){
+  if (q) {
+    const hit = PTE.find(e => e.sym.toLowerCase() === q) || PTE.find(e => e.name.startsWith(q));
+    if (!hit && !'periodiska systemet grundämne'.includes(q)) return false;
+    if (hit) ptSel = hit.z;
+  }
+  const sec = document.createElement('div'); sec.className = 'sheet-sec';
+  const hh = document.createElement('h3'); hh.textContent = 'Periodiska systemet'; sec.append(hh);
+  const info = document.createElement('div'); info.className = 'pt-info';
+  const redraw = () => { sec.querySelectorAll('.pt-cell[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute('aria-label').endsWith(' ' + ptSel)))); ptInfo(info); };
+  sec.append(ptGrid(false, redraw));
+  const big = document.createElement('button'); big.type = 'button'; big.className = 'btn small'; big.style.marginTop = '8px'; big.textContent = 'Visa stort';
+  big.onclick = openPTBig;
+  sec.append(big, info);
+  ptInfo(info);
+  body.append(sec);
+  return true;
+}
+function openPTBig(){
+  const dlg = $('#pt-dialog'), wrap = $('#pt-big'), info = $('#pt-big-info');
+  const draw = () => { wrap.innerHTML = ''; wrap.append(ptGrid(true, draw)); ptInfo(info); const leg = document.createElement('div'); leg.className = 'pt-legend'; leg.innerHTML = Object.entries(PT_CATNAME).map(([k, v]) => `<span><i class="pc-${k}"></i>${esc(v)}</span>`).join(''); wrap.append(leg); };
+  draw();
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+}
 let sheetCourse = store.get('pr_sheet_course') || '';
 function sheetOpen(open){
   $('#sheet').hidden = !open;
@@ -2859,6 +3244,7 @@ function renderSheet(){
   if (!sh) { body.innerHTML = '<p class="sheet-hint" style="margin-top:14px">Det finns inget blad för den här kursen än.</p>'; return; }
   const q = $('#sheet-search').value.trim().toLowerCase();
   let any = false;
+  if (c.key === 'kemi' && renderPTSection(body, q)) any = true;
   sh.forEach(([h, rows]) => {
     const vis = rows.filter(([l, v]) => !q || (h + ' ' + l + ' ' + v).toLowerCase().includes(q));
     if (!vis.length) return;
