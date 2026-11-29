@@ -745,9 +745,10 @@ function secsToReset(){
   return Math.max(0, 86400 - ((+p.hour) * 3600 + (+p.minute) * 60 + (+p.second)));
 }
 function fmtDur(s){
-  s = Math.max(0, Math.round(s));
-  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-  return h ? `${h} tim ${m} min` : m ? `${m} min ${sec} s` : `${sec} s`;
+  s = Math.max(0, s);
+  if (s < 60) return 'under 1 min';
+  const total = Math.ceil(s / 60), h = Math.floor(total / 60), m = total % 60;
+  return h ? `${h} tim ${m} min` : `${m} min`;
 }
 function getUsage(){
   let u = store.get('pr_usage') || {};
@@ -950,13 +951,15 @@ function addExtras(out, sources, q){
 }
 keyBanner();
 renderUsage();
-setInterval(renderUsage, 1000);
+// Uppdatera bara när Inställningar är öppet, en gång i minuten.
+setInterval(() => { if (!$('#view-installningar').hidden) renderUsage(); }, 60000);
 
 /* ---------- Navigering ---------- */
 const VIEWS = ['fraga','skapa','kurser','paket','installningar'];
 function show(v){
   if (!VIEWS.includes(v)) v = 'fraga';
   VIEWS.forEach(x => { $('#view-' + x).hidden = x !== v; });
+  renderUsage();
   $$('nav.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
 }
@@ -1693,7 +1696,7 @@ if (darkMq.addEventListener) darkMq.addEventListener('change', applyLook);
 applyLook();
 
 /* ---------- App: installation och flytt av paket ---------- */
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 let deferredInstall = null;
 const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (isApp) $('#install-status').textContent = 'Du använder appen just nu. Allt klart!';
