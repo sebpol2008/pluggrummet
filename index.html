@@ -171,7 +171,8 @@ section.view{display:flex;flex-direction:column;gap:20px}
 .md th,.md td{border:1px solid var(--line);padding:5px 9px;text-align:left}
 .md blockquote{margin:.6em 0;padding:4px 14px;border-left:3px solid var(--line);color:var(--muted)}
 .md a{color:var(--accent)}
-mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+mjx-container{max-width:100%}
+mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden}
 mjx-container[display="true"]{margin:.6em 0 !important;padding-block:2px}
 
 /* Upload */
@@ -211,7 +212,7 @@ label.field select,label.field input,label.field textarea{font-weight:400;border
 .formulas{display:flex;flex-direction:column;gap:2px;border-top:1px dashed var(--line);padding-top:8px}
 .formula{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;font-size:.88rem}
 .formula .lbl{color:var(--muted)}
-.formula .tex{overflow-x:auto;min-width:0}
+.formula .tex{min-width:0;overflow-wrap:anywhere}
 .area .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
 
 /* Packs */
@@ -734,6 +735,8 @@ const API = 'https://generativelanguage.googleapis.com/v1beta';
 let apiKey = store.get('pr_key') || '';
 // Standard: Googles alias som alltid pekar på senaste vanliga Flash-modellen. Andra modeller provas bara om den inte svarar.
 const DEFAULT_MODEL = 'gemini-flash-latest';
+// Snabb och lätt modell för quizfrågor. Om den inte fungerar används standardmodellen.
+const FAST_MODEL = 'gemini-flash-lite-latest';
 let model = store.get('pr_model_manual') || store.get('pr_model_fallback') || DEFAULT_MODEL;
 let db = null, uid = null;
 const imgLimits = { maxCount: 10 };
@@ -792,19 +795,28 @@ async function gemini(input, opts = {}){
     const parts = await Promise.all(Array.from(opts.images).map(blobToPart));
     contents[contents.length - 1].parts.push(...parts);
   }
+  const useModel = opts.model || model;
   const body = { contents, generationConfig: { maxOutputTokens: opts.json ? 32768 : 8192 } };
+  // Snabbläge: låt AI:n svara direkt utan att fundera i tysthet först.
+  if (opts.noThink && !store.get('pr_nothink_bad_' + useModel)) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
   if (opts.json) body.generationConfig.responseMimeType = 'application/json';
   if (opts.search) body.tools = [{ google_search: {} }];
   let res;
   try {
-    res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+    res = await fetch(`${API}/models/${encodeURIComponent(useModel)}:streamGenerateContent?alt=sse`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify(body), signal: opts.signal
     });
   } catch (e) {
     if (e && e.name === 'AbortError') throw { code: 'cancelled', message: '' };
     throw { code: navigator.onLine === false ? 'offline' : 'upstream_error', message: '' };
   }
-  if (!res.ok) { let j = null; try { j = await res.json(); } catch {} if (res.status === 429) recordLimit(model, j); throw mapErr(res.status, j); }
+  if (!res.ok) {
+    let j = null; try { j = await res.json(); } catch {}
+    const msg = (j && j.error && j.error.message) || '';
+    if (res.status === 400 && body.generationConfig.thinkingConfig && /think/i.test(msg)) { store.set('pr_nothink_bad_' + useModel, true); return gemini(input, { ...opts, noThink: false }); }
+    if (res.status === 429) recordLimit(useModel, j);
+    throw mapErr(res.status, j);
+  }
   const reader = res.body.getReader(), dec = new TextDecoder();
   let buf = '', text = '', finish = '', block = '', usage = null;
   const sources = [];
@@ -812,7 +824,7 @@ async function gemini(input, opts = {}){
     if (!line.startsWith('data:')) return;
     const d = line.slice(5).trim(); if (!d) return;
     let j; try { j = JSON.parse(d); } catch { return; }
-    if (j.error) { if (j.error.code === 429) recordLimit(model, j); throw mapErr(j.error.code || 0, j); }
+    if (j.error) { if (j.error.code === 429) recordLimit(useModel, j); throw mapErr(j.error.code || 0, j); }
     if (j.usageMetadata) usage = j.usageMetadata;
     if (j.promptFeedback && j.promptFeedback.blockReason) block = j.promptFeedback.blockReason;
     const c = j.candidates && j.candidates[0]; if (!c) return;
@@ -838,7 +850,7 @@ async function gemini(input, opts = {}){
     if (e && e.name === 'AbortError') throw { code: 'cancelled', message: '', text: text || undefined };
     throw { code: 'upstream_error', message: '', text: text || undefined };
   }
-  recordUse(model, usage && usage.totalTokenCount);
+  recordUse(useModel, usage && usage.totalTokenCount);
   if (!text) throw { code: (block || /SAFETY|PROHIBITED|BLOCK|RECITATION/.test(finish)) ? 'refused' : 'empty_completion', message: '' };
   return { text, truncated: finish === 'MAX_TOKENS', sources };
 }
@@ -1270,31 +1282,67 @@ Variera frågetyperna: begrepp, beräkningar eller tillämpningar, tolkning och 
 Lägg lite extra fokus på: ${focus.join(' ')}
 ${seen.length ? 'Eleven har redan fått de här frågorna. Ställ INTE dem igen och inte nästan likadana frågor, hitta nya vinklar och nya siffror:\n' + seen.map(q => '- ' + q.slice(0, 160)).join('\n') : ''}
 Variationsnummer: ${Math.floor(Math.random() * 100000)}
-Svara ENDAST med en JSON-array: [{"level": "E" | "C" | "A", "question": "...", "options": ["...", "...", "...", "..."], "answer": 0, "explanation": "..."}]
+Svarsformat: skriv EN fråga per rad. Varje rad är ett komplett JSON-objekt, exakt så här:
+{"level": "E", "question": "...", "options": ["...", "...", "...", "..."], "answer": 0, "explanation": "..."}
+Ingen array, inga kodblock, ingen annan text. Börja direkt med första frågan. Håll förklaringarna korta (1–3 meningar).
 Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.`;
 }
+function parseQLine(line){
+  const t = String(line).trim().replace(/^```(json)?/, '').replace(/^[\[,\s]+/, '').replace(/[,\]\s]+$/, '').trim();
+  if (!t.startsWith('{') || !t.endsWith('}')) return null;
+  try { return normPack({ quiz: [JSON.parse(t)] }).quiz[0] || null; } catch { return null; }
+}
+function rerenderKeepScroll(){ const y = window.scrollY; renderCourse(); window.scrollTo(0, y); }
 async function startQuiz(){
   const st = quizState; if (!st) return;
   if (!apiKey) { st.phase = 'error'; st.err = errCopy({ code: 'no_key' }); renderCourse(); return; }
-  st.phase = 'loading'; st.quiz = {}; st.done = false; st.progress = '';
+  st.phase = 'loading'; st.quiz = {}; st.done = false; st.pk = { quiz: [] }; st.t0 = Date.now();
   renderCourse();
   st.ctl = new AbortController();
+  const prompt = quizPrompt(st);
+  const addQ = q => {
+    if (!q || st.pk.quiz.length >= st.n || st.pk.quiz.some(x => x.question === q.question)) return false;
+    st.pk.quiz.push(shuffleQ(q)); return true;
+  };
+  let seen = 0;
+  const onText = ({ text }) => {
+    if (quizState !== st) return;
+    const lines = text.split('\n'); lines.pop();
+    let added = false;
+    for (let i = seen; i < lines.length; i++) if (addQ(parseQLine(lines[i]))) added = true;
+    seen = lines.length;
+    if (added) { st.phase = 'run'; rerenderKeepScroll(); }
+  };
+  const tick = setInterval(() => { const el = $('#qz-progress'); if (el && quizState === st && st.phase === 'loading') el.textContent = `AI:n skriver frågor... ${Math.round((Date.now() - st.t0) / 1000)} s`; }, 1000);
   try {
-    const raw = await sampleFn.json(quizPrompt(st), { signal: st.ctl.signal, onText: ({ text }) => { if (quizState === st) { const n = (text.match(/"question"/g) || []).length; const el = $('#qz-progress'); if (el) el.textContent = n ? `${n} av ${st.n} frågor klara...` : 'AI:n tänker ut frågor...'; } } });
-    let qs = normPack({ quiz: Array.isArray(raw) ? raw : (raw && raw.quiz) || [] }).quiz;
-    if (!qs.length) throw { code: 'invalid_json' };
-    qs = qs.map(shuffleQ);
-    const h = store.get('pr_qhist') || {};
-    h[qKey(st)] = [...(h[qKey(st)] || []), ...qs.map(q => q.question)].slice(-80);
-    store.set('pr_qhist', h);
-    st.pk = { quiz: qs };
+    let r;
+    try { r = await gemini(prompt, { signal: st.ctl.signal, onText, model: FAST_MODEL, noThink: true }); }
+    catch (e) {
+      if (e && e.code === 'cancelled') throw e;
+      if (st.pk.quiz.length) throw e;
+      seen = 0;
+      r = await sampleFn(prompt, { signal: st.ctl.signal, onText, noThink: true });
+    }
+    r.text.split('\n').forEach(l => addQ(parseQLine(l)));
+    if (!st.pk.quiz.length) {
+      const v = parseJsonLoose(r.text);
+      normPack({ quiz: Array.isArray(v) ? v : (v && v.quiz) || [] }).quiz.forEach(addQ);
+    }
+    if (!st.pk.quiz.length) throw { code: 'invalid_json' };
     st.phase = 'run';
   } catch (e) {
-    if (e && e.code === 'cancelled') st.phase = 'setup';
+    if (st.pk.quiz.length) st.phase = 'run';
+    else if (e && e.code === 'cancelled') st.phase = 'setup';
     else { st.phase = 'error'; st.err = errCopy(e); }
   }
+  clearInterval(tick);
+  if (st.pk.quiz.length) {
+    const h = store.get('pr_qhist') || {};
+    h[qKey(st)] = [...(h[qKey(st)] || []), ...st.pk.quiz.map(q => q.question)].slice(-80);
+    store.set('pr_qhist', h);
+  }
   st.ctl = null;
-  if (quizState === st) { renderCourse(); }
+  if (quizState === st) rerenderKeepScroll();
 }
 function quizDone(st, right, total){
   const h = store.get('pr_qstats') || {};
@@ -1321,6 +1369,7 @@ function renderCourseQuiz(body){
   if (st.phase === 'setup' || st.phase === 'error') {
     qb.innerHTML = `
       <div class="panel qz-setup">
+        <div class="qz-row"><span>Kapitel</span><select id="qz-area" class="mini-select" aria-label="Välj kapitel eller hela kursen"><option value="all">Hela kursen</option>${c.areas.map((a, i) => `<option value="${i}">${esc(a.t)}</option>`).join('')}</select></div>
         <div class="qz-row"><span>Betygsnivå</span><div class="seg lv-group" role="group" aria-label="Betygsnivå"><span class="lv-label">Nivå</span><button type="button" data-lv="E">E</button><button type="button" data-lv="C">C</button><button type="button" data-lv="A">A</button></div></div>
         <div class="qz-row"><span>Antal frågor</span><div class="seg" role="group" aria-label="Antal frågor">${[5, 10, 15].map(n => `<button type="button" data-qn="${n}" aria-pressed="${n === st.n}">${n}</button>`).join('')}</div></div>
         <div class="qz-stats">${stats ? `Du har gjort ${stats.n} quiz här. Bästa resultat: ${stats.best} %. Senaste: ${stats.last} %.` : 'Du har inte gjort något quiz på det här än.'} Frågorna blir nya varje gång.</div>
@@ -1328,12 +1377,19 @@ function renderCourseQuiz(body){
         <div><button class="btn primary" type="button" data-qact="start">Starta quiz</button></div>
       </div>`;
     renderLevels();
+    const sel = qb.querySelector('#qz-area'); sel.value = String(st.area);
+    sel.onchange = () => { st.area = sel.value === 'all' ? 'all' : Number(sel.value); renderCourse(); };
   } else if (st.phase === 'loading') {
-    qb.innerHTML = `<div class="progress panel"><b>Skapar ${st.n} nya frågor</b><div class="bar"><i></i></div><small class="lede" style="margin:0" id="qz-progress">AI:n tänker ut frågor...</small><div><button class="btn small" type="button" data-qact="stop">Avbryt</button></div></div>`;
+    qb.innerHTML = `<div class="progress panel"><b>Skapar ${st.n} nya frågor</b><div class="bar"><i></i></div><small class="lede" style="margin:0" id="qz-progress">AI:n skriver frågor... första frågan brukar komma inom några sekunder</small><div><button class="btn small" type="button" data-qact="stop">Avbryt</button></div></div>`;
   } else {
     const wrap = document.createElement('div');
     qb.append(wrap);
-    renderQuiz(wrap, st.pk, st, () => renderCourse(), (r, t) => quizDone(st, r, t));
+    renderQuiz(wrap, st.pk, st, () => renderCourse(), (r, t) => { if (st.ctl) { st.done = false; return; } quizDone(st, r, t); });
+    if (st.ctl) {
+      const more = document.createElement('div'); more.className = 'progress panel';
+      more.innerHTML = `<b>Skriver fler frågor... ${st.pk.quiz.length} av ${st.n} klara</b><div class="bar"><i></i></div><div><button class="btn small" type="button" data-qact="stop">Stoppa här</button></div>`;
+      qb.append(more);
+    }
     const done = document.createElement('div'); done.className = 'panel'; done.id = 'qz-done'; done.hidden = !st.done;
     done.innerHTML = '<div class="qz-done"></div><div class="key-row"><button class="btn primary" type="button" data-qact="start">Nytt quiz med nya frågor</button><button class="btn" type="button" data-qact="setup">Ändra nivå eller antal</button></div>';
     qb.append(done);
