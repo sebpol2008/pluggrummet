@@ -746,8 +746,36 @@ function typeset(el){
   } else mjPending.add(el);
 }
 window.__mjFlush = () => { mjPending.forEach(el => { if (el.isConnected) typeset(el); }); mjPending.clear(); };
+// AI:n glömmer ibland dollartecknen runt formler, t.ex. \ce{Ca^2+}. Lägg till dem automatiskt.
+const BARE_TEX = /\\(ce|pu|frac|dfrac|tfrac|sqrt)\{/g;
+function fixBareTex(t){
+  let res = '', i = 0, m;
+  BARE_TEX.lastIndex = 0;
+  while ((m = BARE_TEX.exec(t))) {
+    const start = m.index, groups = /frac$/.test(m[1]) ? 2 : 1;
+    let pos = start + m[0].length - 1, end = -1, g = 0;
+    for (; g < groups; g++) {
+      if (t[pos] !== '{') break;
+      let d = 0, q = pos;
+      for (; q < t.length; q++) { if (t[q] === '{') d++; else if (t[q] === '}') { d--; if (!d) break; } }
+      if (q >= t.length) break;
+      pos = q + 1; end = pos;
+    }
+    if (g < groups || end < 0) continue;
+    // Ta med en direkt efterföljande ^/_-del, t.ex. \sqrt{2}^3
+    res += t.slice(i, start) + '$' + t.slice(start, end) + '$';
+    i = end; BARE_TEX.lastIndex = end;
+  }
+  return res + t.slice(i);
+}
+function wrapBareTex(src){
+  if (!/\\(ce|pu|frac|dfrac|tfrac|sqrt)\{/.test(src)) return src;
+  let out = '', last = 0;
+  String(src).replace(MATH_RE, (m, off) => { out += fixBareTex(src.slice(last, off)) + m; last = off + m.length; return m; });
+  return out + fixBareTex(src.slice(last));
+}
 function mdHTML(src, inline){
-  src = String(src ?? '');
+  src = wrapBareTex(String(src ?? ''));
   const maths = [];
   const prot = src.replace(MATH_RE, m => { maths.push(m); return 'XQMATH' + (maths.length - 1) + 'QX'; });
   let html;
@@ -1369,7 +1397,7 @@ Variationsnummer: ${Math.floor(Math.random() * 100000)}
 Svarsformat: skriv EN fråga per rad. Varje rad är ett komplett JSON-objekt, exakt så här:
 {"level": "E", "question": "...", "options": ["...", "...", "...", "..."], "answer": 0, "explanation": "..."}
 Ingen array, inga kodblock, ingen annan text. Börja direkt med första frågan. Håll förklaringarna korta (1–3 meningar).
-Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.`;
+Matematik med $...$, kemi med $\\ce{...}$ (dollartecknen MÅSTE alltid finnas med runt \\ce{...}), dubbla backslash i JSON.`;
 }
 function parseQLine(line){
   const t = String(line).trim().replace(/^```(json)?/, '').replace(/^[\[,\s]+/, '').replace(/[,\]\s]+$/, '').trim();
@@ -1592,7 +1620,7 @@ function rulesText(){
   let r = `Du är en tålmodig och tydlig studiecoach för en gymnasieelev i Sverige som läser ${kurser}. Svara alltid på svenska.
 Regler:
 - Använd samma termer som svenska läroböcker (t.ex. derivata, substansmängd, centripetalkraft).
-- Skriv all matematik med LaTeX: $...$ i löptext och $$...$$ på egen rad. Kemiska formler och reaktioner skrivs med mhchem inne i dollartecken, t.ex. $\\ce{2H2 + O2 -> 2H2O}$.
+- Skriv all matematik med LaTeX: $...$ i löptext och $$...$$ på egen rad. Kemiska formler och reaktioner skrivs med mhchem inne i dollartecken, t.ex. $\\ce{2H2 + O2 -> 2H2O}$ och $\\ce{Ca^2+}$. Skriv aldrig \\ce{...} utan dollartecken runt.
 - Lös uppgifter steg för steg med numrerade steg och förklara kort VARFÖR varje steg görs. Ta med enheter i fysik och kemi.
 - Kontrollera att svaret är rimligt och avsluta lösningar med en fetstilad rad **Svar: ...**.
 - Avsluta med en kort rad "**Testa dig själv:** ..." med en liknande fråga (utan svar).
@@ -1873,7 +1901,7 @@ Svara ENDAST med ett JSON-objekt i exakt denna form:
  "plan": ["konkret steg för hur eleven ska plugga detta"]}
 Antal: concepts 6–12, formulas 0–10 (bara om ämnet har formler), examples 3–4, quiz 8 (variera vilket svarsalternativ som är rätt), flashcards 10–14, plan 4–6.
 Betygsnivå: eleven vill öva på ${levels.join(' och ')}. ${levels.map(l => LV_DESC[l]).join(' ')} Gör examples och quiz BARA på dessa nivåer, ungefär jämnt fördelade, och sätt rätt "level" på varje. Anpassa sammanfattningen och planen efter nivån.
-Matematik i textfält skrivs med $...$; kemi med $\\ce{...}$. Kom ihåg att varje backslash måste skrivas dubbelt (\\\\) i JSON.
+Matematik i textfält skrivs med $...$; kemi med $\\ce{...}$ (dollartecknen MÅSTE alltid finnas med runt \\ce{...}). Kom ihåg att varje backslash måste skrivas dubbelt (\\\\) i JSON.
 Bygg på materialet. Där det är tunt, fyll i med vanlig kunskap från den svenska gymnasiekursen. Följ svensk terminologi.
 
 MATERIAL:
@@ -1960,7 +1988,7 @@ Svara ENDAST med ett JSON-objekt:
  "course": ${packCourseNames().map(n => '"' + n + '"').join(' | ')},
  "slides": [{"title": "kort rubrik", "bullets": ["kort punkt"], "body": "valfri kort förklaring i markdown", "example": "valfritt exempel med lösning i markdown", "notes": "vad en lärare skulle säga till bilden, 2–4 meningar"}]}
 Gör 10–14 slides i den här ordningen: 1) titelbild med lektionens mål i bullets, 2) varför ämnet är viktigt, sedan kärnan steg för steg (en idé per bild), minst två bilder med exempel, en bild med vanliga misstag, en sammanfattning och sist en bild "Testa dig själv" med 3 frågor i bullets (svaren i notes).
-Max 5 bullets per bild och korta meningar. Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.
+Max 5 bullets per bild och korta meningar. Matematik med $...$, kemi med $\\ce{...}$ (dollartecknen MÅSTE alltid finnas med runt \\ce{...}), dubbla backslash i JSON.
 ${material ? '\nMATERIAL:\n' + material : ''}`;
 }
 const DOC_TYPES = {
@@ -1977,7 +2005,7 @@ Kurs: ${course || 'avgör själv'}.
 Ämne: ${topic || 'det viktigaste i materialet'}.
 ${lvLine()}
 ${material || nImgs ? 'Bygg på elevens material' + (nImgs ? ' (även bifogade filer)' : '') + '.' : ''}
-Format: Markdown. Börja med en rad "# Titel". Använd ## och ### för rubriker, punktlistor, fetstil och tabeller där det passar. Matematik med $...$, kemi med $\\ce{...}$. Längd: lagom för typen, oftast 500–1200 ord. Skriv bara dokumentet, ingen inledande kommentar.
+Format: Markdown. Börja med en rad "# Titel". Använd ## och ### för rubriker, punktlistor, fetstil och tabeller där det passar. Matematik med $...$, kemi med $\\ce{...}$ (dollartecknen MÅSTE alltid finnas med runt \\ce{...}). Längd: lagom för typen, oftast 500–1200 ord. Skriv bara dokumentet, ingen inledande kommentar.
 ${material ? '\nMATERIAL:\n' + material : ''}`;
 }
 function normItem(kind, d){
@@ -2390,7 +2418,7 @@ function texToPlain(t){
   return x.replace(/\s+/g, ' ').trim();
 }
 function plain(s){
-  return String(s || '').replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, a, b) => texToPlain(a || b)).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|\s)\*([^*\n]+)\*/g, '$1$2').replace(/^#+\s*/gm, '').replace(/`([^`]+)`/g, '$1');
+  return wrapBareTex(String(s || '')).replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (m, a, b) => texToPlain(a || b)).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|\s)\*([^*\n]+)\*/g, '$1$2').replace(/^#+\s*/gm, '').replace(/`([^`]+)`/g, '$1');
 }
 const safeName = t => String(t || 'Pluggrummet').replace(/[\\/:*?"<>|]+/g, '').slice(0, 60).trim() || 'Pluggrummet';
 function downloadBlob(blob, name){
@@ -2527,7 +2555,7 @@ Gör så här, med en kort rubrik i fetstil för varje del:
 2. **Steg för steg:** visa lösningen i små steg och förklara varför varje steg görs.
 ${picked === q.answer ? '3. **Vanliga fällor:** förklara varför de andra alternativen är fel.' : '3. **Varför ditt svar blev fel:** förklara vilket tankefel som troligen ledde till elevens svar.'}
 4. **Testa dig själv:** ge en liknande men lite enklare fråga, och skriv svaret sist under rubriken **Svar**.
-Matematik med $...$, kemi med $\\ce{...}$. Var konkret och vänlig, högst cirka 250 ord.`;
+Matematik med $...$, kemi med $\\ce{...}$ (dollartecknen MÅSTE alltid finnas med runt \\ce{...}). Var konkret och vänlig, högst cirka 250 ord.`;
 }
 async function explainMore(st, i, q, course){
   st.more = st.more || {};
@@ -2673,7 +2701,7 @@ async function moreExercises(p){
   try {
     const pk = p.pack;
     const prompt = `Gör 4 NYA övningsuppgifter på svenska (gymnasienivå, ${pk.course}) om samma innehåll som detta pluggpaket, på betygsnivå ${levels.join(' och ')} (fördela jämnt). ${levels.map(l => LV_DESC[l]).join(' ')} De ska skilja sig från de befintliga.
-Svara ENDAST med en JSON-array: [{"level": "E" | "C" | "A", "problem": "...", "solution": "lösning steg för steg i markdown med **Svar:** sist"}]. Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.
+Svara ENDAST med en JSON-array: [{"level": "E" | "C" | "A", "problem": "...", "solution": "lösning steg för steg i markdown med **Svar:** sist"}]. Matematik med $...$, kemi med $\\ce{...}$ (dollartecknen MÅSTE alltid finnas med runt \\ce{...}), dubbla backslash i JSON.
 Sammanfattning:\n${pk.summary.slice(0, 6000)}
 Befintliga uppgifter:\n${pk.examples.map(e => '- ' + e.problem).join('\n')}`;
     const raw = await sampleFn.json(prompt, { cache: false });
