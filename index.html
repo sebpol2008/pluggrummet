@@ -7,6 +7,7 @@
 <script>
 // Mörkt är standard. Bara om man själv valt Ljust eller Automatiskt ändras det.
 try{var L=function(k){var v=localStorage.getItem(k);return v?JSON.parse(v):null},r=document.documentElement,t=L('pr_theme')||'dark',a=L('pr_accent'),z=L('pr_size');
+if(!L('pr_theme_v2')){localStorage.setItem('pr_theme','"dark"');localStorage.setItem('pr_theme_v2','1');t='dark';}
 var light=t==='light'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
 if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
 r.style.background=light?'#f8fafd':'#0e1320';r.style.colorScheme=light?'light':'dark';
