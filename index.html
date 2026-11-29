@@ -361,6 +361,9 @@ dialog.picker::backdrop{background:rgba(10,15,30,.55)}
 .more-expl{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .more-expl .md{border-left:3px solid var(--accent);padding:2px 0 2px 14px;width:100%}
 .more-expl .more-btn{border-color:var(--accent);color:var(--accent)}
+.kit-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:6px}
+.kit-head b{font-family:var(--f-display);font-size:1.1rem}
+.kit-src .md{line-height:1.65}
 .tool-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mode{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -1671,46 +1674,107 @@ const WRITE_GENERIC = {
 };
 function saveWriteDraft(){ if (writeState && writeState.task) store.set('pr_write', { course: writeState.course, type: writeState.type, task: writeState.task, text: writeState.text || '' }); }
 function writeTaskText(t){
-  return `${t.title}\n${t.question || ''}\n${t.instructions || ''}\n${(t.criteria || []).length ? 'Bedömningsaspekter: ' + t.criteria.join(', ') : ''}\n${(t.sources || []).map(x => `Källa: ${x.title} (${x.author}, ${x.publication} ${x.year})`).join('\n')}${t.excerpt ? '\nUtdrag (' + t.excerpt.epoch + '):\n' + t.excerpt.text : ''}\nLängd: ${t.words || ''}`;
+  return `${t.title}\n${t.situation || ''}\n${t.question || ''}\n${t.instructions || ''}\n${(t.criteria || []).length ? 'Bedömningsaspekter: ' + t.criteria.join(', ') : ''}\n${(t.sources || []).map((x, i) => `Källa ${i + 1}: ${x.title} (${x.author}, ${x.publication} ${x.year})\n${x.text.slice(0, 1500)}`).join('\n\n')}${t.excerpt ? '\nUtdrag (' + t.excerpt.epoch + '):\n' + t.excerpt.text : ''}\nLängd: ${t.words || ''}`;
 }
 function writeTaskPrompt(type, topic){
   const T = WRITE_TYPES[type];
-  return `Du är lärare i Svenska 2 på gymnasiet i Sverige. Skapa en skrivuppgift av typen: ${T.name}. ${T.desc}
+  return `Du är lärare i Svenska 2 på gymnasiet i Sverige och gör en skrivuppgift i samma stil som de nationella proven: eleven får en uppgiftsformulering och ett källhäfte och ska skriva utifrån dem. Texttyp: ${T.name}. ${T.desc}
 ${topic ? 'Elevens önskade tema: ' + topic : 'Välj själv ett aktuellt och engagerande tema som passar gymnasieelever. Variationsnummer: ' + Math.floor(Math.random() * 100000)}
 ${lvLine()}
-${T.sources ? 'Skriv 2–3 korta övningskällor (120–200 ord var) med olika perspektiv på frågan, som eleven ska använda. De är påhittade för övningen: hitta på rimliga men fiktiva författare och publikationer. Påstå inte att de är verkliga.' : ''}
-${T.excerpt ? 'Skriv ett eget, nyskrivet skönlitterärt utdrag (200–300 ord) i stil med en tydlig litterär epok och ange epoken. Det får inte vara ett citat från ett verkligt verk.' : ''}
+Gör allt detta:
+- "title": rubrik på uppgiften.
+- "situation": uppgiftsformulering som på nationella prov, 2–4 meningar: vem eleven skriver för, i vilket sammanhang och vad texten ska åstadkomma.
+- "question": frågeställningen i en mening.
+- "instructions": vad texten ska innehålla, som punktlista i markdown${T.sources ? ', inklusive att minst två av källorna ska användas med referat eller citat och källhänvisning' : ''}.
+${T.sources ? `- "sources": ett KÄLLHÄFTE med exakt 3 texter på 250–400 ord var. Olika perspektiv och olika texttyper, till exempel en nyhetsartikel, en debattartikel och en sammanfattning av en undersökning eller en intervju. Texterna ska innehålla konkreta fakta, siffror, exempel och citat som eleven kan referera till. De är påhittade för övningen men ska kännas realistiska: hitta på rimliga men fiktiva författare och publikationer. Påstå aldrig att de är verkliga.` : type === 'argumenterande' || type === 'tal' ? '- "sources": 1–2 korta texter (150–250 ord) med fakta och åsikter som eleven kan använda som belägg. Påhittade för övningen, med fiktiva författare.' : '- "sources": tom lista.'}
+${T.excerpt ? '- "excerpt": ett eget, nyskrivet skönlitterärt utdrag (250–350 ord) i stil med en tydlig litterär epok, med epoken angiven. Inte ett citat från ett verkligt verk.' : '- "excerpt": null.'}
+- "intro": en färdig exempelinledning på 80–130 ord som eleven kan använda direkt eller inspireras av. Den ska presentera ämnet, syftet och frågeställningen${T.sources ? ' och gärna nämna källhäftet' : ''}.
+- "outline": förslag på disposition som punktlista i markdown, med vad som ska stå i varje del.
+- "criteria": 3–5 bedömningsaspekter.
 Svara ENDAST med ett JSON-objekt:
-{"title": "rubrik på uppgiften", "question": "frågeställningen eller uppdraget i en mening", "instructions": "instruktioner i markdown: vad texten ska innehålla, struktur, mottagare och krav på källhänvisning", "sources": [{"title": "...", "author": "...", "publication": "...", "year": "...", "text": "..."}], "excerpt": ${T.excerpt ? '{"epoch": "...", "text": "..."}' : 'null'}, "criteria": ["bedömningsaspekt"], "words": "${T.words}"}`;
+{"title": "...", "situation": "...", "question": "...", "instructions": "...", "sources": [{"title": "...", "author": "...", "publication": "...", "year": "...", "text": "..."}], "excerpt": ${T.excerpt ? '{"epoch": "...", "text": "..."}' : 'null'}, "intro": "...", "outline": "...", "criteria": ["..."], "words": "${T.words}"}`;
+}
+function sourcesPrompt(task, type){
+  return `Skriv ett källhäfte på svenska till en skrivuppgift för gymnasiet (texttyp: ${WRITE_TYPES[type].name}).
+Uppgift: ${task.title}. Frågeställning: ${task.question}
+Skriv exakt 3 texter på 250–400 ord var, med olika perspektiv och olika texttyper (till exempel nyhetsartikel, debattartikel, sammanfattning av en undersökning eller intervju). Ta med konkreta fakta, siffror och citat som eleven kan referera till. Texterna är påhittade för övningen: använd fiktiva men rimliga författare och publikationer, och påstå aldrig att de är verkliga.
+Svara ENDAST med JSON: {"sources": [{"title": "...", "author": "...", "publication": "...", "year": "...", "text": "..."}]}`;
 }
 function normTask(d, type){
   d = d || {};
   const arr = x => Array.isArray(x) ? x : [];
   return {
-    title: String(d.title || 'Skrivuppgift'), question: String(d.question || ''), instructions: String(d.instructions || WRITE_GENERIC[type]),
+    title: String(d.title || 'Skrivuppgift'), situation: String(d.situation || ''), question: String(d.question || ''), instructions: String(d.instructions || WRITE_GENERIC[type]),
     sources: arr(d.sources).filter(x => x && x.text).map(x => ({ title: String(x.title || 'Källa'), author: String(x.author || ''), publication: String(x.publication || ''), year: String(x.year || ''), text: String(x.text) })),
     excerpt: d.excerpt && d.excerpt.text ? { epoch: String(d.excerpt.epoch || ''), text: String(d.excerpt.text) } : null,
-    criteria: arr(d.criteria).map(String), words: String(d.words || WRITE_TYPES[type].words), ai: !!d.ai
+    intro: String(d.intro || ''), outline: String(d.outline || ''),
+    criteria: arr(d.criteria).map(String), words: String(d.words || WRITE_TYPES[type].words), ai: !!d.ai, offline: !!d.offline
   };
 }
+// Färdiga källhäften som fungerar utan AI. Källorna är påhittade för övningen.
+const OFFLINE_KITS = [
+  {
+    title: 'Mobilfri skola – bra eller dåligt?',
+    situation: 'Din skola diskuterar om mobiltelefoner ska samlas in under hela skoldagen. Elevrådet har bett dig skriva ett PM som rektorn och elevrådet kan använda som underlag inför beslutet. PM:et ska vara sakligt och bygga på källhäftet.',
+    question: 'Vilka för- och nackdelar finns med att samla in elevernas mobiltelefoner under skoltid?',
+    instructions: '- Skriv en inledning med bakgrund, syfte och frågeställning.\n- Använd minst två av källorna. Referera eller citera, och skriv källhänvisningar.\n- Jämför källornas perspektiv och väg för- och nackdelar mot varandra.\n- Avsluta med en sammanfattande slutsats som svarar på frågeställningen.\n- Skriv sakligt och avsluta med en källförteckning.',
+    sources: [
+      { title: 'Fler skolor samlar in mobilerna', author: 'Sara Lind', publication: 'Norrviks Tidning (påhittad)', year: '2025', text: 'Sedan i höstas samlar sex av kommunens tolv skolor in elevernas mobiler när första lektionen börjar. Mobilerna låses in i skåp och lämnas tillbaka efter sista lektionen.\n\n– Det har blivit lugnare i klassrummen. Eleverna pratar mer med varandra på rasterna, säger rektor Jonas Berg på Ekbacksskolan.\n\nI en enkät som kommunen gjorde i december svarade 62 procent av lärarna att lektionerna blivit lugnare efter införandet. Bland eleverna är åsikterna mer delade: 41 procent tycker att det är bra, 38 procent är emot och resten har ingen åsikt.\n\nFlera elever pekar på praktiska problem.\n\n– Jag har mitt schema, min busstidtabell och mina lösenord i mobilen. Nu får jag fråga en lärare varje gång, säger Amira, 17 år.\n\nKommunen ska utvärdera försöket i juni och sedan besluta om alla skolor ska följa efter.' },
+      { title: 'Mobilförbud löser inte problemen', author: 'Ahmed Yusuf, ordförande i Elevrösten Norrvik (påhittad)', publication: 'Norrviks Kuriren, debatt (påhittad)', year: '2025', text: 'Vuxenvärlden har hittat en enkel lösning på ett svårt problem: lås in mobilerna, så blir allt bra. Vi i Elevrösten menar att det är fel väg.\n\nFör det första är mobilen ett viktigt verktyg. Vi använder den för att söka information, spela in muntliga uppgifter och hålla koll på scheman. Att ta bort den gör skolan mindre lik det samhälle vi ska förberedas för.\n\nFör det andra flyttar ett förbud bara problemet. Det verkliga problemet är att sociala medier är byggda för att fånga vår uppmärksamhet. Det försvinner inte för att mobilen ligger i ett skåp i sex timmar. Det skolan i stället borde göra är att lära oss hantera skärmar, till exempel genom undervisning om hur appar är designade.\n\nFör det tredje handlar det om förtroende. Ett totalförbud behandlar alla elever som om de inte kan ta ansvar. Låt i stället varje lärare och klass komma överens om regler för lektionerna.' },
+      { title: 'Skärmar och koncentration – sammanfattning av en studie', author: 'Institutet för skolforskning (påhittat)', publication: 'Rapport 2024:3 (påhittad)', year: '2024', text: 'I studien deltog 2 000 elever i årskurs 8 och gymnasiets första år från 40 skolor. Hälften gick på skolor där mobiler samlades in, hälften på skolor där mobiler var tillåtna på raster.\n\nResultaten visar att eleverna på skolorna med insamling fick något bättre resultat på ett koncentrationstest, i genomsnitt 6 procent högre. Skillnaden var störst bland elever som hade svaga resultat sedan tidigare. Eleverna på skolor med insamling rapporterade också att de oftare pratade med klasskamrater på rasterna.\n\nForskarna betonar att resultaten ska tolkas försiktigt. Skolorna skilde sig åt även på andra sätt, till exempel i storlek och arbetssätt, och studien kan därför inte bevisa att just mobilinsamlingen orsakade skillnaderna.\n\n– Mobilen är en faktor av flera. Det som verkar spela störst roll är tydliga och gemensamma regler, säger projektledaren Karin Åström.' }
+    ],
+    intro: 'Under de senaste åren har allt fler skolor börjat samla in elevernas mobiltelefoner under skoldagen. Förespråkarna menar att det ger lugnare lektioner och bättre koncentration, medan kritikerna anser att mobilen är ett viktigt verktyg och att ett förbud inte löser grundproblemet. Även på vår skola diskuteras nu frågan. Syftet med detta PM är att ge rektorn och elevrådet ett sakligt underlag inför beslutet. Frågeställningen är: Vilka för- och nackdelar finns med att samla in elevernas mobiltelefoner under skoltid? PM:et bygger på tre texter ur källhäftet: en nyhetsartikel, en debattartikel och en sammanfattning av en studie.',
+    outline: '- **Inledning:** bakgrund, syfte och frågeställning.\n- **Fördelar:** lugnare lektioner och bättre koncentration (källa 1 och 3).\n- **Nackdelar:** mobilen som verktyg och att problemet bara flyttas (källa 1 och 2).\n- **Jämförelse:** vad studien kan och inte kan visa, och vad olika grupper tycker.\n- **Avslutning:** sammanfattning och slutsats som svarar på frågeställningen.\n- **Källförteckning.**'
+  },
+  {
+    title: 'Sociala medier och ungas psykiska hälsa',
+    situation: 'Skolans elevhälsa ska ha ett temamöte om sociala medier och vill ha ett PM som underlag. PM:et ska ge en allsidig och saklig bild av frågan och bygga på källhäftet.',
+    question: 'Hur påverkar sociala medier ungas psykiska hälsa?',
+    instructions: '- Skriv en inledning med bakgrund, syfte och frågeställning.\n- Använd minst två av källorna med referat eller citat och källhänvisningar.\n- Belys både negativa och positiva sidor.\n- Avsluta med en slutsats som svarar på frågeställningen.\n- Skriv sakligt och avsluta med en källförteckning.',
+    sources: [
+      { title: 'Unga och skärmtid 2025', author: 'Ungdomsbarometern Syd (påhittad)', publication: 'Sammanfattning av enkätundersökning (påhittad)', year: '2025', text: 'Undersökningen bygger på svar från 3 500 unga mellan 15 och 19 år. 71 procent uppger att de använder sociala medier mer än tre timmar per dag. Bland dem som använder sociala medier mer än fem timmar per dag uppger 46 procent att de ofta sover dåligt, jämfört med 22 procent bland dem som använder dem mindre än två timmar.\n\n58 procent av tjejerna och 31 procent av killarna säger att de ibland mår dåligt av att jämföra sig med andra i sociala medier. Samtidigt säger 64 procent att sociala medier hjälper dem att hålla kontakten med vänner, och 37 procent att de har hittat stöd eller gemenskap där som de inte har någon annanstans.\n\nUndersökningen visar samband, inte orsaker. Det går till exempel inte att avgöra om mycket skärmtid leder till sämre sömn eller om de som sover dåligt använder mobilen mer.' },
+      { title: '”Jämförelsen är det som skaver”', author: 'Intervju med skolkuratorn Maria Holm, av Leo Nilsson (påhittad)', publication: 'Tidningen Elevhälsa (påhittad)', year: '2024', text: 'Maria Holm har arbetat som skolkurator i femton år. Hon märker att sociala medier ofta kommer upp i samtalen med elever.\n\n– Det handlar sällan om tiden i sig. Det som skaver är jämförelsen. Man ser andras bästa stunder och tror att alla andra har det bättre, säger hon.\n\nHon ser också hur konflikter från skolan fortsätter på kvällarna i olika grupper och chattar.\n\n– Förr kunde man gå hem och få en paus. Nu följer konflikterna med in i sovrummet.\n\nSamtidigt vill hon inte bara varna.\n\n– För vissa elever är nätet den plats där de känner sig förstådda. Därför tror jag inte på förbud. Jag tror på att prata om hur man använder sociala medier och att vuxna intresserar sig för vad unga faktiskt gör där.' },
+      { title: 'Sociala medier räddade mig', author: 'Elin Berg, 19 år (påhittad)', publication: 'Ung Röst, krönika (påhittad)', year: '2025', text: 'När jag var femton blev jag sjuk och kunde inte gå i skolan på ett halvår. Mina vänner fortsatte sina liv, och jag låg hemma. Det var på nätet jag hittade andra i min situation. Vi skrev med varandra varje dag, delade tips och peppade varandra.\n\nJag blir trött när vuxna bara pratar om sociala medier som något farligt. Ja, det finns hets och jämförelser, och jag har själv mått dåligt av perfekta bilder. Men sociala medier är inte en sak. Det är tusen olika platser, och vissa av dem är fantastiska.\n\nDet vi unga behöver är inte förbud utan kunskap: hur algoritmerna fungerar, hur man rensar sitt flöde och när man ska lägga ifrån sig telefonen. Prata med oss i stället för om oss.' }
+    ],
+    intro: 'Sociala medier är en stor del av vardagen för de flesta unga i dag. Samtidigt diskuteras det ofta om de påverkar ungas psykiska hälsa negativt, till exempel genom jämförelser, hets och sämre sömn. Andra pekar på att sociala medier också kan ge gemenskap och stöd. Syftet med detta PM är att ge elevhälsan ett sakligt underlag inför temamötet. Frågeställningen är: Hur påverkar sociala medier ungas psykiska hälsa? PM:et bygger på källhäftets tre texter: en enkätundersökning, en intervju med en skolkurator och en krönika skriven av en ung person.',
+    outline: '- **Inledning:** bakgrund, syfte och frågeställning.\n- **Negativa effekter:** jämförelse, sömn och konflikter (källa 1 och 2).\n- **Positiva effekter:** gemenskap och stöd (källa 1 och 3).\n- **Vad vet vi egentligen?** Skillnaden mellan samband och orsak (källa 1).\n- **Avslutning:** sammanfattning och slutsats.\n- **Källförteckning.**'
+  }
+];
 function offlineTask(type, topic){
+  if ((type === 'pm' || type === 'utredande') && !topic) {
+    const used = store.get('pr_kit_last');
+    const i = ((typeof used === 'number' ? used : -1) + 1) % OFFLINE_KITS.length;
+    store.set('pr_kit_last', i);
+    return normTask({ ...OFFLINE_KITS[i], criteria: ['Innehåll och användning av källor', 'Struktur', 'Språk och stil', 'Källhänvisningar'], offline: true }, type);
+  }
   const theme = topic || WRITE_THEMES[Math.floor(Math.random() * WRITE_THEMES.length)];
-  return normTask({ title: type === 'analys' ? 'Litteraturanalys' : theme, question: type === 'analys' ? 'Analysera en novell eller ett utdrag som du har läst.' : theme, instructions: WRITE_GENERIC[type], criteria: ['Innehåll', 'Struktur', 'Språk och stil', type === 'pm' || type === 'utredande' ? 'Källhantering' : 'Argumentation'] }, type);
+  return normTask({ title: type === 'analys' ? 'Litteraturanalys' : theme, question: type === 'analys' ? 'Analysera en novell eller ett utdrag som du har läst.' : theme, instructions: WRITE_GENERIC[type], criteria: ['Innehåll', 'Struktur', 'Språk och stil', type === 'pm' || type === 'utredande' ? 'Källhantering' : 'Argumentation'], offline: true }, type);
 }
 async function newWriteTask(useAI){
   const st = writeState; if (!st) return;
   const topic = ($('#wr-topic') && $('#wr-topic').value.trim()) || '';
   st.topic = topic;
-  if (!useAI || !apiKey) { st.task = offlineTask(st.type, topic); st.text = ''; st.phase = 'write'; st.note = !useAI ? '' : 'Du har ingen AI-nyckel ännu, så du fick ett tema utan källtexter.'; saveWriteDraft(); renderCourse(); return; }
-  st.phase = 'loading'; renderCourse();
+  if (!useAI || !apiKey) {
+    st.task = offlineTask(st.type, topic); st.text = ''; st.phase = 'write';
+    st.note = !useAI ? (st.task.sources.length ? 'Ett färdigt källhäfte utan AI. Källorna är påhittade för övningen.' : '') : 'Du har ingen AI-nyckel ännu, så du fick en färdig uppgift.';
+    saveWriteDraft(); renderCourse(); return;
+  }
+  st.phase = 'loading'; st.progress = 'AI:n skriver uppgiften och källhäftet...'; renderCourse();
   try {
-    const d = await sampleFn.json(writeTaskPrompt(st.type, topic), { noThink: true });
+    const d = await sampleFn.json(writeTaskPrompt(st.type, topic), { noThink: true, onText: ({ text }) => { const el = $('#wr-progress'); if (el) el.textContent = `${text.length.toLocaleString('sv-SE')} tecken skrivna`; } });
     if (writeState !== st) return;
-    st.task = normTask({ ...d, ai: true }, st.type); st.text = ''; st.phase = 'write'; st.note = '';
+    let task = normTask({ ...d, ai: true }, st.type);
+    if (WRITE_TYPES[st.type].sources && task.sources.length < 2) {
+      st.progress = 'Källorna saknades, så AI:n skriver dem nu...'; renderCourse();
+      try { const extra = await sampleFn.json(sourcesPrompt(task, st.type), { noThink: true }); task = normTask({ ...task, sources: extra && extra.sources }, st.type); task.ai = true; } catch {}
+      if (writeState !== st) return;
+    }
+    st.task = task; st.text = ''; st.phase = 'write';
+    st.note = WRITE_TYPES[st.type].sources && task.sources.length < 2 ? 'AI:n lyckades inte skriva källorna den här gången. Prova ”Ny uppgift” igen.' : '';
   } catch (e) {
     if (writeState !== st) return;
     st.task = offlineTask(st.type, topic); st.text = ''; st.phase = 'write';
-    st.note = (e && e.allLimited ? 'AI-gränsen är nådd' : 'AI:n svarade inte') + ', så du fick ett tema utan källtexter. Du kan ändå skriva och få bedömning senare.';
+    st.note = (e && e.allLimited ? 'AI-gränsen är nådd' : 'AI:n svarade inte') + ', så du fick en färdig uppgift' + (st.task.sources.length ? ' med källhäfte' : '') + ' i stället.';
   }
   saveWriteDraft(); renderCourse(); window.scrollTo(0, 0);
 }
@@ -1744,7 +1808,7 @@ function renderWrite(body){
     h2.textContent = 'Välj vad du vill skriva';
     wb.innerHTML = `
       <div class="panel qz-setup">
-        <p class="lede" style="margin:0">Bästa sättet att bli bättre på att skriva är att skriva, få konkret respons och sedan förbättra texten. Välj en texttyp så ger AI:n dig en uppgift, med påhittade övningskällor när det behövs.</p>
+        <p class="lede" style="margin:0">Som på nationella proven får du en uppgiftsformulering och ett källhäfte med texter att använda, plus ett exempel på inledning och ett förslag på disposition. Skriv, lämna in för bedömning och förbättra sedan texten.</p>
         <label class="field" for="wr-type">Texttyp
           <select id="wr-type">${Object.entries(WRITE_TYPES).map(([k, t]) => `<option value="${k}">${esc(t.name)} (${esc(t.words)})</option>`).join('')}</select>
         </label>
@@ -1753,7 +1817,7 @@ function renderWrite(body){
         </label>
         <div class="key-row" style="margin-top:0">
           <button class="btn primary" type="button" data-wact="new">Ge mig en uppgift</button>
-          <button class="btn" type="button" data-wact="offline">Bara ett tema (utan AI)</button>
+          <button class="btn" type="button" data-wact="offline">Färdig uppgift (utan AI)</button>
         </div>
       </div>`;
     wb.querySelector('#wr-type').value = st.type;
@@ -1763,7 +1827,7 @@ function renderWrite(body){
   }
   if (st.phase === 'loading' || st.phase === 'grading') {
     h2.textContent = st.phase === 'loading' ? 'Skapar din uppgift' : 'Bedömer din text';
-    wb.innerHTML = `<div class="progress panel"><b>${st.phase === 'loading' ? 'AI:n skriver uppgiften och källorna...' : 'AI:n läser och bedömer din text...'}</b><div class="bar"><i></i></div><small class="lede" style="margin:0">Det brukar ta 15–60 sekunder.</small></div>`;
+    wb.innerHTML = `<div class="progress panel"><b>${st.phase === 'loading' ? esc(st.progress || 'AI:n skriver uppgiften och källhäftet...') : 'AI:n läser och bedömer din text...'}</b><div class="bar"><i></i></div><small class="lede" style="margin:0" id="wr-progress">${st.phase === 'loading' ? 'Ett helt källhäfte tar ofta 30–90 sekunder.' : 'Det brukar ta 15–60 sekunder.'}</small></div>`;
     return;
   }
   const t = st.task;
@@ -1780,20 +1844,50 @@ function renderWrite(body){
   // Skrivläge
   if (st.note) { const n = document.createElement('div'); n.className = 'notice'; n.textContent = st.note; wb.append(n); }
   const task = document.createElement('div'); task.className = 'panel md';
-  task.innerHTML = (t.question ? `<p><b>${esc(t.question)}</b></p>` : '') + mdHTML(t.instructions) + `<p class="gtip">Längd: ${esc(t.words)}${t.criteria.length ? ' · Bedöms på: ' + esc(t.criteria.join(', ')) : ''}</p>`;
+  task.innerHTML = '<p class="eyebrow" style="margin:0 0 6px">Uppgift</p>' + (t.situation ? mdHTML(t.situation) : '') + (t.question ? `<p><b>Frågeställning: ${esc(t.question)}</b></p>` : '') + mdHTML(t.instructions) + `<p class="gtip">Längd: ${esc(t.words)}${t.criteria.length ? ' · Bedöms på: ' + esc(t.criteria.join(', ')) : ''}</p>`;
   wb.append(task);
   if (t.excerpt) {
     const ex = document.createElement('div'); ex.className = 'panel md';
-    ex.innerHTML = `<p class="eyebrow" style="margin:0 0 6px">Textutdrag · ${esc(t.excerpt.epoch)} · skrivet av AI för övningen</p>` + mdHTML(t.excerpt.text);
+    ex.innerHTML = `<p class="eyebrow" style="margin:0 0 6px">Textutdrag · ${esc(t.excerpt.epoch)} · skrivet för övningen</p>` + mdHTML(t.excerpt.text);
     wb.append(ex);
   }
+  if (t.sources.length) {
+    const kh = document.createElement('div'); kh.className = 'kit-head';
+    kh.innerHTML = `<b>Källhäfte</b><span class="gtip">${t.sources.length} texter · påhittade för övningen, inte verkliga källor</span>`;
+    wb.append(kh);
+  }
   t.sources.forEach((src, i) => {
-    const d = document.createElement('details'); d.className = 'ex'; if (i === 0) d.open = true;
+    const d = document.createElement('details'); d.className = 'ex kit-src'; d.open = true;
     const sm = document.createElement('summary'); sm.style.marginTop = '0'; sm.textContent = `Källa ${i + 1}: ${src.title}`;
-    const meta = document.createElement('p'); meta.className = 'gtip'; meta.textContent = `${src.author}${src.publication ? ', ' + src.publication : ''}${src.year ? ' (' + src.year + ')' : ''} · Övningskälla skriven av AI, inte en verklig källa`;
+    const meta = document.createElement('p'); meta.className = 'gtip'; meta.textContent = `${src.author}${src.publication ? ', ' + src.publication : ''}${src.year ? ' (' + src.year + ')' : ''}`;
     const tx = document.createElement('div'); tx.className = 'md'; tx.innerHTML = mdHTML(src.text);
     d.append(sm, meta, tx); wb.append(d);
   });
+  if (t.intro || t.outline) {
+    const help = document.createElement('div'); help.className = 'panel'; help.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+    help.innerHTML = '<b>Hjälp på vägen</b>';
+    if (t.intro) {
+      const d = document.createElement('details'); d.className = 'ex';
+      const sm = document.createElement('summary'); sm.style.marginTop = '0'; sm.textContent = 'Exempel på inledning';
+      const tx = document.createElement('div'); tx.className = 'md'; tx.style.marginTop = '8px'; tx.innerHTML = mdHTML(t.intro);
+      const use = document.createElement('button'); use.type = 'button'; use.className = 'btn small'; use.style.marginTop = '8px'; use.textContent = 'Använd inledningen i min text';
+      use.onclick = () => {
+        const ta = $('#wr-text'); if (!ta) return;
+        if (ta.value.includes(t.intro.slice(0, 40))) { toast('Inledningen finns redan i din text'); return; }
+        ta.value = t.intro + (ta.value.trim() ? '\n\n' + ta.value : '\n\n');
+        ta.dispatchEvent(new Event('input')); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+        toast('Inledningen är inlagd. Skriv vidare under den.');
+      };
+      d.append(sm, tx, use); help.append(d);
+    }
+    if (t.outline) {
+      const d = document.createElement('details'); d.className = 'ex';
+      const sm = document.createElement('summary'); sm.style.marginTop = '0'; sm.textContent = 'Förslag på disposition';
+      const tx = document.createElement('div'); tx.className = 'md'; tx.style.marginTop = '8px'; tx.innerHTML = mdHTML(t.outline);
+      d.append(sm, tx); help.append(d);
+    }
+    wb.append(help);
+  }
   const ed = document.createElement('div'); ed.className = 'panel'; ed.style.cssText = 'display:flex;flex-direction:column;gap:8px';
   ed.innerHTML = `<label class="field" for="wr-text">Din text</label><textarea id="wr-text" rows="16" style="width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;font-size:1rem;line-height:1.6;resize:vertical" placeholder="Skriv här. Texten sparas automatiskt medan du skriver."></textarea><div class="gtip" id="wr-count"></div>`;
   wb.append(ed);
