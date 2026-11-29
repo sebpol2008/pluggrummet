@@ -1,0 +1,1647 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pluggrummet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2344c9">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pluggrummet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: rutat mattepapper som grund, en smal arbetsyta (max 880px) med flikar överst; kursfärger kodar Kemi/Fysik/Matte */
+:root{
+  --paper:#f8fafd; --grid:#e4eaf4; --surface:#ffffff; --surface-2:#f1f4fa;
+  --ink:#152039; --muted:#58647e; --line:#d3dbea;
+  --accent:#2344c9; --accent-ink:#ffffff; --hl:#fff1a8;
+  --kemi:#0d7f62; --fysik:#c4501b; --matte:#2344c9;
+  --ok:#137a45; --ok-bg:#e3f5ea; --bad:#b4232c; --bad-bg:#fbe7e8;
+  --shadow:0 1px 2px rgba(21,32,57,.06),0 6px 20px rgba(21,32,57,.06);
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0e1320; --grid:#171f33; --surface:#151c2c; --surface-2:#1b2337;
+  --ink:#e5eaf6; --muted:#9aa5bf; --line:#2a3450;
+  --accent:#8fa3ff; --accent-ink:#0e1320; --hl:#5a4c0f;
+  --kemi:#4fcca4; --fysik:#ff9b66; --matte:#8fa3ff;
+  --ok:#5fd395; --ok-bg:#12301f; --bad:#ff8a8f; --bad-bg:#3a161a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#0e1320; --grid:#171f33; --surface:#151c2c; --surface-2:#1b2337;
+  --ink:#e5eaf6; --muted:#9aa5bf; --line:#2a3450;
+  --accent:#8fa3ff; --accent-ink:#0e1320; --hl:#5a4c0f;
+  --kemi:#4fcca4; --fysik:#ff9b66; --matte:#8fa3ff;
+  --ok:#5fd395; --ok-bg:#12301f; --bad:#ff8a8f; --bad-bg:#3a161a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0} img{max-width:100%} [hidden]{display:none!important}
+body{padding-top:env(safe-area-inset-top,0px)}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  color:var(--ink); font-family:var(--f-body); font-size:16px; line-height:1.55;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Topbar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:baseline;gap:8px;margin-right:auto}
+.brand b{font-family:var(--f-display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em}
+.brand b span{background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 2px}
+.brand small{color:var(--muted);font-size:.8rem}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+nav.tabs a{padding:7px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:700;font-size:.92rem;white-space:nowrap}
+nav.tabs a:hover{background:var(--surface-2);color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+
+main{padding-block:24px 48px}
+section.view{display:flex;flex-direction:column;gap:20px}
+.lede{color:var(--muted);max-width:62ch;margin:6px 0 0}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);min-width:0}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 14px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.small{padding:5px 10px;font-size:.85rem}
+.btn.danger{color:var(--bad)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.chip[aria-pressed="true"]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.chip[data-c="Kemi 1"][aria-pressed="true"]{background:var(--kemi);border-color:var(--kemi)}
+.chip[data-c="Fysik 2"][aria-pressed="true"]{background:var(--fysik);border-color:var(--fysik)}
+.chip[data-c="Matte 3c"][aria-pressed="true"]{background:var(--matte);border-color:var(--matte)}
+.badge{display:inline-block;font-family:var(--f-mono);font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:5px;border:1px solid currentColor;letter-spacing:.03em}
+.c-kemi{color:var(--kemi)} .c-fysik{color:var(--fysik)} .c-matte{color:var(--matte)} .c-annat{color:var(--muted)}
+
+.notice{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 14px;font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notice.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
+
+/* Chat */
+.chat-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.msgs{display:flex;flex-direction:column;gap:14px}
+.msg{max-width:100%;min-width:0}
+.msg.user{align-self:flex-end;max-width:85%;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:14px 14px 4px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user .att{display:block;font-size:.8rem;opacity:.75;margin-top:4px}
+.msg.ai{background:var(--surface);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:14px 18px;box-shadow:var(--shadow)}
+.msg.ai .who{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.thinking{color:var(--muted);font-style:italic}
+.thinking::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media (prefers-reduced-motion:reduce){.thinking::after{animation:none;content:"..."}}
+.starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.starter{text-align:left;border:1px dashed var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.starter:hover{border-style:solid;border-color:var(--ink)}
+.starter span:last-child{font-weight:700}
+.composer{position:sticky;bottom:0;background:var(--paper);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+.composer-row{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:46px;max-height:200px}
+.composer-opts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:4px 10px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--hl);color:var(--ink)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumb{position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);font-size:12px;line-height:20px;padding:0}
+.ctx{font-size:.85rem;display:flex;gap:6px;align-items:center;background:var(--hl);padding:3px 4px 3px 10px;border-radius:999px;width:fit-content;max-width:100%}
+.ctx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctx button{border:0;background:transparent;font-weight:700;padding:0 6px}
+
+/* Markdown output */
+.md{overflow-wrap:break-word;min-width:0}
+.md > :first-child{margin-top:0} .md > :last-child{margin-bottom:0}
+.md h1,.md h2,.md h3,.md h4{margin:1em 0 .4em;font-size:1.1rem}
+.md p{margin:.55em 0}
+.md ul,.md ol{padding-left:1.4em;margin:.5em 0}
+.md li{margin:.2em 0}
+.md strong{background:linear-gradient(transparent 60%,var(--hl) 60%)}
+.md code{font-family:var(--f-mono);font-size:.88em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.md pre{background:var(--surface-2);padding:12px;border-radius:8px;overflow-x:auto}
+.md pre code{background:none;padding:0}
+.md table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.md blockquote{margin:.6em 0;padding:4px 14px;border-left:3px solid var(--line);color:var(--muted)}
+.md a{color:var(--accent)}
+mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+mjx-container[display="true"]{margin:.6em 0 !important;padding-block:2px}
+
+/* Upload */
+.drop{border:2px dashed var(--line);border-radius:14px;background:var(--surface);padding:28px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.drop.over{border-color:var(--accent);background:var(--surface-2)}
+.drop .big{font-family:var(--f-display);font-weight:700;font-size:1.2rem}
+.drop small{color:var(--muted)}
+.files{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0}
+.files li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;min-width:0}
+.files .ext{font-family:var(--f-mono);font-size:.72rem;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 6px;text-transform:uppercase;flex:none}
+.files .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .st{font-size:.82rem;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.files .st.bad{color:var(--bad)}
+.form-grid{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px}
+label.field{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.9rem}
+label.field select,label.field input,label.field textarea{font-weight:400;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 10px}
+.progress{display:flex;flex-direction:column;gap:6px}
+.bar{height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;width:30%;background:var(--accent);border-radius:3px;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%;opacity:.5}}
+
+/* Courses */
+.course-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.course-tab{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 16px;font-family:var(--f-display);font-weight:700;font-size:1.05rem}
+.course-tab[aria-pressed="true"]{border-color:currentColor}
+.course-intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.course-intro h2{font-size:1.9rem}
+.tips{margin:0;padding-left:1.2em}
+.tips li{margin:.3em 0}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.area{display:flex;flex-direction:column;gap:10px}
+.area h3{font-size:1.1rem;display:flex;gap:8px;align-items:baseline}
+.area h3 .num{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.area ul{margin:0;padding-left:1.2em}
+.area li{margin:.15em 0}
+.formulas{display:flex;flex-direction:column;gap:2px;border-top:1px dashed var(--line);padding-top:8px}
+.formula{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;font-size:.88rem}
+.formula .lbl{color:var(--muted)}
+.formula .tex{overflow-x:auto;min-width:0}
+.area .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+
+/* Packs */
+.pack-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pack-card{text-align:left;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pack-card:hover{border-color:var(--ink)}
+.pack-card h3{font-size:1.05rem}
+.pack-card .meta{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);background:var(--surface)}
+.pack-head{display:flex;flex-direction:column;gap:8px}
+.pack-head h2{font-size:1.7rem}
+.pack-head .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.subtabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:0}
+.subtabs button{border:0;background:transparent;padding:8px 12px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.subtabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.concepts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.concept{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--surface)}
+.concept b{font-family:var(--f-display);display:block;margin-bottom:2px}
+.fx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;border-bottom:1px dashed var(--line);padding-block:8px}
+.fx:last-child{border-bottom:0}
+.fx .n{font-weight:700}
+.fx .e{font-size:.88rem;color:var(--muted)}
+details.ex{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 16px}
+details.ex summary{cursor:pointer;font-weight:700;color:var(--accent);margin-top:8px}
+.ex-list{display:flex;flex-direction:column;gap:10px}
+.quiz{display:flex;flex-direction:column;gap:14px}
+.q{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.q .qn{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:9px;padding:8px 12px;display:flex;gap:10px;align-items:baseline}
+.opt .l{font-family:var(--f-mono);font-weight:600;color:var(--muted)}
+.opt:not([disabled]):hover{border-color:var(--ink)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.expl{font-size:.92rem;border-left:3px solid var(--line);padding-left:12px}
+.score{font-family:var(--f-display);font-weight:700;font-variant-numeric:tabular-nums}
+.card-stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+.fcard{width:100%;max-width:560px;min-height:220px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:10px;background-image:linear-gradient(transparent 31px,var(--grid) 32px);background-size:100% 32px}
+.fcard .side{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.fcard .md{font-size:1.15rem}
+.fc-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.fc-nav .count{font-variant-numeric:tabular-nums;color:var(--muted);min-width:60px;text-align:center}
+.plan{margin:0;padding-left:1.4em}
+.plan li{margin:.4em 0}
+
+.extras{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:.88rem}
+.extras ul.src{margin:0;padding-left:1.2em}
+.extras a{color:var(--accent)}
+.search-links{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline;color:var(--muted)}
+.search-links a{font-weight:700}
+.steps{margin:0 0 14px;padding-left:1.4em}
+.steps li{margin:.45em 0}
+.steps a{color:var(--accent);font-weight:700}
+.key-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.usage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2);min-width:0}
+.stat .k{font-size:.78rem;color:var(--muted)}
+.stat .v{font-family:var(--f-display);font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1.3}
+.stat .s{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.meter{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.meter i.warn{background:var(--fysik)} .meter i.full{background:var(--bad)}
+.usage-pill{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.usage-pill:hover{color:var(--ink);border-color:var(--ink)}
+.usage-pill.bad{color:var(--bad);border-color:var(--bad)}
+@media (max-width:640px){.usage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.panel > * + *{margin-top:8px}
+footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
+
+@media (max-width:640px){
+  .starters,.areas,.pack-list,.concepts,.course-intro,.form-grid{grid-template-columns:minmax(0,1fr)}
+  .formula,.fx{grid-template-columns:minmax(0,1fr)}
+  .msg.user{max-width:92%}
+  .course-intro h2{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b><span>Pluggrummet</span></b><small>Kemi 1 · Fysik 2 · Matte 3c</small></div>
+    <a href="#installningar" class="usage-pill" id="usage-pill" hidden title="Se din användning"></a>
+    <nav class="tabs" aria-label="Sidor">
+      <a href="#fraga" data-v="fraga">Fråga AI</a>
+      <a href="#skapa" data-v="skapa">Skapa pluggpaket</a>
+      <a href="#kurser" data-v="kurser">Kurserna</a>
+      <a href="#paket" data-v="paket">Mina paket</a>
+      <a href="#installningar" data-v="installningar">Inställningar</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="ai-off" class="notice bad" hidden></div>
+
+  <!-- FRÅGA -->
+  <section class="view" id="view-fraga">
+    <div class="chat-head">
+      <div>
+        <div class="eyebrow">Din AI-lärare</div>
+        <h1 style="font-size:1.8rem">Fråga vad som helst</h1>
+        <p class="lede">Skriv en uppgift eller fota den. Du får lösningen steg för steg, med formler och en kontrollfråga på slutet.</p>
+      </div>
+      <button class="btn ghost small" id="new-chat" type="button">Ny konversation</button>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="starters" id="starters"></div>
+    <form class="composer" id="composer">
+      <div id="ctx-row" hidden></div>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="composer-row">
+        <button class="btn" type="button" id="attach" title="Bifoga bild på uppgiften" aria-label="Bifoga bild">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 7"/></svg>
+        </button>
+        <input type="file" id="img-input" accept="image/*" multiple hidden>
+        <textarea id="q" rows="1" placeholder="T.ex. Hur deriverar jag f(x) = 3e^(2x)?" aria-label="Din fråga"></textarea>
+        <button class="btn primary" type="submit" id="send">Skicka</button>
+        <button class="btn" type="button" id="stop" hidden>Stopp</button>
+      </div>
+      <div class="composer-opts">
+        <div class="chips" id="course-chips" role="group" aria-label="Kurs"></div>
+        <button type="button" class="chip" id="search-tgl" aria-pressed="false" title="Låt AI:n söka på Google när den svarar">Sök på Google</button>
+        <div class="seg" role="group" aria-label="Svarsläge">
+          <button type="button" data-mode="full" aria-pressed="true">Hela lösningen</button>
+          <button type="button" data-mode="hint" aria-pressed="false">Bara ledtrådar</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- SKAPA -->
+  <section class="view" id="view-skapa" hidden>
+    <div>
+      <div class="eyebrow">Från ditt material</div>
+      <h1 style="font-size:1.8rem">Skapa ett pluggpaket</h1>
+      <p class="lede">Ladda upp anteckningar, kapitel, gamla prov eller foton av sidor. Du får en sammanfattning, viktiga begrepp, formler, lösta exempel, quiz, flashcards och en plan för hur du pluggar.</p>
+    </div>
+    <div class="drop" id="drop">
+      <div class="big">Släpp filer här</div>
+      <small>PDF, Word (.docx), text eller bilder. AI:n läser även inskannade PDF:er och foton. Max cirka 14 MB totalt.</small>
+      <button class="btn" type="button" id="pick">Välj filer</button>
+      <input type="file" id="file-input" multiple hidden accept=".pdf,.docx,.txt,.md,image/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    </div>
+    <ul class="files" id="files"></ul>
+    <div class="panel form-grid">
+      <label class="field" for="pk-course">Kurs
+        <select id="pk-course">
+          <option value="auto">Avgör automatiskt</option>
+          <option>Kemi 1</option><option>Fysik 2</option><option>Matematik 3c</option>
+        </select>
+      </label>
+      <label class="field" for="pk-focus">Vad vill du fokusera på? (valfritt)
+        <input id="pk-focus" type="text" placeholder="T.ex. provet på fredag om derivata, jag fattar inte optimering">
+      </label>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn primary" type="button" id="make" disabled>Skapa pluggpaket</button>
+      <button class="btn" type="button" id="make-stop" hidden>Avbryt</button>
+      <span id="make-hint" class="lede" style="margin:0">Lägg till minst en fil först.</span>
+    </div>
+    <div class="progress panel" id="make-progress" hidden>
+      <b id="make-stage">Läser materialet</b>
+      <div class="bar"><i></i></div>
+      <small id="make-detail" class="lede" style="margin:0">Det brukar ta 30–90 sekunder.</small>
+    </div>
+    <div id="make-err" class="notice bad" hidden></div>
+  </section>
+
+  <!-- KURSER -->
+  <section class="view" id="view-kurser" hidden>
+    <div>
+      <div class="eyebrow">Kursöversikt</div>
+      <h1 style="font-size:1.8rem">Det här ingår i kurserna</h1>
+      <p class="lede">Områden och formler som brukar komma i Kemi 1, Fysik 2 och Matematik 3c. Tryck på en knapp så förklarar AI:n området eller ger dig övningar.</p>
+    </div>
+    <div class="course-tabs" id="course-tabs" role="group" aria-label="Välj kurs"></div>
+    <div id="course-body" style="display:flex;flex-direction:column;gap:16px"></div>
+  </section>
+
+  <!-- PAKET -->
+  <section class="view" id="view-paket" hidden>
+    <div id="packs-list-view" style="display:flex;flex-direction:column;gap:16px">
+      <div class="chat-head">
+        <div>
+          <div class="eyebrow">Sparat</div>
+          <h1 style="font-size:1.8rem">Mina pluggpaket</h1>
+          <p class="lede" id="save-note">Paketen sparas i den här webbläsaren på den här datorn.</p>
+        </div>
+        <a class="btn primary" href="#skapa">Nytt paket</a>
+      </div>
+      <div id="pack-list" class="pack-list"></div>
+    </div>
+    <div id="pack-view" hidden style="display:flex;flex-direction:column;gap:16px"></div>
+  </section>
+
+  <!-- INSTÄLLNINGAR -->
+  <section class="view" id="view-installningar" hidden>
+    <div>
+      <div class="eyebrow">Inställningar</div>
+      <h1 style="font-size:1.8rem">Koppla in Googles gratis-AI</h1>
+      <p class="lede">Pluggrummet använder Google Gemini. Du behöver en egen gratis nyckel. Det görs en gång och tar ungefär fem minuter.</p>
+    </div>
+    <div class="panel">
+      <ol class="steps">
+        <li>Öppna <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> och logga in med ditt Google-konto.</li>
+        <li>Godkänn villkoren om du får frågan. Klicka sedan på <b>Create API key</b> (Skapa API-nyckel).</li>
+        <li>Kopiera nyckeln. Den börjar oftast med <code>AIza</code>.</li>
+        <li>Klistra in den här nedanför och tryck <b>Spara och testa</b>.</li>
+      </ol>
+      <label class="field" for="key">Din API-nyckel
+        <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+      </label>
+      <div class="key-row">
+        <button class="btn primary" type="button" id="key-save">Spara och testa</button>
+        <button class="btn" type="button" id="key-show">Visa nyckeln</button>
+        <button class="btn ghost danger" type="button" id="key-del">Ta bort nyckeln</button>
+      </div>
+      <div id="key-status" class="notice" hidden></div>
+    </div>
+    <div class="panel">
+      <label class="field" for="model">AI-modell
+        <select id="model"></select>
+      </label>
+      <p class="lede" style="margin:0">Välj helst en modell med ”flash” i namnet. De är snabba och ingår i gratisnivån. Listan fylls i automatiskt när du sparar nyckeln.</p>
+    </div>
+    <div class="panel">
+      <b>Användning idag</b>
+      <div id="usage-block" class="notice bad" hidden></div>
+      <div class="usage-grid" id="usage-grid"></div>
+      <p class="lede" style="margin:0">Sidan räknar själv dina frågor i den här webbläsaren. Google talar inte om hur mycket som är kvar förrän du når gränsen. Då visas gränsen här, till exempel ”12 / 20”. Gratiskvoten nollställs varje natt vid midnatt amerikansk västkusttid. Exakta siffror hittar du på <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener noreferrer">aistudio.google.com/usage</a>.</p>
+    </div>
+    <div class="panel">
+      <b>Vem ser vad?</b>
+      <p class="lede" style="margin:0">Nyckeln, dina chattar och dina pluggpaket sparas bara i den här webbläsaren, inte i filen. Du kan alltså skicka filen till en kompis utan att din nyckel följer med. Det du frågar och laddar upp skickas till Google för att få svar, så ladda bara upp skolmaterial och inget privat.</p>
+      <div class="key-row"><button class="btn ghost danger" type="button" id="wipe">Radera all sparad data</button></div>
+    </div>
+    <div class="panel">
+      <b>Installera som app</b>
+      <p class="lede" style="margin:0" id="install-status">Installera Pluggrummet så får den en egen ikon och öppnas i ett eget fönster.</p>
+      <div class="key-row"><button class="btn primary" type="button" id="install-btn" hidden>Installera appen</button></div>
+      <ul class="steps" style="margin-top:8px">
+        <li><b>Android:</b> Chrome-menyn (⋮) → <i>Installera app</i> eller <i>Lägg till på startskärmen</i>.</li>
+        <li><b>iPhone:</b> öppna i Safari → Dela-knappen → <i>Lägg till på hemskärmen</i>.</li>
+        <li><b>Dator:</b> Chrome eller Edge → installera-ikonen längst till höger i adressfältet, eller knappen här ovanför.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <b>Flytta pluggpaket mellan enheter</b>
+      <p class="lede" style="margin:0">Paketen sparas bara på enheten där du skapade dem. Spara dem till en fil här och öppna filen på den andra enheten, till exempel via Google Drive eller mejl. Nyckeln behöver du klistra in på varje enhet.</p>
+      <div class="key-row">
+        <button class="btn" type="button" id="export-btn">Spara paketen till fil</button>
+        <button class="btn" type="button" id="import-btn">Hämta paket från fil</button>
+        <input type="file" id="import-input" accept=".json,application/json" hidden>
+      </div>
+      <div id="move-status" class="notice" hidden></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">AI kan räkna fel ibland. Kolla svaret mot facit eller din lärare när det är viktigt.</footer>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], packages: {'[+]': ['mhchem']} },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code','button-x'] },
+  startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => window.__mjFlush && window.__mjFlush()); } }
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+
+/* ---------- Markdown + matte ---------- */
+if (window.marked) marked.setOptions({ gfm: true, breaks: true });
+if (window.DOMPurify) DOMPurify.addHook('afterSanitizeAttributes', n => {
+  if (n.tagName === 'A') {
+    const h = n.getAttribute('href') || '';
+    if (!/^https:\/\//i.test(h)) n.removeAttribute('href');
+    else { n.setAttribute('target','_blank'); n.setAttribute('rel','noopener noreferrer'); }
+  }
+});
+const MATH_RE = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?!\s)[^$\n]+?\$/g;
+let mjQ = Promise.resolve();
+const mjPending = new Set();
+function typeset(el){
+  if (window.MathJax && MathJax.typesetPromise) {
+    mjQ = mjQ.then(() => { if (MathJax.typesetClear) MathJax.typesetClear([el]); return MathJax.typesetPromise([el]); }).catch(() => {});
+  } else mjPending.add(el);
+}
+window.__mjFlush = () => { mjPending.forEach(el => { if (el.isConnected) typeset(el); }); mjPending.clear(); };
+function mdHTML(src, inline){
+  src = String(src ?? '');
+  const maths = [];
+  const prot = src.replace(MATH_RE, m => { maths.push(m); return 'XQMATH' + (maths.length - 1) + 'QX'; });
+  let html;
+  if (window.marked && window.DOMPurify) {
+    html = inline ? marked.parseInline(prot) : marked.parse(prot);
+    html = DOMPurify.sanitize(html, { FORBID_TAGS: ['img','style','form','input','iframe','svg','video','audio'], FORBID_ATTR: ['style'] });
+  } else {
+    html = esc(prot).replace(/\n/g, '<br>');
+  }
+  return html.replace(/XQMATH(\d+)QX/g, (_, i) => esc(maths[+i]));
+}
+function renderMd(el, src, { inline = false, math = true } = {}){
+  el.innerHTML = mdHTML(src, inline);
+  if (math) typeset(el);
+}
+
+/* ---------- Google Gemini ---------- */
+const API = 'https://generativelanguage.googleapis.com/v1beta';
+let apiKey = store.get('pr_key') || '';
+let model = store.get('pr_model') || 'gemini-2.5-flash';
+let db = null, uid = null;
+const imgLimits = { maxCount: 10 };
+let useSearch = !!store.get('pr_search');
+function errCopy(e){
+  switch (e && e.code) {
+    case 'no_key': return 'Du behöver lägga in din gratis Gemini-nyckel under Inställningar först.';
+    case 'bad_key': return 'Google godkände inte nyckeln. Kolla under Inställningar att du kopierat hela nyckeln.';
+    case 'bad_model': return 'AI-modellen finns inte längre. Välj en annan modell under Inställningar.';
+    case 'rate_limited': {
+      const u = getUsage(), now = Date.now();
+      if (u.blockedModel === model && u.blockKind === 'day' && u.blockedUntil > now) return `Dagens gratisgräns är slut för ${model}. Den nollställs om ${fmtDur((u.blockedUntil - now) / 1000)}. Du kan också prova en annan modell under Inställningar.`;
+      const s = u.blockedUntil > now ? Math.ceil((u.blockedUntil - now) / 1000) : 60;
+      return `Du har ställt många frågor på kort tid. Vänta ${s} sekunder och försök igen.`;
+    }
+    case 'too_large': return 'Materialet är för stort. Ta bort några filer eller dela upp det.';
+    case 'refused': return 'AI:n ville inte svara på det här. Prova att formulera om.';
+    case 'invalid_json': return 'Svaret blev ofullständigt. Tryck på knappen igen, eller använd mindre material åt gången.';
+    case 'empty_completion': return 'AI:n gav inget svar. Prova att förenkla frågan.';
+    case 'storage_full': return 'Webbläsarens lagring är full. Ta bort några gamla paket och försök igen.';
+    case 'offline': return 'Ingen internetanslutning. Kolla nätet och försök igen.';
+    case 'search_unavailable': return 'Google-sökningen fungerar inte med den här modellen just nu. Stäng av ”Sök på Google” och försök igen.';
+    default: return 'Något gick fel hos Google. Försök igen.' + (e && e.message ? ' (' + String(e.message).slice(0, 160) + ')' : '');
+  }
+}
+function mapErr(status, j){
+  const msg = (j && j.error && j.error.message) || '';
+  const st = (j && j.error && j.error.status) || '';
+  if (status === 429 || st === 'RESOURCE_EXHAUSTED') return { code: 'rate_limited', message: msg };
+  if (/api key|api_key/i.test(msg) || status === 401) return { code: 'bad_key', message: msg };
+  if (status === 404 || st === 'NOT_FOUND') return { code: 'bad_model', message: msg };
+  if (status === 413 || /too large|exceeds the maximum/i.test(msg)) return { code: 'too_large', message: msg };
+  if (status === 400 && /google_search|grounding|search/i.test(msg)) return { code: 'search_unavailable', message: msg };
+  if (status === 403) return { code: 'bad_key', message: msg };
+  return { code: 'upstream_error', message: msg };
+}
+function blobToPart(b){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => { const s = String(r.result); res({ inline_data: { mime_type: b.type || 'application/octet-stream', data: s.slice(s.indexOf(',') + 1) } }); };
+    r.onerror = () => rej({ code: 'upstream_error', message: 'Kunde inte läsa filen' });
+    r.readAsDataURL(b);
+  });
+}
+async function gemini(input, opts = {}){
+  if (!apiKey) throw { code: 'no_key', message: '' };
+  const list = typeof input === 'string' ? [{ role: 'user', content: input }] : input;
+  const contents = [];
+  for (const t of list) {
+    const role = t.role === 'assistant' ? 'model' : 'user';
+    const last = contents[contents.length - 1];
+    if (last && last.role === role) last.parts[0].text += '\n\n' + t.content;
+    else contents.push({ role, parts: [{ text: t.content }] });
+  }
+  if (opts.images && opts.images.length) {
+    const parts = await Promise.all(Array.from(opts.images).map(blobToPart));
+    contents[contents.length - 1].parts.push(...parts);
+  }
+  const body = { contents, generationConfig: { maxOutputTokens: opts.json ? 32768 : 8192 } };
+  if (opts.json) body.generationConfig.responseMimeType = 'application/json';
+  if (opts.search) body.tools = [{ google_search: {} }];
+  let res;
+  try {
+    res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify(body), signal: opts.signal
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw { code: 'cancelled', message: '' };
+    throw { code: navigator.onLine === false ? 'offline' : 'upstream_error', message: '' };
+  }
+  if (!res.ok) { let j = null; try { j = await res.json(); } catch {} if (res.status === 429) recordLimit(model, j); throw mapErr(res.status, j); }
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', text = '', finish = '', block = '', usage = null;
+  const sources = [];
+  const handle = line => {
+    if (!line.startsWith('data:')) return;
+    const d = line.slice(5).trim(); if (!d) return;
+    let j; try { j = JSON.parse(d); } catch { return; }
+    if (j.error) { if (j.error.code === 429) recordLimit(model, j); throw mapErr(j.error.code || 0, j); }
+    if (j.usageMetadata) usage = j.usageMetadata;
+    if (j.promptFeedback && j.promptFeedback.blockReason) block = j.promptFeedback.blockReason;
+    const c = j.candidates && j.candidates[0]; if (!c) return;
+    const delta = ((c.content && c.content.parts) || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+    if (delta) { text += delta; if (opts.onText) { try { opts.onText({ text, delta }); } catch {} } }
+    const gm = c.groundingMetadata;
+    if (gm && Array.isArray(gm.groundingChunks)) gm.groundingChunks.forEach(ch => {
+      if (ch.web && ch.web.uri && !sources.some(s => s.uri === ch.web.uri)) sources.push({ uri: ch.web.uri, title: ch.web.title || ch.web.uri });
+    });
+    if (c.finishReason) finish = c.finishReason;
+  };
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); handle(line); }
+    }
+    if (buf.trim()) handle(buf.trim());
+  } catch (e) {
+    if (e && e.code) throw { ...e, text: text || undefined };
+    if (e && e.name === 'AbortError') throw { code: 'cancelled', message: '', text: text || undefined };
+    throw { code: 'upstream_error', message: '', text: text || undefined };
+  }
+  recordUse(model, usage && usage.totalTokenCount);
+  if (!text) throw { code: (block || /SAFETY|PROHIBITED|BLOCK|RECITATION/.test(finish)) ? 'refused' : 'empty_completion', message: '' };
+  return { text, truncated: finish === 'MAX_TOKENS', sources };
+}
+function parseJsonLoose(t){
+  try { return JSON.parse(t); } catch {}
+  const m = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (m) { try { return JSON.parse(m[1]); } catch {} }
+  const a = t.search(/[\[{]/), b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch {} }
+  return undefined;
+}
+// Om modellen har tagits bort: byt automatiskt till en som fungerar och försök en gång till.
+async function geminiAuto(input, opts = {}){
+  try { return await gemini(input, opts); }
+  catch (e) {
+    if (!e || e.code !== 'bad_model' || e.text) throw e;
+    let names = store.get('pr_models') || [];
+    try { names = await loadModels(); store.set('pr_models', names); } catch {}
+    const rest = names.filter(n => n !== model);
+    if (!rest.length) throw e;
+    model = rankModels(rest)[0];
+    await findWorkingModel(rest);
+    fillModels(names);
+    return gemini(input, opts);
+  }
+}
+const sampleFn = (input, opts) => geminiAuto(input, opts);
+sampleFn.json = async (input, opts = {}) => {
+  const r = await geminiAuto(input, { ...opts, json: true });
+  const v = parseJsonLoose(r.text);
+  if (v === undefined) throw { code: 'invalid_json', message: '', text: r.text };
+  return v;
+};
+
+/* ---------- Användning (räknas lokalt; Googles gratiskvot nollställs vid midnatt Stillahavstid) ---------- */
+const PT = 'America/Los_Angeles';
+function ptDay(d = new Date()){ return new Intl.DateTimeFormat('en-CA', { timeZone: PT, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+function secsToReset(){
+  const p = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: PT, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+  return Math.max(0, 86400 - ((+p.hour) * 3600 + (+p.minute) * 60 + (+p.second)));
+}
+function fmtDur(s){
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return h ? `${h} tim ${m} min` : m ? `${m} min ${sec} s` : `${sec} s`;
+}
+function getUsage(){
+  let u = store.get('pr_usage') || {};
+  if (u.day !== ptDay()) u = { day: ptDay(), models: {}, recent: u.recent, limits: u.limits, blockedUntil: u.blockKind === 'min' ? u.blockedUntil : 0, blockKind: u.blockKind === 'min' ? 'min' : '', blockedModel: u.blockedModel };
+  u.models = u.models || {};
+  u.limits = u.limits || {};
+  u.recent = (u.recent || []).filter(t => Date.now() - t < 60000);
+  return u;
+}
+function recordUse(m, tokens){
+  const u = getUsage();
+  const x = u.models[m] || (u.models[m] = { req: 0, tokens: 0 });
+  x.req++; x.tokens += Number(tokens) || 0;
+  u.recent.push(Date.now());
+  store.set('pr_usage', u);
+  renderUsage();
+}
+function recordLimit(m, j){
+  const u = getUsage();
+  let delay = 0, kind = '';
+  const det = (j && j.error && Array.isArray(j.error.details)) ? j.error.details : [];
+  det.forEach(d => {
+    const t = String(d['@type'] || '');
+    if (/RetryInfo/.test(t) && d.retryDelay) delay = parseFloat(d.retryDelay) || 0;
+    if (/QuotaFailure/.test(t)) (d.violations || []).forEach(v => {
+      const id = String(v.quotaId || v.quotaMetric || '');
+      const k = /PerDay/i.test(id) ? 'perDay' : /PerMinute/i.test(id) ? (/token/i.test(id) ? 'tokPerMin' : 'perMin') : '';
+      if (!k) return;
+      if (kind !== 'perDay') kind = k;
+      const val = Number(v.quotaValue);
+      if (val > 0) (u.limits[m] = u.limits[m] || {})[k] = val;
+    });
+  });
+  if (kind === 'perDay') { u.blockedUntil = Date.now() + secsToReset() * 1000; u.blockKind = 'day'; }
+  else { u.blockedUntil = Date.now() + (delay || 60) * 1000; u.blockKind = 'min'; }
+  u.blockedModel = m;
+  store.set('pr_usage', u);
+  renderUsage();
+}
+function statTile(k, v, s, frac){
+  const d = document.createElement('div'); d.className = 'stat';
+  const a = document.createElement('div'); a.className = 'k'; a.textContent = k;
+  const b = document.createElement('div'); b.className = 'v'; b.textContent = v;
+  const c = document.createElement('div'); c.className = 's'; c.textContent = s;
+  d.append(a, b, c);
+  if (frac != null) {
+    const m = document.createElement('div'); m.className = 'meter';
+    const i = document.createElement('i'); const f = Math.min(1, frac);
+    i.style.width = (f * 100).toFixed(0) + '%'; if (f >= 1) i.className = 'full'; else if (f >= .8) i.className = 'warn';
+    m.append(i); d.append(m);
+  }
+  return d;
+}
+function renderUsage(){
+  const u = getUsage(), now = Date.now();
+  const mu = u.models[model] || { req: 0, tokens: 0 };
+  const lim = u.limits[model] || {};
+  const left = secsToReset();
+  const resetAt = new Date(now + left * 1000).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+  const blocked = (u.blockedModel === model && u.blockedUntil > now) ? (u.blockedUntil - now) / 1000 : 0;
+  const total = Object.values(u.models).reduce((t, x) => t + (x.req || 0), 0);
+  const pill = $('#usage-pill');
+  if (pill) {
+    pill.hidden = !apiKey;
+    pill.classList.toggle('bad', !!blocked);
+    pill.textContent = blocked ? `Gräns nådd · ${fmtDur(blocked)}` : `${total} ${total === 1 ? 'fråga' : 'frågor'} idag` + (lim.perDay ? ` av ${lim.perDay}` : '');
+  }
+  if ($('#view-installningar').hidden) return;
+  const blk = $('#usage-block');
+  blk.hidden = !blocked;
+  blk.textContent = blocked ? (u.blockKind === 'day'
+    ? `Dagens gratisgräns är slut för ${model}. Den nollställs om ${fmtDur(blocked)} (kl ${resetAt} svensk tid). Du kan prova en annan modell i listan ovanför så länge.`
+    : `För många frågor på kort tid. Du kan fråga igen om ${fmtDur(blocked)}.`) : '';
+  const g = $('#usage-grid');
+  g.innerHTML = '';
+  g.append(
+    statTile('Frågor idag', String(mu.req) + (lim.perDay ? ' / ' + lim.perDay : ''), lim.perDay ? `${Math.max(0, lim.perDay - mu.req)} kvar för ${model}` : model, lim.perDay ? mu.req / lim.perDay : null),
+    statTile('Senaste minuten', String(u.recent.length) + (lim.perMin ? ' / ' + lim.perMin : ''), lim.perMin ? 'frågor per minut' : 'frågor', lim.perMin ? u.recent.length / lim.perMin : null),
+    statTile('Tokens idag', (mu.tokens || 0).toLocaleString('sv-SE'), 'ungefär ord och orddelar', null),
+    statTile('Nollställs om', fmtDur(left), `kl ${resetAt} svensk tid`, null)
+  );
+}
+
+/* ---------- Inställningar ---------- */
+function keyBanner(){
+  const box = $('#ai-off');
+  box.hidden = !!apiKey;
+  box.className = 'notice';
+  box.innerHTML = '';
+  if (apiKey) return;
+  const s = document.createElement('span'); s.textContent = 'AI:n behöver en gratis nyckel från Google innan den fungerar. Det tar ungefär fem minuter.';
+  const a = document.createElement('a'); a.className = 'btn small primary'; a.href = '#installningar'; a.textContent = 'Kom igång';
+  box.append(s, a);
+}
+function keyStatus(t, bad){ const s = $('#key-status'); s.hidden = !t; s.className = 'notice' + (bad ? ' bad' : ''); s.textContent = t || ''; }
+function fillModels(names){
+  const sel = $('#model');
+  sel.innerHTML = '';
+  const all = names.slice();
+  if (!all.includes(model)) all.unshift(model);
+  all.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.append(o); });
+  sel.value = model;
+}
+const verNum = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+async function loadModels(){
+  const r = await fetch(`${API}/models?pageSize=1000`, { headers: { 'x-goog-api-key': apiKey } });
+  if (!r.ok) { let j = null; try { j = await r.json(); } catch {} throw mapErr(r.status, j); }
+  const j = await r.json();
+  const names = (j.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+    .map(m => String(m.name).replace(/^models\//, ''))
+    .filter(n => /^gemini-/.test(n) && !/image|tts|live|embed|audio|robotics|computer|native|exp|learnlm/i.test(n));
+  names.sort((a, b) => verNum(b) - verNum(a) || a.localeCompare(b));
+  return names;
+}
+function rankModels(names){
+  const score = n => (/flash/.test(n) ? 100 : 0) - (/lite/.test(n) ? 40 : 0) - (/pro/.test(n) ? 30 : 0) - (/preview/.test(n) ? 10 : 0) - (/-\d{3}$|-\d{2}-\d{2}/.test(n) ? 5 : 0) + verNum(n) * 10;
+  return names.slice().sort((a, b) => score(b) - score(a));
+}
+// Provar modeller i tur och ordning tills en svarar. Hoppar över borttagna modeller och modeller utan gratiskvot.
+async function findWorkingModel(names, onTry){
+  const order = [model, ...rankModels(names).filter(n => n !== model)].slice(0, 8);
+  let lastErr = null;
+  for (const n of order) {
+    if (onTry) onTry(n);
+    const prev = model; model = n;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 25000);
+    try {
+      await gemini('Svara bara med ordet: OK', { signal: ctl.signal });
+      clearTimeout(timer);
+      store.set('pr_model', n);
+      return n;
+    } catch (e) {
+      clearTimeout(timer);
+      model = prev; lastErr = e && e.code === 'cancelled' ? { code: 'bad_model', message: n + ' svarade inte i tid' } : e;
+      if (!e || !/bad_model|rate_limited|upstream_error|cancelled/.test(e.code)) throw e;
+    }
+  }
+  throw lastErr || { code: 'bad_model', message: '' };
+}
+$('#key').value = apiKey;
+fillModels(store.get('pr_models') || []);
+$('#model').addEventListener('change', e => { model = e.target.value; store.set('pr_model', model); keyStatus('Modellen är bytt till ' + model + '.'); renderUsage(); });
+$('#key-save').addEventListener('click', async () => {
+  const k = $('#key').value.trim();
+  if (!k) { keyStatus('Klistra in nyckeln först.', true); return; }
+  apiKey = k; store.set('pr_key', k);
+  const btn = $('#key-save'); btn.disabled = true;
+  keyStatus('Testar nyckeln...');
+  try {
+    const names = await loadModels();
+    if (!names.length) throw { code: 'bad_model', message: 'Google visade inga modeller för nyckeln.' };
+    store.set('pr_models', names);
+    if (!names.includes(model)) model = rankModels(names)[0];
+    const ok = await findWorkingModel(names, n => keyStatus('Testar modellen ' + n + '...'));
+    fillModels(names);
+    keyStatus('Det fungerar! AI:n är redo. Modell: ' + ok + '.');
+  } catch (e) {
+    keyStatus(e && e.code === 'bad_model' ? 'Ingen av Googles modeller svarade på din nyckel just nu. Vänta några minuter och tryck Spara och testa igen.' + (e.message ? ' (' + String(e.message).slice(0, 160) + ')' : '') : errCopy(e), true);
+  }
+  btn.disabled = false;
+  keyBanner();
+});
+$('#key-show').addEventListener('click', () => {
+  const i = $('#key'); const show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  $('#key-show').textContent = show ? 'Dölj nyckeln' : 'Visa nyckeln';
+});
+$('#key-del').addEventListener('click', () => {
+  apiKey = ''; store.set('pr_key', ''); $('#key').value = '';
+  keyStatus('Nyckeln är borttagen från den här webbläsaren.'); keyBanner();
+});
+$('#wipe').addEventListener('click', () => {
+  const b = $('#wipe');
+  if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Säker? Allt raderas. Tryck igen'; return; }
+  try { Object.keys(localStorage).filter(k => k.startsWith('pr_')).forEach(k => localStorage.removeItem(k)); } catch {}
+  location.reload();
+});
+const searchTgl = $('#search-tgl');
+searchTgl.setAttribute('aria-pressed', String(useSearch));
+searchTgl.addEventListener('click', () => { useSearch = !useSearch; store.set('pr_search', useSearch); searchTgl.setAttribute('aria-pressed', String(useSearch)); });
+function addExtras(out, sources, q){
+  const box = document.createElement('div'); box.className = 'extras';
+  const good = (sources || []).filter(s => /^https:\/\//i.test(s.uri)).slice(0, 6);
+  if (good.length) {
+    const h = document.createElement('div'); h.className = 'eyebrow'; h.textContent = 'Källor från Google';
+    const ul = document.createElement('ul'); ul.className = 'src';
+    good.forEach(s => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = s.uri; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = s.title; li.append(a); ul.append(li); });
+    box.append(h, ul);
+  }
+  const q2 = String(q).slice(0, 200);
+  const g = s => 'https://www.google.com/search?q=' + encodeURIComponent(s);
+  const links = [['Google', g(q2)], ['Pluggakuten', g('site:pluggakuten.se ' + q2)], ['Matteboken', g('site:matteboken.se ' + q2)], ['YouTube', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q2)], ['Wolfram Alpha', 'https://www.wolframalpha.com/input?i=' + encodeURIComponent(q2)]];
+  const row = document.createElement('div'); row.className = 'search-links';
+  const l = document.createElement('span'); l.textContent = 'Sök vidare:'; row.append(l);
+  links.forEach(([t, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = t; row.append(a); });
+  box.append(row);
+  out.parentElement.append(box);
+}
+keyBanner();
+renderUsage();
+setInterval(renderUsage, 1000);
+
+/* ---------- Navigering ---------- */
+const VIEWS = ['fraga','skapa','kurser','paket','installningar'];
+function show(v){
+  if (!VIEWS.includes(v)) v = 'fraga';
+  VIEWS.forEach(x => { $('#view-' + x).hidden = x !== v; });
+  $$('nav.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+}
+function go(v){ if (location.hash !== '#' + v) location.hash = v; else show(v); }
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+/* ---------- Kursdata ---------- */
+const R = String.raw;
+const COURSES = {
+  'Kemi 1': {
+    cls: 'c-kemi', key: 'kemi',
+    intro: 'Kemi 1 handlar om hur materia är uppbyggd och hur ämnen reagerar. Det mesta bygger på tre saker: atomens byggnad, kemisk bindning och att räkna med mol.',
+    tips: ['Lär dig periodiska systemet i grova drag: grupp 1, 2, 17 och 18 kommer hela tiden.', 'Skriv alltid ut formeln och enheterna innan du räknar, t.ex. n = m/M.', 'Balansera reaktionsformeln först, sen räknar du molförhållanden.', 'Öva på att förklara med ord: ”varför har vatten hög kokpunkt?” kommer ofta på prov.'],
+    areas: [
+      { t: 'Atomen och periodiska systemet', p: ['Protoner, neutroner och elektroner. Atomnummer och masstal.', 'Isotoper och genomsnittlig atommassa.', 'Elektronskal och valenselektroner. Ädelgasstruktur.', 'Joner: metaller bildar positiva, icke-metaller negativa joner.', 'Trender i systemet: atomradie och elektronegativitet.'],
+        f: [['Masstal', R`A = Z + N`], ['Exempel isotop', R`\ce{^{14}_{6}C}`]] },
+      { t: 'Kemisk bindning', p: ['Jonbindning, kovalent bindning (polär/opolär) och metallbindning.', 'Elektronformler (Lewisstrukturer) och molekylers form.', 'Intermolekylära krafter: van der Waals, dipol–dipol, vätebindning.', 'Koppla bindningar till kokpunkt och löslighet: ”lika löser lika”.'],
+        f: [['Vätebindning i vatten', R`\ce{H-O\bond{...}H}`]] },
+      { t: 'Substansmängd och stökiometri', p: ['Molbegreppet och Avogadros konstant.', 'Molmassa ur periodiska systemet.', 'Koncentration och spädning.', 'Balansera reaktionsformler och räkna med molförhållanden.', 'Begränsande reaktant och utbyte.'],
+        f: [['Substansmängd', R`n = \frac{m}{M}`], ['Koncentration', R`c = \frac{n}{V}`], ['Antal partiklar', R`N = n \cdot N_A`], ['Spädning', R`c_1V_1 = c_2V_2`]] },
+      { t: 'Syror och baser', p: ['Syra = protongivare, bas = protontagare (Brønsted).', 'Starka och svaga syror/baser.', 'pH och pOH, och hur man räknar mellan dem.', 'Neutralisation och titrering, ekvivalenspunkt.'],
+        f: [['pH', R`\mathrm{pH} = -\lg[\ce{H3O+}]`], ['Tillbaka till koncentration', R`[\ce{H3O+}] = 10^{-\mathrm{pH}}`], ['Vid 25 °C', R`\mathrm{pH} + \mathrm{pOH} = 14`], ['Protolys', R`\ce{HCl + H2O -> H3O+ + Cl-}`]] },
+      { t: 'Redox och elektrokemi', p: ['Oxidation = avger elektroner, reduktion = tar upp elektroner.', 'Oxidationstal och att balansera redoxformler.', 'Spänningsserien: vilken metall reagerar med vad.', 'Galvaniska celler (batterier) och elektrolys.', 'Korrosion och rostskydd.'],
+        f: [['Exempel', R`\ce{Zn + Cu^2+ -> Zn^2+ + Cu}`]] },
+      { t: 'Energi och organisk kemi', p: ['Exoterma och endoterma reaktioner, entalpiändring ΔH.', 'Kolväten: alkaner, alkener, alkyner. Namngivning.', 'Funktionella grupper: alkohol, karboxylsyra, ester.', 'Isomeri.'],
+        f: [['Förbränning av metan', R`\ce{CH4 + 2O2 -> CO2 + 2H2O}`], ['Exoterm', R`\Delta H < 0`]] }
+    ]
+  },
+  'Fysik 2': {
+    cls: 'c-fysik', key: 'fysik',
+    intro: 'Fysik 2 bygger vidare på mekaniken från Fysik 1 och går vidare till fält, vågor, ljus och modern fysik. Många uppgifter handlar om att välja rätt modell och dela upp rörelser i komposanter.',
+    tips: ['Rita alltid en figur med krafter och riktningar innan du räknar.', 'Dela upp kaströrelse i x-led (konstant fart) och y-led (konstant acceleration).', 'Kolla enheterna i svaret. Fel enhet betyder ofta fel formel.', 'Lär dig formelbladet utantill så att du vet vad varje bokstav betyder.'],
+    areas: [
+      { t: 'Kaströrelse och cirkelrörelse', p: ['Rörelse i två dimensioner, komposantuppdelning.', 'Sned kastbana: räckvidd, maxhöjd och flygtid.', 'Likformig cirkelrörelse, centripetalacceleration och centripetalkraft.', 'Kurvtagning, karuseller och vertikala cirklar.'],
+        f: [['x-led', R`x = v_0\cos\alpha \cdot t`], ['y-led', R`y = v_0\sin\alpha \cdot t - \frac{gt^2}{2}`], ['Centripetalacceleration', R`a_c = \frac{v^2}{r}`], ['Centripetalkraft', R`F_c = \frac{mv^2}{r}`], ['Period', R`T = \frac{2\pi r}{v}`]] },
+      { t: 'Gravitation', p: ['Newtons gravitationslag.', 'Tyngdfaltstyrka på olika höjd.', 'Satelliter och planetbanor.', 'Keplers lagar.'],
+        f: [['Gravitationslagen', R`F = G\frac{m_1 m_2}{r^2}`], ['Fältstyrka', R`g = \frac{GM}{r^2}`], ['Banfart', R`v = \sqrt{\frac{GM}{r}}`], ['Keplers 3:e lag', R`\frac{T^2}{r^3} = \text{konstant}`]] },
+      { t: 'Svängningar och vågor', p: ['Harmonisk svängning: fjäder och pendel.', 'Mekaniska vågor, våglängd, frekvens och fart.', 'Interferens och stående vågor.', 'Ljud, ljudnivå och dopplereffekt.'],
+        f: [['Fjäder', R`T = 2\pi\sqrt{\frac{m}{k}}`], ['Pendel', R`T = 2\pi\sqrt{\frac{l}{g}}`], ['Vågekvationen', R`v = f\lambda`], ['Ljudnivå', R`L = 10\lg\frac{I}{I_0}`]] },
+      { t: 'Elektriska och magnetiska fält', p: ['Elektriska fält, Coulombs lag och homogena fält.', 'Laddade partiklar i fält.', 'Magnetfält, kraft på strömförande ledare och på laddningar.', 'Induktion, växelström och transformatorn.'],
+        f: [['Fältstyrka', R`E = \frac{F}{Q}`], ['Homogent fält', R`E = \frac{U}{d}`], ['Coulombs lag', R`F = k\frac{Q_1Q_2}{r^2}`], ['Kraft på laddning', R`F = QvB`], ['Kraft på ledare', R`F = BIl`], ['Induktion', R`e = -N\frac{\Delta\Phi}{\Delta t}`], ['Transformator', R`\frac{U_1}{U_2} = \frac{N_1}{N_2}`]] },
+      { t: 'Ljus och kvantfysik', p: ['Ljus som våg: gitter och interferens.', 'Ljus som partikel: fotoner och fotoelektrisk effekt.', 'Materiavågor (de Broglie).', 'Väteatomens energinivåer och spektra.'],
+        f: [['Gitter', R`d\sin\theta = k\lambda`], ['Fotonenergi', R`E = hf = \frac{hc}{\lambda}`], ['Fotoeffekten', R`hf = W + E_k`], ['de Broglie', R`\lambda = \frac{h}{p}`], ['Väteatomen', R`E_n = -\frac{13{,}6}{n^2}\ \text{eV}`]] },
+      { t: 'Astrofysik och universum', p: ['Stjärnors strålning och temperatur.', 'Universums expansion och Hubbles lag.', 'Big bang och den kosmiska bakgrundsstrålningen.', 'Standardmodellen för partiklar.'],
+        f: [['Hubbles lag', R`v = H_0 \cdot d`], ['Wiens förskjutningslag', R`\lambda_{max}T = 2{,}9\cdot10^{-3}\ \text{m·K}`]] }
+    ]
+  },
+  'Matte 3c': {
+    cls: 'c-matte', key: 'matte',
+    intro: 'Matematik 3c handlar mest om derivata och integraler, plus algebra och trigonometri. Derivatan är kärnan: den dyker upp i nästan varje provuppgift.',
+    tips: ['Lär dig deriveringsreglerna tills de sitter. De används i allt annat.', 'Gör alltid teckenschema när du letar max och min.', 'Skriv ut mellanleden på provet. Du får poäng för metoden även om svaret blir fel.', 'Öva både med och utan räknare. Delprov utan räknare brukar fokusera på algebra och derivata.'],
+    areas: [
+      { t: 'Algebra och polynom', p: ['Förenkla och faktorisera uttryck.', 'Kvadrerings- och konjugatregeln.', 'Rationella uttryck: förkorta, förlänga, addera.', 'Polynomekvationer och nollproduktmetoden.'],
+        f: [['Kvadreringsregeln', R`(a+b)^2 = a^2 + 2ab + b^2`], ['Konjugatregeln', R`(a+b)(a-b) = a^2 - b^2`], ['pq-formeln', R`x = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q}`]] },
+      { t: 'Gränsvärden och derivatans definition', p: ['Gränsvärden och vad som händer när h går mot 0.', 'Ändringskvot och genomsnittlig förändringshastighet.', 'Derivatan som lutning på tangenten.', 'Numerisk derivering.'],
+        f: [['Ändringskvot', R`\frac{\Delta y}{\Delta x} = \frac{f(b)-f(a)}{b-a}`], ['Derivatans definition', R`f'(a) = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h}`]] },
+      { t: 'Deriveringsregler', p: ['Derivera polynom och potensfunktioner.', 'Derivera exponentialfunktioner, talet e.', 'Naturliga logaritmen ln för att skriva om a^x.', 'Tangentens ekvation.'],
+        f: [['Potens', R`f(x)=x^n \Rightarrow f'(x)=nx^{n-1}`], ['e-funktion', R`f(x)=e^{kx} \Rightarrow f'(x)=ke^{kx}`], ['Annan bas', R`f(x)=a^x \Rightarrow f'(x)=a^x\ln a`], ['Tangent', R`y - f(a) = f'(a)(x-a)`]] },
+      { t: 'Grafer, extrempunkter och optimering', p: ['Växande och avtagande, teckenschema.', 'Max-, min- och terrasspunkter.', 'Andraderivatan och konkav/konvex.', 'Rita grafer och hitta asymptoter.', 'Optimeringsproblem i verkliga situationer.'],
+        f: [['Stationär punkt', R`f'(x) = 0`], ['Minimipunkt', R`f''(x) > 0`], ['Maximipunkt', R`f''(x) < 0`]] },
+      { t: 'Integraler', p: ['Primitiva funktioner.', 'Bestämd integral och area under kurva.', 'Area mellan två kurvor.', 'Tolka integraler i tillämpningar.'],
+        f: [['Potens', R`\int x^n\,dx = \frac{x^{n+1}}{n+1} + C`], ['e-funktion', R`\int e^{kx}\,dx = \frac{e^{kx}}{k} + C`], ['Bestämd integral', R`\int_a^b f(x)\,dx = F(b) - F(a)`]] },
+      { t: 'Trigonometri', p: ['Enhetscirkeln: sinus och cosinus för alla vinklar.', 'Sinussatsen, inklusive fallet med två lösningar.', 'Cosinussatsen.', 'Areasatsen.'],
+        f: [['Sinussatsen', R`\frac{\sin A}{a} = \frac{\sin B}{b} = \frac{\sin C}{c}`], ['Cosinussatsen', R`c^2 = a^2 + b^2 - 2ab\cos C`], ['Areasatsen', R`T = \frac{ab\sin C}{2}`], ['Trig. ettan', R`\sin^2 v + \cos^2 v = 1`]] }
+    ]
+  }
+};
+const COURSE_NAMES = Object.keys(COURSES);
+const courseCls = c => /kemi/i.test(c) ? 'c-kemi' : /fysik/i.test(c) ? 'c-fysik' : /mat/i.test(c) ? 'c-matte' : 'c-annat';
+
+let activeCourse = store.get('pr_course') || 'Matte 3c';
+function renderCourseTabs(){
+  const tabs = $('#course-tabs');
+  tabs.innerHTML = COURSE_NAMES.map(n => `<button type="button" class="course-tab ${COURSES[n].cls}" data-c="${esc(n)}" aria-pressed="${n === activeCourse}">${esc(n)}</button>`).join('');
+}
+function renderCourse(){
+  const c = COURSES[activeCourse];
+  const body = $('#course-body');
+  body.innerHTML = `
+    <div class="course-intro">
+      <div class="panel"><div class="eyebrow ${c.cls}">Kurs</div><h2 class="${c.cls}">${esc(activeCourse)}</h2><p>${esc(c.intro)}</p>
+        <div class="chips"><button class="btn small primary" type="button" data-ask="Gör en pluggplan för 3 veckor inför slutprovet i ${esc(activeCourse)}. Ta med vad jag ska göra varje vecka.">Gör en pluggplan</button>
+        <button class="btn small" type="button" data-ask="Ge mig ett blandat provliknande test i ${esc(activeCourse)} med 6 uppgifter från lätt till svår. Ge inte svaren förrän jag ber om dem.">Testa mig</button></div>
+      </div>
+      <div class="panel"><div class="eyebrow">Tips inför provet</div><ul class="tips">${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    </div>
+    <div class="areas">${c.areas.map((a, i) => `
+      <article class="panel area">
+        <h3><span class="num">${String(i + 1).padStart(2, '0')}</span>${esc(a.t)}</h3>
+        <ul>${a.p.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+        ${a.f && a.f.length ? `<div class="formulas">${a.f.map(([l, t]) => `<div class="formula"><span class="lbl">${esc(l)}</span><span class="tex">${esc('$' + t + '$')}</span></div>`).join('')}</div>` : ''}
+        <div class="acts">
+          <button class="btn small" type="button" data-ask="Förklara området ”${esc(a.t)}” i ${esc(activeCourse)} från grunden, med ett enkelt exempel och vanliga misstag.">Förklara</button>
+          <button class="btn small" type="button" data-ask="Ge mig 3 övningsuppgifter om ”${esc(a.t)}” i ${esc(activeCourse)}, från lätt till svår. Visa lösningarna under en rubrik ”Lösningar” längst ner.">Öva</button>
+        </div>
+      </article>`).join('')}</div>`;
+  typeset(body);
+}
+$('#course-tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  activeCourse = b.dataset.c; store.set('pr_course', activeCourse);
+  renderCourseTabs(); renderCourse();
+});
+$('#course-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-ask]'); if (!b) return;
+  chatCourse = activeCourse; renderCourseChips();
+  go('fraga');
+  send(b.dataset.ask);
+});
+
+/* ---------- Chatt ---------- */
+let turns = store.get('pr_chat') || [];
+let chatCourse = store.get('pr_chat_course') || 'Alla';
+let chatMode = 'full';
+let chatCtx = null;
+let pendingImgs = [];
+let chatCtl = null;
+const STARTERS = [
+  ['Matte 3c', 'Förklara derivatans definition med ett enkelt exempel'],
+  ['Kemi 1', 'Hur räknar jag ut pH för 0,020 mol/dm³ saltsyra?'],
+  ['Fysik 2', 'En boll kastas med 15 m/s i 30° vinkel. Hur långt når den?'],
+  ['Alla', 'Hur ska jag lägga upp pluggandet om jag har 3 veckor kvar till proven?']
+];
+function renderStarters(){
+  const s = $('#starters');
+  s.hidden = turns.length > 0;
+  s.innerHTML = STARTERS.map(([c, q]) => `<button type="button" class="starter" data-c="${esc(c)}" data-q="${esc(q)}"><span class="badge ${courseCls(c)}">${esc(c === 'Alla' ? 'Plugg' : c)}</span><span>${esc(q)}</span></button>`).join('');
+}
+$('#starters').addEventListener('click', e => {
+  const b = e.target.closest('.starter'); if (!b) return;
+  chatCourse = b.dataset.c; renderCourseChips();
+  send(b.dataset.q);
+});
+function renderCourseChips(){
+  store.set('pr_chat_course', chatCourse);
+  $('#course-chips').innerHTML = ['Alla', ...COURSE_NAMES].map(c => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${c === chatCourse}">${esc(c)}</button>`).join('');
+}
+$('#course-chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; chatCourse = b.dataset.c; renderCourseChips(); });
+$$('.seg button').forEach(b => b.addEventListener('click', () => {
+  chatMode = b.dataset.mode;
+  $$('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+function addUserBubble(text, nImgs){
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  d.textContent = text;
+  if (nImgs) { const a = document.createElement('span'); a.className = 'att'; a.textContent = nImgs === 1 ? '1 bild bifogad' : nImgs + ' bilder bifogade'; d.append(a); }
+  $('#msgs').append(d);
+  return d;
+}
+function addAiBubble(){
+  const d = document.createElement('div');
+  d.className = 'msg ai';
+  d.innerHTML = '<div class="who">AI-lärare</div><div class="md"><span class="thinking">Tänker</span></div>';
+  $('#msgs').append(d);
+  return d.querySelector('.md');
+}
+function renderChat(){
+  $('#msgs').innerHTML = '';
+  turns.forEach(t => {
+    if (t.role === 'user') addUserBubble(t.content.replace(/\n\n\[Jag har bifogat.*\]$/s, ''), t.imgs || 0);
+    else renderMd(addAiBubble(), t.content);
+  });
+  renderStarters();
+}
+function rulesText(){
+  let r = `Du är en tålmodig och tydlig studiecoach för en gymnasieelev i Sverige som läser Kemi 1, Fysik 2 och Matematik 3c och behöver klara kurserna för att komma in på universitetet. Svara alltid på svenska.
+Regler:
+- Använd samma termer som svenska läroböcker (t.ex. derivata, substansmängd, centripetalkraft).
+- Skriv all matematik med LaTeX: $...$ i löptext och $$...$$ på egen rad. Kemiska formler och reaktioner skrivs med mhchem inne i dollartecken, t.ex. $\\ce{2H2 + O2 -> 2H2O}$.
+- Lös uppgifter steg för steg med numrerade steg och förklara kort VARFÖR varje steg görs. Ta med enheter i fysik och kemi.
+- Kontrollera att svaret är rimligt och avsluta lösningar med en fetstilad rad **Svar: ...**.
+- Avsluta med en kort rad "**Testa dig själv:** ..." med en liknande fråga (utan svar).
+- Om eleven skickar en bild på en uppgift: skriv först kort av uppgiften så att eleven ser att du läst rätt.
+- Om något är otydligt, gör ett rimligt antagande och säg vad du antog.
+- Håll en vänlig, uppmuntrande ton utan att vara överdriven. Var koncis.`;
+  if (chatMode === 'hint') r += `\nLÄGE: BARA LEDTRÅDAR. Ge INTE hela lösningen. Ge bara nästa lilla ledtråd eller en fråga som hjälper eleven framåt och be eleven försöka själv. Ge hela lösningen bara om eleven uttryckligen ber om den.`;
+  if (chatCourse !== 'Alla') r += `\nKurs just nu: ${chatCourse === 'Matte 3c' ? 'Matematik 3c' : chatCourse}. Håll dig på den kursens nivå.`;
+  if (chatCtx) r += `\n\nEleven pluggar just nu på detta material (pluggpaketet "${chatCtx.title}"). Utgå från det när det passar:\n${chatCtx.text.slice(0, 12000)}`;
+  return r;
+}
+function setBusy(b){
+  $('#send').hidden = b; $('#stop').hidden = !b; $('#q').disabled = b;
+}
+async function send(text){
+  text = String(text || '').trim();
+  if (!text && !pendingImgs.length) return;
+  if (!text) text = 'Hjälp mig lösa uppgiften på bilden.';
+  if (chatCtl) return;
+  const imgs = pendingImgs.slice();
+  pendingImgs = []; renderThumbs();
+  $('#q').value = ''; autoGrow();
+  $('#starters').hidden = true;
+  const content = text + (imgs.length ? `\n\n[Jag har bifogat ${imgs.length} bild(er) av uppgiften.]` : '');
+  turns.push({ role: 'user', content, imgs: imgs.length });
+  addUserBubble(text, imgs.length);
+  const out = addAiBubble();
+  out.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!apiKey) { turns.pop(); out.innerHTML = 'Du behöver lägga in din gratis Gemini-nyckel först. <a href="#installningar">Gå till Inställningar</a>.'; return; }
+  let hist = turns.slice(-16).map(({ role, content }) => ({ role, content }));
+  while (hist.length && hist[0].role !== 'user') hist.shift();
+  const input = [{ role: 'user', content: rulesText() }, ...hist];
+  chatCtl = new AbortController();
+  setBusy(true);
+  let last = 0, timer = null;
+  const paint = t => renderMd(out, t, { math: false });
+  try {
+    const opts = { cache: false, signal: chatCtl.signal, onText: ({ text }) => {
+      const now = Date.now();
+      clearTimeout(timer);
+      if (now - last > 120) { last = now; paint(text); } else timer = setTimeout(() => paint(text), 130);
+    } };
+    if (imgs.length) opts.images = imgs.map(i => i.blob);
+    opts.search = useSearch;
+    const res = await sampleFn(input, opts);
+    clearTimeout(timer);
+    renderMd(out, res.text + (res.truncated ? '\n\n*Svaret blev avklippt. Be om fortsättningen.*' : ''));
+    addExtras(out, res.sources, text);
+    turns.push({ role: 'assistant', content: res.text });
+  } catch (e) {
+    clearTimeout(timer);
+    if (e && e.text) { renderMd(out, e.text); turns.push({ role: 'assistant', content: e.text }); }
+    else out.textContent = '';
+    if (!e || e.code !== 'cancelled') {
+      const n = document.createElement('p'); n.className = 'notice bad'; n.textContent = errCopy(e);
+      out.append(n);
+      if (e && /bad_key|bad_model|no_key/.test(e.code)) { const a = document.createElement('a'); a.href = '#installningar'; a.textContent = 'Öppna Inställningar'; n.append(' ', a); }
+    } else if (!e.text) out.textContent = 'Stoppad.';
+  } finally {
+    chatCtl = null; setBusy(false);
+    turns = turns.slice(-40);
+    store.set('pr_chat', turns);
+  }
+}
+$('#composer').addEventListener('submit', e => { e.preventDefault(); send($('#q').value); });
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('#q').value); } });
+function autoGrow(){ const t = $('#q'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 200) + 'px'; }
+$('#q').addEventListener('input', autoGrow);
+$('#stop').addEventListener('click', () => chatCtl && chatCtl.abort());
+$('#new-chat').addEventListener('click', () => { if (chatCtl) chatCtl.abort(); turns = []; store.set('pr_chat', turns); chatCtx = null; renderCtx(); renderChat(); });
+$('#attach').hidden = false;
+$('#attach').addEventListener('click', () => $('#img-input').click());
+$('#img-input').addEventListener('change', e => { addImgs(e.target.files); e.target.value = ''; });
+document.addEventListener('paste', e => {
+  if ($('#view-fraga').hidden || !imgLimits) return;
+  const fs = Array.from(e.clipboardData?.files || []).filter(f => f.type.startsWith('image/'));
+  if (fs.length) addImgs(fs);
+});
+function addImgs(list){
+  const max = imgLimits ? imgLimits.maxCount : 0;
+  for (const f of Array.from(list)) {
+    if (!f.type.startsWith('image/') || pendingImgs.length >= max) continue;
+    pendingImgs.push({ blob: f, url: URL.createObjectURL(f) });
+  }
+  renderThumbs();
+}
+function renderThumbs(){
+  const t = $('#thumbs');
+  t.innerHTML = '';
+  pendingImgs.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'thumb';
+    const im = document.createElement('img'); im.src = p.url; im.alt = 'Bifogad bild ' + (i + 1);
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Ta bort bild');
+    x.onclick = () => { URL.revokeObjectURL(p.url); pendingImgs.splice(i, 1); renderThumbs(); };
+    d.append(im, x); t.append(d);
+  });
+}
+function renderCtx(){
+  const r = $('#ctx-row');
+  r.hidden = !chatCtx;
+  r.innerHTML = '';
+  if (!chatCtx) return;
+  const c = document.createElement('div'); c.className = 'ctx';
+  const s = document.createElement('span'); s.textContent = 'Utgår från: ' + chatCtx.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Sluta utgå från paketet');
+  b.onclick = () => { chatCtx = null; renderCtx(); };
+  c.append(s, b); r.append(c);
+}
+
+/* ---------- Filinläsning ---------- */
+const loaded = {};
+function loadScript(src){
+  if (!loaded[src]) loaded[src] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.append(s);
+  });
+  return loaded[src];
+}
+const MAMMOTH = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
+async function readFile(item){
+  const f = item.file, n = f.name.toLowerCase();
+  if (n.endsWith('.pdf') || f.type === 'application/pdf') {
+    item.images = [f.type ? f : new Blob([f], { type: 'application/pdf' })];
+    return { text: '', note: 'PDF · ' + (f.size / 1e6).toLocaleString('sv-SE', { maximumFractionDigits: 1 }) + ' MB' };
+  }
+  if (n.endsWith('.docx')) {
+    await loadScript(MAMMOTH);
+    const r = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
+    return { text: r.value, note: '' };
+  }
+  if (n.endsWith('.doc')) throw new Error('Gamla .doc stöds inte. Spara som .docx eller PDF i Word.');
+  if (f.type.startsWith('image/')) {
+    item.images = [f];
+    return { text: '', note: 'bild' };
+  }
+  if (n.endsWith('.txt') || n.endsWith('.md') || f.type.startsWith('text/')) return { text: await f.text(), note: '' };
+  throw new Error('Filtypen stöds inte');
+}
+let files = [];
+function renderFiles(){
+  const ul = $('#files');
+  ul.innerHTML = '';
+  files.forEach((it, i) => {
+    const li = document.createElement('li');
+    const ext = document.createElement('span'); ext.className = 'ext'; ext.textContent = (it.file.name.split('.').pop() || '?').slice(0, 5);
+    const nm = document.createElement('span'); nm.className = 'name'; nm.textContent = it.file.name;
+    const st = document.createElement('span'); st.className = 'st' + (it.error ? ' bad' : ''); st.textContent = it.error || it.status;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ghost small'; x.textContent = 'Ta bort';
+    x.onclick = () => { files.splice(i, 1); renderFiles(); };
+    li.append(ext, nm, st, x); ul.append(li);
+  });
+  const ready = files.filter(f => f.done && !f.error);
+  const reading = files.some(f => !f.done);
+  $('#make').disabled = !ready.length || reading || !!makeCtl;
+  $('#make-hint').textContent = !files.length ? 'Lägg till minst en fil först.' : reading ? 'Läser in filerna...' : ready.length ? `${ready.length} fil(er) redo.` : 'Ingen fil kunde läsas.';
+}
+async function addFiles(list){
+  for (const file of Array.from(list)) {
+    const it = { file, status: 'läser...', done: false };
+    files.push(it); renderFiles();
+    try {
+      const r = await readFile(it);
+      it.text = (r.text || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      if (!it.text && !(it.images && it.images.length)) throw new Error('Hittade ingen text');
+      it.status = [r.note, it.text ? it.text.length.toLocaleString('sv-SE') + ' tecken' : ''].filter(Boolean).join(' · ');
+    } catch (e) {
+      it.error = (e && e.message && !/^load$/.test(e.message)) ? e.message : 'Kunde inte läsa filen';
+    }
+    it.done = true; renderFiles();
+  }
+}
+const drop = $('#drop');
+$('#pick').addEventListener('click', () => $('#file-input').click());
+$('#file-input').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+/* ---------- Skapa pluggpaket ---------- */
+let makeCtl = null;
+function packPrompt(material, course, focus, nImgs){
+  return `Du gör ett pluggpaket på svenska åt en gymnasieelev av elevens eget kursmaterial.
+Kurs: ${course === 'auto' ? 'avgör själv (Kemi 1, Fysik 2, Matematik 3c eller Annat)' : course}.
+${focus ? 'Elevens fokus/önskemål: ' + focus + '\n' : ''}${nImgs ? `Eleven har även bifogat ${nImgs} fil(er) (PDF:er eller bilder) med material. Läs alla sidor noga.\n` : ''}
+Svara ENDAST med ett JSON-objekt i exakt denna form:
+{"title": "kort titel, max 6 ord",
+ "course": "Kemi 1" | "Fysik 2" | "Matematik 3c" | "Annat",
+ "summary": "sammanfattning i markdown, 250–500 ord, med ###-rubriker och fetstil på det viktigaste",
+ "concepts": [{"term": "...", "explanation": "1–3 meningar"}],
+ "formulas": [{"name": "...", "tex": "LaTeX UTAN dollartecken", "explanation": "vad bokstäverna betyder och när den används"}],
+ "examples": [{"problem": "en typisk uppgift", "solution": "lösning steg för steg i markdown med svar sist"}],
+ "quiz": [{"question": "...", "options": ["A","B","C","D"], "answer": 0, "explanation": "varför rätt svar är rätt"}],
+ "flashcards": [{"front": "fråga/begrepp", "back": "svar"}],
+ "plan": ["konkret steg för hur eleven ska plugga detta"]}
+Antal: concepts 6–12, formulas 0–10 (bara om ämnet har formler), examples 3–4, quiz 8 (variera vilket svarsalternativ som är rätt), flashcards 10–14, plan 4–6.
+Matematik i textfält skrivs med $...$; kemi med $\\ce{...}$. Kom ihåg att varje backslash måste skrivas dubbelt (\\\\) i JSON.
+Bygg på materialet. Där det är tunt, fyll i med vanlig kunskap från den svenska gymnasiekursen. Följ svensk terminologi.
+
+MATERIAL:
+${material || '(bara bilder)'}`;
+}
+function normPack(p){
+  const arr = x => Array.isArray(x) ? x : [];
+  return {
+    title: String(p.title || 'Pluggpaket').slice(0, 80),
+    course: String(p.course || 'Annat'),
+    summary: String(p.summary || ''),
+    concepts: arr(p.concepts).filter(c => c && c.term).map(c => ({ term: String(c.term), explanation: String(c.explanation || '') })),
+    formulas: arr(p.formulas).filter(f => f && f.tex).map(f => ({ name: String(f.name || ''), tex: String(f.tex), explanation: String(f.explanation || '') })),
+    examples: arr(p.examples).filter(x => x && x.problem).map(x => ({ problem: String(x.problem), solution: String(x.solution || '') })),
+    quiz: arr(p.quiz).filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2).map(q => ({ question: String(q.question), options: q.options.map(String), answer: Math.max(0, Math.min(q.options.length - 1, Number(q.answer) || 0)), explanation: String(q.explanation || '') })),
+    flashcards: arr(p.flashcards).filter(f => f && f.front).map(f => ({ front: String(f.front), back: String(f.back || '') })),
+    plan: arr(p.plan).map(String)
+  };
+}
+$('#make').addEventListener('click', async () => {
+  if (!apiKey) { showMakeErr('Lägg in din gratis Gemini-nyckel under Inställningar först.'); return; }
+  const ready = files.filter(f => f.done && !f.error);
+  let material = ready.filter(f => f.text).map(f => `=== Fil: ${f.file.name} ===\n${f.text}`).join('\n\n');
+  let cut = false;
+  if (material.length > 110000) { material = material.slice(0, 110000); cut = true; }
+  let images = ready.flatMap(f => f.images || []);
+  if (images.reduce((t, b) => t + b.size, 0) > 14e6) { showMakeErr('Filerna är för stora tillsammans (max cirka 14 MB). Ta bort några eller dela upp dem i flera paket.'); return; }
+  const course = $('#pk-course').value, focus = $('#pk-focus').value.trim();
+  $('#make-err').hidden = true;
+  $('#make-progress').hidden = false;
+  $('#make-stage').textContent = 'AI:n läser ditt material';
+  $('#make-detail').textContent = (cut ? 'Materialet var stort, så bara första delen används. ' : '') + 'Det brukar ta 30–90 sekunder.';
+  makeCtl = new AbortController();
+  $('#make-stop').hidden = false; renderFiles();
+  try {
+    const opts = { signal: makeCtl.signal, onText: ({ text }) => {
+      $('#make-stage').textContent = 'Skriver pluggpaketet';
+      $('#make-detail').textContent = text.length.toLocaleString('sv-SE') + ' tecken skrivna';
+    } };
+    if (images.length) opts.images = images;
+    const raw = await sampleFn.json(packPrompt(material, course, focus, images.length), opts);
+    const pack = normPack(raw || {});
+    $('#make-stage').textContent = 'Sparar';
+    const id = await savePack({ title: pack.title, course: pack.course, createdAt: Date.now(), sources: ready.map(f => f.file.name).slice(0, 12), pack });
+    files = []; renderFiles();
+    $('#pk-focus').value = '';
+    openPackId = id;
+    go('paket'); renderPackView();
+  } catch (e) {
+    if (!e || e.code !== 'cancelled') showMakeErr(errCopy(e));
+  } finally {
+    makeCtl = null; $('#make-stop').hidden = true; $('#make-progress').hidden = true; renderFiles();
+  }
+});
+$('#make-stop').addEventListener('click', () => makeCtl && makeCtl.abort());
+function showMakeErr(m){ const b = $('#make-err'); b.hidden = false; b.textContent = m; }
+
+/* ---------- Lagring av paket ---------- */
+let packs = [];
+let packsLoaded = false;
+function packsCol(){ return db.collection('data/users/' + uid); }
+function subscribePacks(){
+  const t = setTimeout(() => { if (!packsLoaded) { $('#save-note').textContent = 'Kunde inte nå dina sparade paket just nu.'; renderPackList(); } }, 10000);
+  packsCol().orderBy('createdAt', 'desc').onSnapshot(snap => {
+    packs = snap.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() })).filter(p => p.pack);
+    if (!snap.metadata.fromCache) { packsLoaded = true; clearTimeout(t); $('#save-note').textContent = 'Paketen sparas på ditt Claude-konto och syns bara för dig.'; }
+    renderPackList();
+    if (openPackId && !$('#pack-view').hidden && !packView.dirty) renderPackView();
+  }, () => { clearTimeout(t); packsLoaded = true; db = null; packs = store.get('pr_packs') || []; $('#save-note').textContent = 'Paketen sparas i den här webbläsaren.'; renderPackList(); });
+}
+async function savePack(doc){
+  if (db && uid) {
+    try { const ref = packsCol().doc(); await ref.set(doc); return ref.id; }
+    catch (e) { /* faller tillbaka på webbläsaren */ }
+  }
+  const id = 'l' + Date.now().toString(36);
+  packs = [{ id, ...doc }, ...packs];
+  if (!store.set('pr_packs', packs.filter(p => p.id[0] === 'l'))) { packs = packs.filter(p => p.id !== id); throw { code: 'storage_full', message: '' }; }
+  renderPackList();
+  return id;
+}
+async function updatePack(p){
+  const { id, ...doc } = p;
+  if (id[0] !== 'l' && db) { await packsCol().doc(id).set(doc); return; }
+  const i = packs.findIndex(x => x.id === id); if (i >= 0) packs[i] = p;
+  store.set('pr_packs', packs.filter(x => x.id[0] === 'l'));
+}
+async function deletePack(id){
+  if (id[0] !== 'l' && db) { await packsCol().doc(id).delete(); return; }
+  packs = packs.filter(x => x.id !== id);
+  store.set('pr_packs', packs.filter(x => x.id[0] === 'l'));
+}
+
+/* ---------- Exempelpaket ---------- */
+const EXAMPLE = { id: 'exempel', title: 'Exempel: Derivatans grunder', course: 'Matematik 3c', createdAt: 0, sources: ['Exempel som visar hur ett paket ser ut'], example: true, pack: {
+  title: 'Exempel: Derivatans grunder', course: 'Matematik 3c',
+  summary: R`### Vad är derivata?
+Derivatan $f'(x)$ talar om **hur snabbt en funktion ändras** i en viss punkt. Grafiskt är det **lutningen på tangenten**.
+
+### Definitionen
+$$f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}$$
+Man tar en sekant mellan två punkter och låter avståndet $h$ krympa mot noll.
+
+### Deriveringsregler
+- **Potensregeln:** $x^n$ blir $nx^{n-1}$
+- **Konstant:** derivatan av ett tal är $0$
+- **e-funktion:** $e^{kx}$ blir $ke^{kx}$
+
+### Användning
+Där $f'(x) = 0$ har grafen en **stationär punkt** (max, min eller terrass). Gör ett teckenschema för att se vilken.`,
+  concepts: [
+    { term: 'Derivata', explanation: 'Förändringshastigheten i en punkt, alltså tangentens lutning.' },
+    { term: 'Sekant', explanation: 'En rät linje genom två punkter på grafen.' },
+    { term: 'Tangent', explanation: 'En rät linje som nuddar grafen i en punkt och har samma lutning där.' },
+    { term: 'Stationär punkt', explanation: 'En punkt där $f\'(x) = 0$. Kan vara max, min eller terrass.' }
+  ],
+  formulas: [
+    { name: 'Derivatans definition', tex: R`f'(a)=\lim_{h\to0}\frac{f(a+h)-f(a)}{h}`, explanation: 'Grunden för alla deriveringsregler.' },
+    { name: 'Potensregeln', tex: R`D(x^n)=nx^{n-1}`, explanation: 'Gäller för alla reella n.' },
+    { name: 'e-funktion', tex: R`D(e^{kx})=ke^{kx}`, explanation: 'k är en konstant.' }
+  ],
+  examples: [
+    { problem: R`Derivera $f(x) = 4x^3 - 5x + 2$.`, solution: R`1. Derivera term för term.
+2. $4x^3 \to 4 \cdot 3x^2 = 12x^2$
+3. $-5x \to -5$ och $2 \to 0$
+
+**Svar:** $f'(x) = 12x^2 - 5$` },
+    { problem: R`Bestäm lutningen för $y = e^{2x}$ där $x = 0$.`, solution: R`1. $y' = 2e^{2x}$
+2. Sätt in $x = 0$: $y'(0) = 2e^0 = 2 \cdot 1$
+
+**Svar:** lutningen är $2$` }
+  ],
+  quiz: [
+    { question: R`Vad är derivatan av $x^5$?`, options: [R`$x^4$`, R`$5x^4$`, R`$5x^5$`, R`$4x^5$`], answer: 1, explanation: 'Potensregeln: exponenten ner som faktor och minska exponenten med 1.' },
+    { question: 'Vad betyder det att $f\'(2) = 0$?', options: ['Grafen skär x-axeln i x = 2', 'Funktionen är 0 i x = 2', 'Tangenten är vågrät i x = 2', 'Funktionen saknar värde i x = 2'], answer: 2, explanation: 'Derivatan är tangentens lutning. Lutning 0 betyder vågrät tangent.' },
+    { question: R`Derivatan av $3e^{4x}$ är`, options: [R`$3e^{4x}$`, R`$4e^{4x}$`, R`$12e^{4x}$`, R`$12e^{3x}$`], answer: 2, explanation: R`$3 \cdot 4e^{4x} = 12e^{4x}$.` }
+  ],
+  flashcards: [
+    { front: 'Vad visar derivatan grafiskt?', back: 'Tangentens lutning i punkten.' },
+    { front: R`$D(x^n)$`, back: R`$nx^{n-1}$` },
+    { front: R`$D(e^{kx})$`, back: R`$ke^{kx}$` },
+    { front: 'Hur avgör du om en stationär punkt är max eller min?', back: 'Teckenschema för $f\'(x)$, eller andraderivatan: $f\'\'>0$ ger min.' }
+  ],
+  plan: ['Läs sammanfattningen och skriv av formlerna för hand.', 'Gör de lösta exemplen själv utan att titta, jämför sen.', 'Kör quizet tills du får alla rätt.', 'Kör flashcards i 10 minuter om dagen fram till provet.']
+} };
+
+/* ---------- Paketlista och visning ---------- */
+let openPackId = null;
+const packView = { tab: 'summary', fc: 0, fcFlip: false, quiz: {}, dirty: false, order: null };
+function fmtDate(ts){ try { return new Date(ts).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }); } catch { return ''; } }
+function renderPackList(){
+  const el = $('#pack-list');
+  const all = [...packs, EXAMPLE];
+  el.innerHTML = '';
+  if (!packs.length) {
+    const e = document.createElement('div'); e.className = 'empty'; e.style.gridColumn = '1 / -1';
+    e.innerHTML = 'Du har inga egna paket än. Gå till <a href="#skapa">Skapa pluggpaket</a> och ladda upp en fil. Exemplet nedan visar hur det blir.';
+    el.append(e);
+  }
+  all.forEach(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pack-card';
+    const bd = document.createElement('span'); bd.className = 'badge ' + courseCls(p.course); bd.textContent = p.example ? 'Exempel' : p.course;
+    const h = document.createElement('h3'); h.textContent = p.title;
+    const m = document.createElement('span'); m.className = 'meta';
+    const pk = p.pack || {};
+    m.textContent = (p.example ? '' : fmtDate(p.createdAt) + ' · ') + `${(pk.quiz || []).length} quizfrågor · ${(pk.flashcards || []).length} flashcards`;
+    b.append(bd, h, m);
+    b.onclick = () => { openPackId = p.id; Object.assign(packView, { tab: 'summary', fc: 0, fcFlip: false, quiz: {}, order: null }); renderPackView(); };
+    el.append(b);
+  });
+  if (!openPackId) { $('#packs-list-view').hidden = false; $('#pack-view').hidden = true; }
+}
+function curPack(){ return openPackId === 'exempel' ? EXAMPLE : packs.find(p => p.id === openPackId); }
+const TABS = [['summary','Sammanfattning'],['concepts','Begrepp'],['formulas','Formler'],['examples','Lösta exempel'],['quiz','Quiz'],['flashcards','Flashcards'],['plan','Plan']];
+function renderPackView(){
+  const p = curPack();
+  const v = $('#pack-view');
+  if (!p) { openPackId = null; $('#packs-list-view').hidden = false; v.hidden = true; return; }
+  $('#packs-list-view').hidden = true; v.hidden = false;
+  const pk = p.pack;
+  const tabs = TABS.filter(([k]) => k === 'summary' || (Array.isArray(pk[k]) && pk[k].length));
+  if (!tabs.some(([k]) => k === packView.tab)) packView.tab = 'summary';
+  v.innerHTML = `
+    <div><button class="btn ghost small" type="button" id="pk-back">← Alla paket</button></div>
+    <div class="pack-head">
+      <span class="badge ${courseCls(pk.course)}" style="width:fit-content"></span>
+      <h2></h2>
+      <div class="lede" id="pk-src" style="margin:0"></div>
+      <div class="row">
+        <button class="btn small primary" type="button" id="pk-ask">Fråga AI om det här</button>
+        <button class="btn small" type="button" id="pk-more">Fler övningsuppgifter</button>
+        ${p.example ? '' : '<button class="btn small ghost danger" type="button" id="pk-del">Ta bort</button>'}
+      </div>
+      <div id="pk-msg" class="notice" hidden></div>
+    </div>
+    <div class="subtabs" role="group" aria-label="Delar">${tabs.map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${k === packView.tab}">${l}</button>`).join('')}</div>
+    <div id="pk-body"></div>`;
+  v.querySelector('.badge').textContent = p.example ? 'Exempel' : pk.course;
+  v.querySelector('h2').textContent = p.title;
+  $('#pk-src').textContent = (p.sources || []).length ? 'Från: ' + p.sources.join(', ') : '';
+  $('#pk-back').onclick = () => { openPackId = null; renderPackList(); };
+  v.querySelector('.subtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; packView.tab = b.dataset.t; $$('.subtabs button', v).forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderPackBody(); };
+  $('#pk-ask').onclick = () => {
+    chatCtx = { title: p.title, text: pk.summary + '\n\nBegrepp:\n' + pk.concepts.map(c => `- ${c.term}: ${c.explanation}`).join('\n') + '\n\nFormler:\n' + pk.formulas.map(f => `- ${f.name}: $${f.tex}$`).join('\n') };
+    chatCourse = /kemi/i.test(pk.course) ? 'Kemi 1' : /fysik/i.test(pk.course) ? 'Fysik 2' : /mat/i.test(pk.course) ? 'Matte 3c' : 'Alla';
+    renderCourseChips(); renderCtx(); go('fraga'); $('#q').focus();
+  };
+  $('#pk-more').onclick = () => moreExercises(p);
+  const del = $('#pk-del');
+  if (del) del.onclick = async () => {
+    if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Säker? Tryck igen för att ta bort'; return; }
+    del.disabled = true;
+    try { await deletePack(p.id); openPackId = null; renderPackList(); }
+    catch { packMsg('Kunde inte ta bort paketet. Försök igen.', true); del.disabled = false; }
+  };
+  renderPackBody();
+}
+function packMsg(t, bad){ const m = $('#pk-msg'); if (!m) return; m.hidden = !t; m.className = 'notice' + (bad ? ' bad' : ''); m.textContent = t || ''; }
+function renderPackBody(){
+  const p = curPack(); if (!p) return;
+  const pk = p.pack, b = $('#pk-body');
+  b.innerHTML = '';
+  const t = packView.tab;
+  if (t === 'summary') {
+    const d = document.createElement('div'); d.className = 'panel md'; renderMd(d, pk.summary); b.append(d);
+  } else if (t === 'concepts') {
+    const g = document.createElement('div'); g.className = 'concepts';
+    pk.concepts.forEach(c => { const d = document.createElement('div'); d.className = 'concept'; const h = document.createElement('b'); h.textContent = c.term; const e = document.createElement('div'); e.className = 'md'; e.innerHTML = mdHTML(c.explanation, true); d.append(h, e); g.append(d); });
+    b.append(g); typeset(g);
+  } else if (t === 'formulas') {
+    const w = document.createElement('div'); w.className = 'panel';
+    pk.formulas.forEach(f => {
+      const r = document.createElement('div'); r.className = 'fx';
+      const l = document.createElement('div'); const n = document.createElement('div'); n.className = 'n'; n.textContent = f.name; const e = document.createElement('div'); e.className = 'e md'; e.innerHTML = mdHTML(f.explanation, true); l.append(n, e);
+      const x = document.createElement('div'); x.className = 'tex'; x.style.overflowX = 'auto'; x.textContent = '$$' + f.tex + '$$';
+      r.append(l, x); w.append(r);
+    });
+    b.append(w); typeset(w);
+  } else if (t === 'examples') {
+    const l = document.createElement('div'); l.className = 'ex-list';
+    pk.examples.forEach((x, i) => {
+      const d = document.createElement('details'); d.className = 'ex';
+      const pr = document.createElement('div'); pr.className = 'md'; pr.innerHTML = `<p class="eyebrow" style="margin:0 0 4px">Uppgift ${i + 1}</p>` + mdHTML(x.problem);
+      const s = document.createElement('summary'); s.textContent = 'Visa lösning';
+      const so = document.createElement('div'); so.className = 'md'; so.style.marginTop = '8px'; so.innerHTML = mdHTML(x.solution);
+      d.append(pr, s, so);
+      l.append(d);
+    });
+    b.append(l); typeset(l);
+  } else if (t === 'quiz') {
+    renderQuiz(b, pk);
+  } else if (t === 'flashcards') {
+    renderFlash(b, pk);
+  } else if (t === 'plan') {
+    const w = document.createElement('div'); w.className = 'panel';
+    const ol = document.createElement('ol'); ol.className = 'plan md';
+    pk.plan.forEach(s => { const li = document.createElement('li'); li.innerHTML = mdHTML(s, true); ol.append(li); });
+    w.append(ol); b.append(w); typeset(w);
+  }
+}
+function renderQuiz(b, pk){
+  const w = document.createElement('div'); w.className = 'quiz';
+  const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap';
+  const sc = document.createElement('span'); sc.className = 'score';
+  const rs = document.createElement('button'); rs.type = 'button'; rs.className = 'btn small'; rs.textContent = 'Börja om';
+  rs.onclick = () => { packView.quiz = {}; renderPackBody(); };
+  head.append(sc, rs); w.append(head);
+  const updScore = () => { const done = Object.keys(packView.quiz).length; const right = Object.entries(packView.quiz).filter(([i, a]) => pk.quiz[i] && pk.quiz[i].answer === a).length; sc.textContent = `${right} rätt av ${done} besvarade (${pk.quiz.length} frågor)`; };
+  pk.quiz.forEach((q, i) => {
+    const d = document.createElement('div'); d.className = 'q';
+    const n = document.createElement('div'); n.className = 'qn'; n.textContent = `FRÅGA ${i + 1}`;
+    const qt = document.createElement('div'); qt.className = 'md'; qt.innerHTML = mdHTML(q.question);
+    const opts = document.createElement('div'); opts.className = 'opts';
+    const ex = document.createElement('div'); ex.className = 'expl md'; ex.hidden = true; ex.innerHTML = mdHTML(q.explanation);
+    const paint = () => {
+      const a = packView.quiz[i];
+      $$('.opt', opts).forEach((o, j) => {
+        o.disabled = a !== undefined;
+        o.classList.toggle('right', a !== undefined && j === q.answer);
+        o.classList.toggle('wrong', a !== undefined && j === a && a !== q.answer);
+      });
+      ex.hidden = a === undefined;
+    };
+    q.options.forEach((o, j) => {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt';
+      const l = document.createElement('span'); l.className = 'l'; l.textContent = 'ABCDEF'[j];
+      const s = document.createElement('span'); s.className = 'md'; s.innerHTML = mdHTML(o, true);
+      btn.append(l, s);
+      btn.onclick = () => { packView.quiz[i] = j; paint(); updScore(); };
+      opts.append(btn);
+    });
+    d.append(n, qt, opts, ex); w.append(d); paint();
+  });
+  updScore();
+  b.append(w); typeset(w);
+}
+function renderFlash(b, pk){
+  const cards = pk.flashcards;
+  if (!packView.order || packView.order.length !== cards.length) packView.order = cards.map((_, i) => i);
+  const idx = Math.min(packView.fc, cards.length - 1);
+  const c = cards[packView.order[idx]];
+  const st = document.createElement('div'); st.className = 'card-stage';
+  const card = document.createElement('button'); card.type = 'button'; card.className = 'fcard';
+  card.setAttribute('aria-label', 'Vänd kortet');
+  const side = document.createElement('div'); side.className = 'side'; side.textContent = packView.fcFlip ? 'Baksida' : 'Framsida · tryck för att vända';
+  const tx = document.createElement('div'); tx.className = 'md'; tx.innerHTML = mdHTML(packView.fcFlip ? c.back : c.front);
+  card.append(side, tx);
+  card.onclick = () => { packView.fcFlip = !packView.fcFlip; renderPackBody(); };
+  const nav = document.createElement('div'); nav.className = 'fc-nav';
+  const mk = (t, f, dis) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn small'; x.textContent = t; x.disabled = !!dis; x.onclick = f; return x; };
+  const cnt = document.createElement('span'); cnt.className = 'count'; cnt.textContent = `${idx + 1} / ${cards.length}`;
+  nav.append(
+    mk('← Förra', () => { packView.fc = idx - 1; packView.fcFlip = false; renderPackBody(); }, idx === 0),
+    cnt,
+    mk('Nästa →', () => { packView.fc = idx + 1; packView.fcFlip = false; renderPackBody(); }, idx >= cards.length - 1),
+    mk('Blanda', () => { const o = packView.order; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } packView.fc = 0; packView.fcFlip = false; renderPackBody(); })
+  );
+  st.append(card, nav); b.append(st); typeset(st);
+}
+async function moreExercises(p){
+  if (!apiKey) { packMsg(errCopy({ code: 'no_key' }), true); return; }
+  const btn = $('#pk-more'); btn.disabled = true; btn.textContent = 'Skapar uppgifter...';
+  packMsg('AI:n skriver nya uppgifter. Det tar ungefär en halv minut.');
+  packView.dirty = true;
+  try {
+    const pk = p.pack;
+    const prompt = `Gör 4 NYA övningsuppgifter på svenska (gymnasienivå, ${pk.course}) om samma innehåll som detta pluggpaket. De ska skilja sig från de befintliga och gå från lätt till svår.
+Svara ENDAST med en JSON-array: [{"problem": "...", "solution": "lösning steg för steg i markdown med **Svar:** sist"}]. Matematik med $...$, kemi med $\\ce{...}$, dubbla backslash i JSON.
+Sammanfattning:\n${pk.summary.slice(0, 6000)}
+Befintliga uppgifter:\n${pk.examples.map(e => '- ' + e.problem).join('\n')}`;
+    const raw = await sampleFn.json(prompt, { cache: false });
+    const add = (Array.isArray(raw) ? raw : []).filter(x => x && x.problem).map(x => ({ problem: String(x.problem), solution: String(x.solution || '') }));
+    if (!add.length) throw { code: 'invalid_json' };
+    const np = { ...p, pack: { ...pk, examples: [...pk.examples, ...add] } };
+    if (p.example) { EXAMPLE.pack = np.pack; }
+    else await updatePack(np);
+    packView.dirty = false;
+    packView.tab = 'examples';
+    renderPackView();
+    packMsg(`${add.length} nya uppgifter tillagda längst ner.`);
+  } catch (e) {
+    packView.dirty = false;
+    packMsg(errCopy(e), true);
+    btn.disabled = false; btn.textContent = 'Fler övningsuppgifter';
+  }
+}
+
+/* ---------- App: installation och flytt av paket ---------- */
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+let deferredInstall = null;
+const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (isApp) $('#install-status').textContent = 'Du använder appen just nu. Allt klart!';
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('#install-btn').hidden = false; });
+$('#install-btn').addEventListener('click', async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch {}
+  deferredInstall = null; $('#install-btn').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('#install-status').textContent = 'Appen är installerad! Du hittar den bland dina appar.'; $('#install-btn').hidden = true; });
+function moveStatus(t, bad){ const m = $('#move-status'); m.hidden = !t; m.className = 'notice' + (bad ? ' bad' : ''); m.textContent = t || ''; }
+$('#export-btn').addEventListener('click', () => {
+  const mine = packs.filter(p => p.pack && !p.example);
+  if (!mine.length) { moveStatus('Du har inga egna paket att spara än.', true); return; }
+  const blob = new Blob([JSON.stringify({ app: 'pluggrummet', version: 1, exported: Date.now(), packs: mine })], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pluggrummet-paket-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  moveStatus(`${mine.length} paket sparade till en fil. Öppna filen med ”Hämta paket från fil” på den andra enheten.`);
+});
+$('#import-btn').addEventListener('click', () => $('#import-input').click());
+$('#import-input').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const list = Array.isArray(data && data.packs) ? data.packs : [];
+    let added = 0;
+    for (const p of list) {
+      if (!p || !p.pack || typeof p.id !== 'string') continue;
+      const id = p.id[0] === 'l' ? p.id : 'l' + p.id;
+      if (packs.some(x => x.id === id)) continue;
+      const pk = normPack(p.pack);
+      packs.push({ id, title: pk.title, course: pk.course, createdAt: Number(p.createdAt) || Date.now(), sources: Array.isArray(p.sources) ? p.sources.map(String).slice(0, 12) : [], pack: pk });
+      added++;
+    }
+    packs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (!store.set('pr_packs', packs.filter(x => x.id[0] === 'l'))) throw new Error('full');
+    renderPackList();
+    moveStatus(added ? `${added} paket hämtade. Du hittar dem under Mina paket.` : 'Inga nya paket i filen. Du har redan alla.');
+  } catch (err) {
+    moveStatus(err && err.message === 'full' ? errCopy({ code: 'storage_full' }) : 'Filen kunde inte läsas. Välj filen som du sparade från Pluggrummet.', true);
+  }
+});
+
+/* ---------- Start ---------- */
+if (!store.get('pr_packs_seen')) store.set('pr_packs_seen', 1);
+packs = store.get('pr_packs') || [];
+renderCourseTabs(); renderCourse();
+renderCourseChips(); renderChat(); renderCtx();
+renderFiles(); renderPackList();
+show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

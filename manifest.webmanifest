@@ -1,0 +1,16 @@
+{
+  "name": "Pluggrummet",
+  "short_name": "Pluggrummet",
+  "description": "AI-lärare och pluggpaket för Kemi 1, Fysik 2 och Matte 3c.",
+  "lang": "sv",
+  "start_url": "./#fraga",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafd",
+  "theme_color": "#2344c9",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
