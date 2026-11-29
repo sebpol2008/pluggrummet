@@ -25,7 +25,7 @@ if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(a&&a!=='bla')r.setA
   --paper:#f8fafd; --grid:#e4eaf4; --surface:#ffffff; --surface-2:#f1f4fa;
   --ink:#152039; --muted:#58647e; --line:#d3dbea;
   --accent:#2344c9; --accent-ink:#ffffff; --hl:#fff1a8;
-  --kemi:#0d7f62; --fysik:#c4501b; --matte:#2344c9;
+  --kemi:#0d7f62; --fysik:#c4501b; --matte:#2344c9; --svenska:#9a2f7e;
   --ok:#137a45; --ok-bg:#e3f5ea; --bad:#b4232c; --bad-bg:#fbe7e8;
   --shadow:0 1px 2px rgba(21,32,57,.06),0 6px 20px rgba(21,32,57,.06);
   --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
@@ -36,7 +36,7 @@ if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(a&&a!=='bla')r.setA
   --paper:#0e1320; --grid:#171f33; --surface:#151c2c; --surface-2:#1b2337;
   --ink:#e5eaf6; --muted:#9aa5bf; --line:#2a3450;
   --accent:#8fa3ff; --accent-ink:#0e1320; --hl:#5a4c0f;
-  --kemi:#4fcca4; --fysik:#ff9b66; --matte:#8fa3ff;
+  --kemi:#4fcca4; --fysik:#ff9b66; --matte:#8fa3ff; --svenska:#f09ad8;
   --ok:#5fd395; --ok-bg:#12301f; --bad:#ff8a8f; --bad-bg:#3a161a;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
   color-scheme:dark;
@@ -45,7 +45,7 @@ if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(a&&a!=='bla')r.setA
   --paper:#0e1320; --grid:#171f33; --surface:#151c2c; --surface-2:#1b2337;
   --ink:#e5eaf6; --muted:#9aa5bf; --line:#2a3450;
   --accent:#8fa3ff; --accent-ink:#0e1320; --hl:#5a4c0f;
-  --kemi:#4fcca4; --fysik:#ff9b66; --matte:#8fa3ff;
+  --kemi:#4fcca4; --fysik:#ff9b66; --matte:#8fa3ff; --svenska:#f09ad8;
   --ok:#5fd395; --ok-bg:#12301f; --bad:#ff8a8f; --bad-bg:#3a161a;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
   color-scheme:dark;
@@ -119,7 +119,7 @@ section.view{display:flex;flex-direction:column;gap:20px}
 .chip[data-c="Fysik 2"][aria-pressed="true"]{background:var(--fysik);border-color:var(--fysik)}
 .chip[data-c="Matte 3c"][aria-pressed="true"]{background:var(--matte);border-color:var(--matte)}
 .badge{display:inline-block;font-family:var(--f-mono);font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:5px;border:1px solid currentColor;letter-spacing:.03em}
-.c-kemi{color:var(--kemi)} .c-fysik{color:var(--fysik)} .c-matte{color:var(--matte)} .c-annat{color:var(--muted)}
+.c-kemi{color:var(--kemi)} .c-fysik{color:var(--fysik)} .c-matte{color:var(--matte)} .c-svenska{color:var(--svenska)} .c-annat{color:var(--muted)}
 
 .notice{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 14px;font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .notice.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--ink)}
@@ -281,6 +281,22 @@ details.ex summary{cursor:pointer;font-weight:700;color:var(--accent);margin-top
 @media (max-width:640px){.usage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .panel > * + *{margin-top:8px}
 footer{color:var(--muted);font-size:.82rem;padding-block:0 32px}
+.mini-select{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem;max-width:100%;min-height:34px}
+.course-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.course-bar .field{flex:1;min-width:200px}
+.course-bar select{font-size:1.1rem;font-weight:700;font-family:var(--f-display)}
+dialog.picker{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:var(--shadow)}
+dialog.picker::backdrop{background:rgba(10,15,30,.55)}
+.cd{display:flex;flex-direction:column;gap:12px;margin:0}
+.cd h2{font-size:1.4rem}
+.cd-list{display:flex;flex-direction:column;gap:8px}
+.cd-list .eyebrow{margin-top:6px}
+.cd-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--surface)}
+.cd-item:has(input:checked){border-color:var(--accent);background:var(--surface-2)}
+.cd-item input{width:20px;height:20px;accent-color:var(--accent);flex:none;margin:0}
+.cd-name{font-family:var(--f-display);font-weight:700;font-size:1.05rem}
+.my-courses{display:flex;gap:6px;flex-wrap:wrap}
+.formula .txt{font-size:.88rem}
 .look{display:flex;flex-direction:column;gap:12px}
 .look-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .look-row > span{min-width:110px;font-weight:700;font-size:.9rem}
@@ -330,7 +346,7 @@ nav.tabs .s{display:none}
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><b><span>Pluggrummet</span></b><small>Kemi 1 · Fysik 2 · Matte 3c</small></div>
+    <div class="brand"><b><span>Pluggrummet</span></b><small id="brand-sub"></small></div>
     <a href="#installningar" class="usage-pill" id="usage-pill" hidden title="Se din användning"></a>
     <nav class="tabs" aria-label="Sidor">
       <a href="#fraga" data-v="fraga">Fråga<span class="l"> AI</span></a>
@@ -370,7 +386,7 @@ nav.tabs .s{display:none}
         <button class="btn" type="button" id="stop" hidden>Stopp</button>
       </div>
       <div class="composer-opts">
-        <div class="chips" id="course-chips" role="group" aria-label="Kurs"></div>
+        <select id="chat-course" class="mini-select" aria-label="Kurs för frågan"></select>
         <button type="button" class="chip" id="search-tgl" aria-pressed="false" title="Låt AI:n söka på Google när den svarar">Sök på Google</button>
         <div class="seg" role="group" aria-label="Svarsläge">
           <button type="button" data-mode="full" aria-pressed="true">Hela lösningen</button>
@@ -398,7 +414,6 @@ nav.tabs .s{display:none}
       <label class="field" for="pk-course">Kurs
         <select id="pk-course">
           <option value="auto">Avgör automatiskt</option>
-          <option>Kemi 1</option><option>Fysik 2</option><option>Matematik 3c</option>
         </select>
       </label>
       <label class="field" for="pk-focus">Vad vill du fokusera på? (valfritt)
@@ -423,9 +438,14 @@ nav.tabs .s{display:none}
     <div>
       <div class="eyebrow">Kursöversikt</div>
       <h1 style="font-size:1.8rem">Det här ingår i kurserna</h1>
-      <p class="lede">Områden och formler som brukar komma i Kemi 1, Fysik 2 och Matematik 3c. Tryck på en knapp så förklarar AI:n området eller ger dig övningar.</p>
+      <p class="lede">Områden och det viktigaste att kunna i dina kurser. Tryck på en knapp så förklarar AI:n området eller ger dig övningar.</p>
     </div>
-    <div class="course-tabs" id="course-tabs" role="group" aria-label="Välj kurs"></div>
+    <div class="course-bar">
+      <label class="field" for="course-select">Kurs
+        <select id="course-select"></select>
+      </label>
+      <button class="btn" type="button" data-pick-courses>Välj mina kurser</button>
+    </div>
     <div id="course-body" style="display:flex;flex-direction:column;gap:16px"></div>
   </section>
 
@@ -474,6 +494,11 @@ nav.tabs .s{display:none}
         <select id="model"></select>
       </label>
       <p class="lede" style="margin:0">Välj helst en modell med ”flash” i namnet. De är snabba och ingår i gratisnivån. Listan fylls i automatiskt när du sparar nyckeln.</p>
+    </div>
+    <div class="panel">
+      <b>Mina kurser</b>
+      <div class="my-courses" id="my-courses"></div>
+      <div class="key-row"><button class="btn" type="button" data-pick-courses>Ändra mina kurser</button></div>
     </div>
     <div class="panel look">
       <b>Utseende</b>
@@ -534,6 +559,18 @@ nav.tabs .s{display:none}
     </div>
   </section>
 </main>
+<dialog class="picker" id="course-dialog" aria-labelledby="cd-title">
+  <form method="dialog" class="cd">
+    <h2 id="cd-title">Vilka kurser läser du?</h2>
+    <p class="lede" style="margin:0">Välj kurserna du vill plugga på. Du kan ändra det när som helst under Inställningar.</p>
+    <div class="cd-list" id="cd-list"></div>
+    <p class="lede" style="margin:0">Fler kurser läggs till efter hand.</p>
+    <div class="key-row">
+      <button class="btn primary" value="save" id="cd-save">Spara</button>
+      <button class="btn ghost" value="cancel" id="cd-cancel" formnovalidate>Avbryt</button>
+    </div>
+  </form>
+</dialog>
 <footer class="wrap">AI kan räkna fel ibland. Kolla svaret mot facit eller din lärare när det är viktigt.</footer>
 
 <script>
@@ -970,7 +1007,8 @@ window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 const R = String.raw;
 const COURSES = {
   'Kemi 1': {
-    cls: 'c-kemi', key: 'kemi',
+    cls: 'c-kemi', key: 'kemi', full: 'Kemi 1', subject: 'Naturvetenskap', math: true, match: /kemi ?1\b/i,
+    starter: 'Hur räknar jag ut pH för 0,020 mol/dm³ saltsyra?',
     intro: 'Kemi 1 handlar om hur materia är uppbyggd och hur ämnen reagerar. Det mesta bygger på tre saker: atomens byggnad, kemisk bindning och att räkna med mol.',
     tips: ['Lär dig periodiska systemet i grova drag: grupp 1, 2, 17 och 18 kommer hela tiden.', 'Skriv alltid ut formeln och enheterna innan du räknar, t.ex. n = m/M.', 'Balansera reaktionsformeln först, sen räknar du molförhållanden.', 'Öva på att förklara med ord: ”varför har vatten hög kokpunkt?” kommer ofta på prov.'],
     areas: [
@@ -989,7 +1027,8 @@ const COURSES = {
     ]
   },
   'Fysik 2': {
-    cls: 'c-fysik', key: 'fysik',
+    cls: 'c-fysik', key: 'fysik', full: 'Fysik 2', subject: 'Naturvetenskap', math: true, match: /fysik ?2\b/i,
+    starter: 'En boll kastas med 15 m/s i 30° vinkel. Hur långt når den?',
     intro: 'Fysik 2 bygger vidare på mekaniken från Fysik 1 och går vidare till fält, vågor, ljus och modern fysik. Många uppgifter handlar om att välja rätt modell och dela upp rörelser i komposanter.',
     tips: ['Rita alltid en figur med krafter och riktningar innan du räknar.', 'Dela upp kaströrelse i x-led (konstant fart) och y-led (konstant acceleration).', 'Kolla enheterna i svaret. Fel enhet betyder ofta fel formel.', 'Lär dig formelbladet utantill så att du vet vad varje bokstav betyder.'],
     areas: [
@@ -1008,7 +1047,8 @@ const COURSES = {
     ]
   },
   'Matte 3c': {
-    cls: 'c-matte', key: 'matte',
+    cls: 'c-matte', key: 'matte', full: 'Matematik 3c', subject: 'Matematik', math: true, match: /mat\w* ?3 ?c\b/i,
+    starter: 'Förklara derivatans definition med ett enkelt exempel',
     intro: 'Matematik 3c handlar mest om derivata och integraler, plus algebra och trigonometri. Derivatan är kärnan: den dyker upp i nästan varje provuppgift.',
     tips: ['Lär dig deriveringsreglerna tills de sitter. De används i allt annat.', 'Gör alltid teckenschema när du letar max och min.', 'Skriv ut mellanleden på provet. Du får poäng för metoden även om svaret blir fel.', 'Öva både med och utan räknare. Delprov utan räknare brukar fokusera på algebra och derivata.'],
     areas: [
@@ -1025,19 +1065,52 @@ const COURSES = {
       { t: 'Trigonometri', p: ['Enhetscirkeln: sinus och cosinus för alla vinklar.', 'Sinussatsen, inklusive fallet med två lösningar.', 'Cosinussatsen.', 'Areasatsen.'],
         f: [['Sinussatsen', R`\frac{\sin A}{a} = \frac{\sin B}{b} = \frac{\sin C}{c}`], ['Cosinussatsen', R`c^2 = a^2 + b^2 - 2ab\cos C`], ['Areasatsen', R`T = \frac{ab\sin C}{2}`], ['Trig. ettan', R`\sin^2 v + \cos^2 v = 1`]] }
     ]
+  },
+  'Svenska 2': {
+    cls: 'c-svenska', key: 'svenska', full: 'Svenska 2', subject: 'Svenska', math: false, match: /svenska ?2\b/i,
+    starter: 'Hur bygger jag upp en utredande text? Ge mig en mall.',
+    intro: 'Svenska 2 handlar om att skriva utredande texter med källor, hålla argumenterande tal, läsa litteratur från olika epoker och förstå hur svenskan har utvecklats och varierar.',
+    tips: ['Gör alltid en disposition innan du skriver: inledning, avhandling och avslutning.', 'Skilj på vad källan säger och vad du själv tycker. Referera och citera korrekt.', 'Lär dig varje epok med några typiska författare och verk.', 'Läs din text högt innan du lämnar in. Då hittar du krångliga meningar.'],
+    areas: [
+      { t: 'Utredande text', p: ['Syfte och frågeställning i inledningen.', 'Avhandling där du belyser frågan från flera håll.', 'Avslutning som sammanfattar och svarar på frågan.', 'Saklig och neutral stil.', 'Referat, citat och källhänvisningar.'],
+        f: [['Struktur', 'Inledning → avhandling → avslutning'], ['Referera', '”Enligt X …”, ”X menar att …”'], ['Källkritik', 'Äkthet, tid, beroende, tendens']] },
+      { t: 'Argumenterande tal och retorik', p: ['Tes, argument och motargument.', 'Retoriska medel: ethos, logos och pathos.', 'Disposition för ett tal.', 'Anpassa språket efter publiken.', 'Kroppsspråk och röst.'],
+        f: [['Ethos', 'Trovärdighet'], ['Logos', 'Fakta och logik'], ['Pathos', 'Känslor'], ['Talets delar', 'Inledning, tes, argument, motargument, avslutning']] },
+      { t: 'Litteraturhistoria', p: ['Upplysningen (1700-talet): förnuft och kritik, t.ex. Voltaires Candide.', 'Romantiken (sent 1700-tal till mitten av 1800-talet): känsla, natur och fantasi.', 'Realismen (1800-talets andra hälft): vardag och samhällskritik, t.ex. Strindbergs Röda rummet och Ibsens Ett dockhem.', 'Naturalismen: arv och miljö styr människan, t.ex. Émile Zola.', 'Modernismen (1900-talet): nya former, t.ex. Franz Kafka och Edith Södergran.'],
+        f: [['Upplysningen', 'Förnuft'], ['Romantiken', 'Känsla'], ['Realismen', 'Verklighet'], ['Modernismen', 'Nya former']] },
+      { t: 'Litteraturanalys', p: ['Tema och motiv.', 'Berättarperspektiv och berättarteknik.', 'Miljö- och personskildring.', 'Stilfigurer: metafor, liknelse, besjälning, kontrast.', 'Koppla verket till sin epok och sin tid.'],
+        f: [['Metafor', 'Livet är en resa'], ['Liknelse', 'Stark som en björn'], ['Besjälning', 'Vinden viskade']] },
+      { t: 'Språkhistoria', p: ['Svenskans perioder från urnordiska till nusvenska.', 'Lånord från latin, lågtyska, franska och engelska.', 'Varför stavning och grammatik har ändrats.', 'Hur nya ord bildas.'],
+        f: [['Urnordiska', 'ca 200–800'], ['Runsvenska', 'ca 800–1225'], ['Fornsvenska', 'ca 1225–1526'], ['Nysvenska', 'från 1526'], ['Lånord i tidsordning', 'latin → lågtyska → franska → engelska']] },
+      { t: 'Språklig variation och nordiska språk', p: ['Dialekter, sociolekter och etnolekter.', 'Hur språket skiljer sig mellan grupper och situationer.', 'Grannspråken danska och norska.', 'Sveriges nationella minoritetsspråk.'],
+        f: [['Grannspråk', 'Danska, norska'], ['Minoritetsspråk', 'Finska, meänkieli, samiska, romani chib, jiddisch']] }
+    ]
   }
 };
 const COURSE_NAMES = Object.keys(COURSES);
-const courseCls = c => /kemi/i.test(c) ? 'c-kemi' : /fysik/i.test(c) ? 'c-fysik' : /mat/i.test(c) ? 'c-matte' : 'c-annat';
+function findCourse(name){
+  const s = String(name || '').trim().toLowerCase();
+  if (!s) return null;
+  return COURSE_NAMES.find(n => n.toLowerCase() === s || COURSES[n].full.toLowerCase() === s) || COURSE_NAMES.find(n => COURSES[n].match.test(s)) || null;
+}
+const courseCls = c => { const k = findCourse(c); return k ? COURSES[k].cls : 'c-annat'; };
+let myCourses = (store.get('pr_courses') || []).filter(n => COURSES[n]);
 
-let activeCourse = store.get('pr_course') || 'Matte 3c';
+let activeCourse = store.get('pr_course') || '';
+function fillSelect(sel, items, value){
+  sel.innerHTML = '';
+  items.forEach(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; sel.append(o); });
+  if (items.some(([v]) => v === value)) sel.value = value;
+}
 function renderCourseTabs(){
-  const tabs = $('#course-tabs');
-  tabs.innerHTML = COURSE_NAMES.map(n => `<button type="button" class="course-tab ${COURSES[n].cls}" data-c="${esc(n)}" aria-pressed="${n === activeCourse}">${esc(n)}</button>`).join('');
+  if (!myCourses.includes(activeCourse)) activeCourse = myCourses[0] || '';
+  fillSelect($('#course-select'), myCourses.map(n => [n, COURSES[n].full]), activeCourse);
+  $('#course-select').disabled = !myCourses.length;
 }
 function renderCourse(){
-  const c = COURSES[activeCourse];
   const body = $('#course-body');
+  const c = COURSES[activeCourse];
+  if (!c) { body.innerHTML = '<div class="empty">Du har inte valt några kurser än. <button class="btn small primary" type="button" data-pick-courses>Välj mina kurser</button></div>'; return; }
   body.innerHTML = `
     <div class="course-intro">
       <div class="panel"><div class="eyebrow ${c.cls}">Kurs</div><h2 class="${c.cls}">${esc(activeCourse)}</h2><p>${esc(c.intro)}</p>
@@ -1050,7 +1123,7 @@ function renderCourse(){
       <article class="panel area">
         <h3><span class="num">${String(i + 1).padStart(2, '0')}</span>${esc(a.t)}</h3>
         <ul>${a.p.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-        ${a.f && a.f.length ? `<div class="formulas">${a.f.map(([l, t]) => `<div class="formula"><span class="lbl">${esc(l)}</span><span class="tex">${esc('$' + t + '$')}</span></div>`).join('')}</div>` : ''}
+        ${a.f && a.f.length ? `<div class="formulas">${a.f.map(([l, t]) => `<div class="formula"><span class="lbl">${esc(l)}</span>${c.math ? `<span class="tex">${esc('$' + t + '$')}</span>` : `<span class="txt">${esc(t)}</span>`}</div>`).join('')}</div>` : ''}
         <div class="acts">
           <button class="btn small" type="button" data-ask="Förklara området ”${esc(a.t)}” i ${esc(activeCourse)} från grunden, med ett enkelt exempel och vanliga misstag.">Förklara</button>
           <button class="btn small" type="button" data-ask="Ge mig 3 övningsuppgifter om ”${esc(a.t)}” i ${esc(activeCourse)}, från lätt till svår. Visa lösningarna under en rubrik ”Lösningar” längst ner.">Öva</button>
@@ -1058,10 +1131,9 @@ function renderCourse(){
       </article>`).join('')}</div>`;
   typeset(body);
 }
-$('#course-tabs').addEventListener('click', e => {
-  const b = e.target.closest('[data-c]'); if (!b) return;
-  activeCourse = b.dataset.c; store.set('pr_course', activeCourse);
-  renderCourseTabs(); renderCourse();
+$('#course-select').addEventListener('change', e => {
+  activeCourse = e.target.value; store.set('pr_course', activeCourse);
+  renderCourse();
 });
 $('#course-body').addEventListener('click', e => {
   const b = e.target.closest('[data-ask]'); if (!b) return;
@@ -1077,16 +1149,16 @@ let chatMode = 'full';
 let chatCtx = null;
 let pendingImgs = [];
 let chatCtl = null;
-const STARTERS = [
-  ['Matte 3c', 'Förklara derivatans definition med ett enkelt exempel'],
-  ['Kemi 1', 'Hur räknar jag ut pH för 0,020 mol/dm³ saltsyra?'],
-  ['Fysik 2', 'En boll kastas med 15 m/s i 30° vinkel. Hur långt når den?'],
-  ['Alla', 'Hur ska jag lägga upp pluggandet om jag har 3 veckor kvar till proven?']
-];
+function starters(){
+  const list = myCourses.slice(0, 3).map(n => [n, COURSES[n].starter]);
+  list.push(['Alla', 'Hur ska jag lägga upp pluggandet om jag har 3 veckor kvar till proven?']);
+  if (list.length === 2) list.push(['Alla', 'Ge mig tips på hur man pluggar effektivt inför ett prov']);
+  return list;
+}
 function renderStarters(){
   const s = $('#starters');
   s.hidden = turns.length > 0;
-  s.innerHTML = STARTERS.map(([c, q]) => `<button type="button" class="starter" data-c="${esc(c)}" data-q="${esc(q)}"><span class="badge ${courseCls(c)}">${esc(c === 'Alla' ? 'Plugg' : c)}</span><span>${esc(q)}</span></button>`).join('');
+  s.innerHTML = starters().map(([c, q]) => `<button type="button" class="starter" data-c="${esc(c)}" data-q="${esc(q)}"><span class="badge ${c === 'Alla' ? 'c-annat' : COURSES[c].cls}">${esc(c === 'Alla' ? 'Plugg' : c)}</span><span>${esc(q)}</span></button>`).join('');
 }
 $('#starters').addEventListener('click', e => {
   const b = e.target.closest('.starter'); if (!b) return;
@@ -1094,13 +1166,14 @@ $('#starters').addEventListener('click', e => {
   send(b.dataset.q);
 });
 function renderCourseChips(){
+  if (chatCourse !== 'Alla' && !myCourses.includes(chatCourse)) chatCourse = 'Alla';
   store.set('pr_chat_course', chatCourse);
-  $('#course-chips').innerHTML = ['Alla', ...COURSE_NAMES].map(c => `<button type="button" class="chip" data-c="${esc(c)}" aria-pressed="${c === chatCourse}">${esc(c)}</button>`).join('');
+  fillSelect($('#chat-course'), [['Alla', 'Alla kurser'], ...myCourses.map(n => [n, n])], chatCourse);
 }
-$('#course-chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; chatCourse = b.dataset.c; renderCourseChips(); });
-$$('.seg button').forEach(b => b.addEventListener('click', () => {
+$('#chat-course').addEventListener('change', e => { chatCourse = e.target.value; renderCourseChips(); });
+$$('.seg button[data-mode]').forEach(b => b.addEventListener('click', () => {
   chatMode = b.dataset.mode;
-  $$('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $$('.seg button[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
 }));
 
 function addUserBubble(text, nImgs){
@@ -1127,7 +1200,8 @@ function renderChat(){
   renderStarters();
 }
 function rulesText(){
-  let r = `Du är en tålmodig och tydlig studiecoach för en gymnasieelev i Sverige som läser Kemi 1, Fysik 2 och Matematik 3c och behöver klara kurserna för att komma in på universitetet. Svara alltid på svenska.
+  const kurser = myCourses.length ? myCourses.map(n => COURSES[n].full).join(', ') : 'olika gymnasiekurser';
+  let r = `Du är en tålmodig och tydlig studiecoach för en gymnasieelev i Sverige som läser ${kurser}. Svara alltid på svenska.
 Regler:
 - Använd samma termer som svenska läroböcker (t.ex. derivata, substansmängd, centripetalkraft).
 - Skriv all matematik med LaTeX: $...$ i löptext och $$...$$ på egen rad. Kemiska formler och reaktioner skrivs med mhchem inne i dollartecken, t.ex. $\\ce{2H2 + O2 -> 2H2O}$.
@@ -1136,9 +1210,10 @@ Regler:
 - Avsluta med en kort rad "**Testa dig själv:** ..." med en liknande fråga (utan svar).
 - Om eleven skickar en bild på en uppgift: skriv först kort av uppgiften så att eleven ser att du läst rätt.
 - Om något är otydligt, gör ett rimligt antagande och säg vad du antog.
+- I språk- och textkurser (t.ex. svenska): ge konkret respons på struktur, innehåll, språk och källhantering, med exempel och förbättringsförslag. Skriv inte hela inlämningsuppgifter åt eleven. Hjälp med disposition, exempelstycken och respons så att eleven skriver själv.
 - Håll en vänlig, uppmuntrande ton utan att vara överdriven. Var koncis.`;
   if (chatMode === 'hint') r += `\nLÄGE: BARA LEDTRÅDAR. Ge INTE hela lösningen. Ge bara nästa lilla ledtråd eller en fråga som hjälper eleven framåt och be eleven försöka själv. Ge hela lösningen bara om eleven uttryckligen ber om den.`;
-  if (chatCourse !== 'Alla') r += `\nKurs just nu: ${chatCourse === 'Matte 3c' ? 'Matematik 3c' : chatCourse}. Håll dig på den kursens nivå.`;
+  if (COURSES[chatCourse]) r += `\nKurs just nu: ${COURSES[chatCourse].full}. Håll dig på den kursens nivå.`;
   if (chatCtx) r += `\n\nEleven pluggar just nu på detta material (pluggpaketet "${chatCtx.title}"). Utgå från det när det passar:\n${chatCtx.text.slice(0, 12000)}`;
   return r;
 }
@@ -1310,13 +1385,14 @@ drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 
 /* ---------- Skapa pluggpaket ---------- */
 let makeCtl = null;
+function packCourseNames(){ return [...myCourses.map(n => COURSES[n].full), 'Annat']; }
 function packPrompt(material, course, focus, nImgs){
   return `Du gör ett pluggpaket på svenska åt en gymnasieelev av elevens eget kursmaterial.
-Kurs: ${course === 'auto' ? 'avgör själv (Kemi 1, Fysik 2, Matematik 3c eller Annat)' : course}.
+Kurs: ${course === 'auto' ? 'avgör själv (' + packCourseNames().join(', ') + ')' : course}.
 ${focus ? 'Elevens fokus/önskemål: ' + focus + '\n' : ''}${nImgs ? `Eleven har även bifogat ${nImgs} fil(er) (PDF:er eller bilder) med material. Läs alla sidor noga.\n` : ''}
 Svara ENDAST med ett JSON-objekt i exakt denna form:
 {"title": "kort titel, max 6 ord",
- "course": "Kemi 1" | "Fysik 2" | "Matematik 3c" | "Annat",
+ "course": ${packCourseNames().map(n => '"' + n + '"').join(' | ')},
  "summary": "sammanfattning i markdown, 250–500 ord, med ###-rubriker och fetstil på det viktigaste",
  "concepts": [{"term": "...", "explanation": "1–3 meningar"}],
  "formulas": [{"name": "...", "tex": "LaTeX UTAN dollartecken", "explanation": "vad bokstäverna betyder och när den används"}],
@@ -1530,7 +1606,8 @@ function renderPackView(){
   v.querySelector('.subtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; packView.tab = b.dataset.t; $$('.subtabs button', v).forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderPackBody(); };
   $('#pk-ask').onclick = () => {
     chatCtx = { title: p.title, text: pk.summary + '\n\nBegrepp:\n' + pk.concepts.map(c => `- ${c.term}: ${c.explanation}`).join('\n') + '\n\nFormler:\n' + pk.formulas.map(f => `- ${f.name}: $${f.tex}$`).join('\n') };
-    chatCourse = /kemi/i.test(pk.course) ? 'Kemi 1' : /fysik/i.test(pk.course) ? 'Fysik 2' : /mat/i.test(pk.course) ? 'Matte 3c' : 'Alla';
+    const pc = findCourse(pk.course);
+    chatCourse = pc && myCourses.includes(pc) ? pc : 'Alla';
     renderCourseChips(); renderCtx(); go('fraga'); $('#q').focus();
   };
   $('#pk-more').onclick = () => moreExercises(p);
@@ -1745,11 +1822,54 @@ $('#import-input').addEventListener('change', async e => {
   }
 });
 
+/* ---------- Mina kurser ---------- */
+function renderCourseUI(){
+  $('#brand-sub').textContent = myCourses.length > 3 ? myCourses.length + ' kurser' : myCourses.join(' · ');
+  const pk = $('#pk-course'), pkVal = pk.value;
+  fillSelect(pk, [['auto', 'Avgör automatiskt'], ...myCourses.map(n => [COURSES[n].full, COURSES[n].full])], pkVal);
+  const mc = $('#my-courses');
+  mc.innerHTML = '';
+  if (!myCourses.length) { const e = document.createElement('span'); e.className = 'lede'; e.textContent = 'Inga kurser valda än.'; mc.append(e); }
+  myCourses.forEach(n => { const b = document.createElement('span'); b.className = 'badge ' + COURSES[n].cls; b.textContent = COURSES[n].full; mc.append(b); });
+  renderCourseTabs(); renderCourse(); renderCourseChips(); renderStarters();
+}
+const courseDlg = $('#course-dialog');
+function openCoursePicker(){
+  const first = !Array.isArray(store.get('pr_courses'));
+  const list = $('#cd-list');
+  list.innerHTML = '';
+  const groups = {};
+  COURSE_NAMES.forEach(n => { (groups[COURSES[n].subject] = groups[COURSES[n].subject] || []).push(n); });
+  Object.keys(groups).forEach(g => {
+    const h = document.createElement('div'); h.className = 'eyebrow'; h.textContent = g; list.append(h);
+    groups[g].forEach(n => {
+      const l = document.createElement('label'); l.className = 'cd-item';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.value = n; i.checked = myCourses.includes(n);
+      const t = document.createElement('span'); t.className = 'cd-name ' + COURSES[n].cls; t.textContent = COURSES[n].full;
+      l.append(i, t); list.append(l);
+    });
+  });
+  $('#cd-cancel').hidden = first;
+  updCourseSave();
+  courseDlg.returnValue = '';
+  if (typeof courseDlg.showModal === 'function') courseDlg.showModal(); else courseDlg.setAttribute('open', '');
+}
+function updCourseSave(){ $('#cd-save').disabled = !$$('#cd-list input:checked').length; }
+$('#cd-list').addEventListener('change', updCourseSave);
+courseDlg.addEventListener('cancel', e => { if (!Array.isArray(store.get('pr_courses'))) e.preventDefault(); });
+courseDlg.addEventListener('close', () => {
+  if (courseDlg.returnValue !== 'save') return;
+  myCourses = COURSE_NAMES.filter(n => $$('#cd-list input:checked').some(i => i.value === n));
+  store.set('pr_courses', myCourses);
+  renderCourseUI();
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-pick-courses]')) openCoursePicker(); });
+
 /* ---------- Start ---------- */
 if (!store.get('pr_packs_seen')) store.set('pr_packs_seen', 1);
 packs = store.get('pr_packs') || [];
-renderCourseTabs(); renderCourse();
-renderCourseChips(); renderChat(); renderCtx();
+renderChat(); renderCourseUI(); renderCtx();
+if (!Array.isArray(store.get('pr_courses'))) openCoursePicker();
 renderFiles(); renderPackList();
 show(location.hash.slice(1));
 })();
