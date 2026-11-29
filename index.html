@@ -1,21 +1,25 @@
 <!doctype html>
-<html lang="sv">
+<html lang="sv" data-theme="dark" style="background:#0e1320;color-scheme:dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pluggrummet</title>
 <script>
-try{var L=function(k){var v=localStorage.getItem(k);return v?JSON.parse(v):null},r=document.documentElement,t=L('pr_theme'),a=L('pr_accent'),z=L('pr_size');
-if(t==='light'||t==='dark')r.setAttribute('data-theme',t);if(a&&a!=='bla')r.setAttribute('data-accent',a);if(z&&z!=='normal')r.setAttribute('data-size',z);}catch(e){}
+// Mörkt är standard. Bara om man själv valt Ljust eller Automatiskt ändras det.
+try{var L=function(k){var v=localStorage.getItem(k);return v?JSON.parse(v):null},r=document.documentElement,t=L('pr_theme')||'dark',a=L('pr_accent'),z=L('pr_size');
+var light=t==='light'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+r.style.background=light?'#f8fafd':'#0e1320';r.style.colorScheme=light?'light':'dark';
+if(a&&a!=='bla')r.setAttribute('data-accent',a);if(z&&z!=='normal')r.setAttribute('data-size',z);}catch(e){}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2344c9">
+<meta name="theme-color" content="#151c2c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pluggrummet">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -3148,7 +3152,7 @@ Befintliga uppgifter:\n${pk.examples.map(e => '- ' + e.problem).join('\n')}`;
 const docRoot = document.documentElement;
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 function applyLook(){
-  const t = store.get('pr_theme') || 'auto', a = store.get('pr_accent') || 'bla', z = store.get('pr_size') || 'normal';
+  const t = store.get('pr_theme') || 'dark', a = store.get('pr_accent') || 'bla', z = store.get('pr_size') || 'normal';
   if (t === 'auto') docRoot.removeAttribute('data-theme'); else docRoot.setAttribute('data-theme', t);
   if (a === 'bla') docRoot.removeAttribute('data-accent'); else docRoot.setAttribute('data-accent', a);
   if (z === 'normal') docRoot.removeAttribute('data-size'); else docRoot.setAttribute('data-size', z);
@@ -3157,6 +3161,8 @@ function applyLook(){
   const dark = t === 'dark' || (t === 'auto' && darkMq.matches);
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.setAttribute('content', dark ? '#151c2c' : '#ffffff');
+  docRoot.style.background = dark ? '#0e1320' : '#f8fafd';
+  docRoot.style.colorScheme = dark ? 'dark' : 'light';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-look]'); if (!b) return;
