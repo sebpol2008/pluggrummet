@@ -918,7 +918,8 @@ function errCopy(e){
     case 'storage_full': return 'Webbläsarens lagring är full. Ta bort några gamla paket och försök igen.';
     case 'offline': return 'Ingen internetanslutning. Kolla nätet och försök igen.';
     case 'search_unavailable': return 'Google-sökningen fungerar inte med den här modellen just nu. Stäng av ”Sök på Google” och försök igen.';
-    default: return 'Något gick fel hos Google. Försök igen.' + (e && e.message ? ' (' + String(e.message).slice(0, 160) + ')' : '');
+    case 'overloaded': return e.allBusy ? 'Googles AI är överbelastad just nu. Appen provade flera modeller men alla var upptagna. Vänta en minut och försök igen.' : 'Googles AI är överbelastad just nu. Försök igen om en stund.';
+    default: return e && e.allBusy ? 'Googles AI svarar inte just nu. Appen provade flera modeller. Vänta en minut och försök igen.' : 'Något gick fel hos Google. Försök igen om en stund.';
   }
 }
 function mapErr(status, j){
@@ -931,6 +932,7 @@ function mapErr(status, j){
   if (status === 413 || /too large|exceeds the maximum/i.test(msg)) return { code: 'too_large', message: msg };
   if (status === 400 && /google_search|grounding|search/i.test(msg)) return { code: 'search_unavailable', message: msg };
   if (status === 403) return { code: 'bad_key', message: msg };
+  if (status === 503 || status === 500 || status === 502 || status === 504 || st === 'UNAVAILABLE' || st === 'INTERNAL' || st === 'DEADLINE_EXCEEDED' || /high demand|overloaded|unavailable|try again later|temporar/i.test(msg)) return { code: 'overloaded', message: msg };
   return { code: 'upstream_error', message: msg };
 }
 function blobToPart(b){
@@ -1048,7 +1050,7 @@ async function geminiAuto(input, opts = {}){
       const r = await gemini(input, { ...opts, model: next });
       if (next !== model) {
         const old = model; model = next;
-        toast(lastErr && lastErr.code === 'rate_limited' ? `Gränsen var nådd för ${old}. Bytte till ${next}.` : `Bytte AI-modell till ${next}.`);
+        toast(lastErr && lastErr.code === 'rate_limited' ? `Gränsen var nådd för ${old}. Bytte till ${next}.` : lastErr && /overloaded|upstream_error/.test(lastErr.code) ? `${old} var överbelastad. Bytte till ${next}.` : `Bytte AI-modell till ${next}.`);
         renderUsage();
       }
       return r;
@@ -1057,10 +1059,12 @@ async function geminiAuto(input, opts = {}){
       if (!e || e.text || e.code === 'cancelled') throw e;
       if (e.code === 'rate_limited') { limitedUntil[next] = now() + limitMs(next); continue; }
       if (e.code === 'bad_model') { limitedUntil[next] = now() + 6 * 3600e3; continue; }
+      if (e.code === 'overloaded' || e.code === 'upstream_error') { limitedUntil[next] = now() + 3 * 60e3; continue; }
       throw e;
     }
   }
   if (lastErr && lastErr.code === 'rate_limited') lastErr.allLimited = true;
+  if (lastErr && /overloaded|upstream_error/.test(lastErr.code)) lastErr.allBusy = true;
   throw lastErr || { code: 'rate_limited', message: '', allLimited: true };
 }
 const sampleFn = (input, opts) => geminiAuto(input, opts);
@@ -1582,9 +1586,9 @@ async function startQuiz(){
   } catch (e) {
     if (st.pk.quiz.length) st.phase = 'run';
     else if (e && e.code === 'cancelled') st.phase = 'setup';
-    else if (e && /rate_limited|no_key|offline|upstream_error|bad_model/.test(e.code) && bankQuestions(st, true).length) {
+    else if (e && /rate_limited|no_key|offline|upstream_error|bad_model|overloaded/.test(e.code) && bankQuestions(st, true).length) {
       st.pk.quiz = bankQuestions(st); st.phase = 'run';
-      st.fromBank = e.code === 'no_key' ? 'Du har ingen AI-nyckel ännu' : e.code === 'offline' ? 'Du är inte uppkopplad' : 'AI-gränsen är nådd just nu';
+      st.fromBank = e.code === 'no_key' ? 'Du har ingen AI-nyckel ännu' : e.code === 'offline' ? 'Du är inte uppkopplad' : e.code === 'rate_limited' ? 'AI-gränsen är nådd just nu' : 'Googles AI är överbelastad just nu';
     }
     else { st.phase = 'error'; st.err = errCopy(e); }
   }
@@ -1774,7 +1778,7 @@ async function newWriteTask(useAI){
   } catch (e) {
     if (writeState !== st) return;
     st.task = offlineTask(st.type, topic); st.text = ''; st.phase = 'write';
-    st.note = (e && e.allLimited ? 'AI-gränsen är nådd' : 'AI:n svarade inte') + ', så du fick en färdig uppgift' + (st.task.sources.length ? ' med källhäfte' : '') + ' i stället.';
+    st.note = (e && e.allLimited ? 'AI-gränsen är nådd' : e && e.allBusy ? 'Googles AI är överbelastad' : 'AI:n svarade inte') + ', så du fick en färdig uppgift' + (st.task.sources.length ? ' med källhäfte' : '') + ' i stället.';
   }
   saveWriteDraft(); renderCourse(); window.scrollTo(0, 0);
 }
