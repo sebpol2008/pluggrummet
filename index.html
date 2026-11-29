@@ -698,6 +698,11 @@ nav.tabs .s{display:none}
       </div>
     </div>
     <div class="panel">
+      <b>Frågebank</b>
+      <p class="lede" style="margin:0" id="bank-info"></p>
+      <div class="key-row"><button class="btn ghost danger" type="button" id="bank-clear">Rensa sparade AI-frågor</button></div>
+    </div>
+    <div class="panel">
       <b>Användning idag</b>
       <div id="usage-block" class="notice bad" hidden></div>
       <div class="usage-grid" id="usage-grid"></div>
@@ -1295,6 +1300,7 @@ function show(v){
   if (!VIEWS.includes(v)) v = 'fraga';
   VIEWS.forEach(x => { $('#view-' + x).hidden = x !== v; });
   renderUsage();
+  if (v === 'installningar') renderBankInfo();
   $$('nav.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   window.scrollTo(0, 0);
 }
@@ -1477,17 +1483,53 @@ function parseQLine(line){
 }
 function rerenderKeepScroll(){ const y = window.scrollY; renderCourse(); window.scrollTo(0, y); }
 // Hämtar frågor från appens egen frågebank (bank.js). Nya frågor prioriteras före sådana du redan sett.
+// AI-frågor sparas lokalt så att banken växer. Gränser: max 30 per kapitel, inga dubbletter,
+// hela banken max ~400 kB, en sparning per quiz. De äldsta frågorna försvinner först.
+const AIBANK_PER = 30, AIBANK_BYTES = 400000;
+const normQ = t => String(t).toLowerCase().replace(/[\s$\\{}]+/g, ' ').trim();
+function aiBank(){ const b = store.get('pr_qbank_ai'); return b && typeof b === 'object' ? b : {}; }
+function aiBankCount(){ return Object.values(aiBank()).reduce((t, l) => t + (Array.isArray(l) ? l.length : 0), 0); }
+function saveToAIBank(st, qs){
+  const good = qs.filter(q => q && q.question && Array.isArray(q.options) && q.options.length === 4 && q.options[q.answer] !== undefined);
+  if (!good.length) return 0;
+  const b = aiBank(), k = st.course + '|' + st.area;
+  const builtin = window.QBANK && window.QBANK[st.course] ? window.QBANK[st.course].flat().map(a => normQ(a[1])) : [];
+  const list = Array.isArray(b[k]) ? b[k] : [];
+  const have = new Set([...builtin, ...Object.values(b).flat().map(a => normQ(a[1]))]);
+  let added = 0;
+  for (const q of good) {
+    const n = normQ(q.question);
+    if (have.has(n)) continue;
+    const wrong = q.options.filter((_, i) => i !== q.answer).map(w => String(w).slice(0, 200));
+    list.push([normLv(q.level) || 'C', String(q.question).slice(0, 500), String(q.options[q.answer]).slice(0, 200), ...wrong, String(q.explanation || '').slice(0, 500)]);
+    have.add(n); added++;
+  }
+  if (!added) return 0;
+  b[k] = list.slice(-AIBANK_PER);
+  let json = JSON.stringify(b);
+  while (json.length > AIBANK_BYTES) {
+    const big = Object.keys(b).sort((x, y) => b[y].length - b[x].length)[0];
+    if (!big || !b[big].length) break;
+    b[big].shift(); json = JSON.stringify(b);
+  }
+  if (!store.set('pr_qbank_ai', b)) return 0;
+  return added;
+}
+// Avstånd till närmaste valda nivå (E–C–A), så att påfyllning tar närmaste nivå först.
+const lvDist = l => Math.min(...levels.map(x => Math.abs(LEVELS.indexOf(x) - LEVELS.indexOf(l))));
 function bankQuestions(st, peek){
   const bank = window.QBANK && window.QBANK[st.course];
-  if (!bank) return [];
-  const raw = st.area === 'all' ? bank.flat() : (bank[st.area] || []);
+  const ai = aiBank();
+  const aiRaw = st.area === 'all'
+    ? Object.entries(ai).filter(([k]) => k.startsWith(st.course + '|')).flatMap(([, v]) => v)
+    : [...(ai[st.course + '|' + st.area] || [])];
+  const raw = [...(bank ? (st.area === 'all' ? bank.flat() : (bank[st.area] || [])) : []), ...aiRaw].filter(a => Array.isArray(a) && a.length >= 7);
   let pool = raw.map(a => ({ level: a[0], question: a[1], options: [a[2], a[3], a[4], a[5]], answer: 0, explanation: a[6] }));
   if (peek) return pool;
-  const atLevel = pool.filter(q => levels.includes(q.level));
-  if (atLevel.length >= Math.min(st.n, 4)) pool = atLevel;
+  // Vald nivå först, sedan frågor du inte sett. Andra nivåer fyller bara ut om det behövs.
   const seenAll = store.get('pr_bank_seen') || {};
   const seen = seenAll[qKey(st)] || [];
-  pool = pool.map(q => ({ q, r: Math.random() + (seen.includes(q.question) ? 1 : 0) })).sort((a, b) => a.r - b.r).map(x => x.q);
+  pool = pool.map(q => ({ q, r: Math.random() + (seen.includes(q.question) ? 1 : 0) + lvDist(q.level) * 2 })).sort((a, b) => a.r - b.r).map(x => x.q);
   const pick = pool.slice(0, st.n).map(shuffleQ);
   seenAll[qKey(st)] = [...seen.filter(x => !pick.some(q => q.question === x)), ...pick.map(q => q.question)].slice(-40);
   store.set('pr_bank_seen', seenAll);
@@ -1548,6 +1590,7 @@ async function startQuiz(){
     const h = store.get('pr_qhist') || {};
     h[qKey(st)] = [...(h[qKey(st)] || []), ...st.pk.quiz.map(q => q.question)].slice(-80);
     store.set('pr_qhist', h);
+    if (!st.fromBank) saveToAIBank(st, st.pk.quiz);
   }
   st.ctl = null;
   if (quizState === st) rerenderKeepScroll();
@@ -1580,7 +1623,7 @@ function renderCourseQuiz(body){
         <div class="qz-row"><span>Kapitel</span><select id="qz-area" class="mini-select" aria-label="Välj kapitel eller hela kursen"><option value="all">Hela kursen</option>${c.areas.map((a, i) => `<option value="${i}">${esc(a.t)}</option>`).join('')}</select></div>
         <div class="qz-row"><span>Betygsnivå</span><div class="seg lv-group" role="group" aria-label="Betygsnivå"><span class="lv-label">Nivå</span><button type="button" data-lv="E">E</button><button type="button" data-lv="C">C</button><button type="button" data-lv="A">A</button></div></div>
         <div class="qz-row"><span>Antal frågor</span><div class="seg" role="group" aria-label="Antal frågor">${[5, 10, 15].map(n => `<button type="button" data-qn="${n}" aria-pressed="${n === st.n}">${n}</button>`).join('')}</div></div>
-        <div class="qz-stats">${stats ? `Du har gjort ${stats.n} quiz här. Bästa resultat: ${stats.best} %. Senaste: ${stats.last} %.` : 'Du har inte gjort något quiz på det här än.'} Frågorna blir nya varje gång.</div>
+        <div class="qz-stats">${stats ? `Du har gjort ${stats.n} quiz här. Bästa resultat: ${stats.best} %. Senaste: ${stats.last} %.` : 'Du har inte gjort något quiz på det här än.'} Frågorna blir nya varje gång. Frågebanken har ${bankQuestions(st, true).length} frågor här.</div>
         ${st.phase === 'error' ? `<div class="notice bad">${esc(st.err)}</div>` : ''}
         <div class="key-row" style="margin-top:0"><button class="btn primary" type="button" data-qact="start">Starta quiz</button>${bankQuestions(st, true).length ? '<button class="btn" type="button" data-qact="bank">Snabbquiz från frågebanken (utan AI)</button>' : ''}</div>
       </div>`;
@@ -1592,7 +1635,7 @@ function renderCourseQuiz(body){
   } else {
     if (st.fromBank) {
       const nb = document.createElement('div'); nb.className = 'notice'; nb.style.marginBottom = '12px';
-      nb.textContent = (st.fromBank === 'Snabbquiz' ? 'Snabbquiz' : st.fromBank + ', så') + ' frågorna kommer från appens egen frågebank (8 frågor per kapitel). För helt nya frågor: tryck ”Nytt quiz” när AI:n fungerar igen.';
+      nb.textContent = (st.fromBank === 'Snabbquiz' ? 'Snabbquiz:' : st.fromBank + ', så') + ` frågorna kommer från appens egen frågebank (${bankQuestions(st, true).length} frågor finns här). För helt nya frågor: tryck ”Nytt quiz” när AI:n fungerar igen.`;
       qb.append(nb);
     }
     const wrap = document.createElement('div');
@@ -3269,6 +3312,20 @@ $('#sheet-close').addEventListener('click', () => sheetOpen(false));
 $('#sheet-course').addEventListener('change', e => { sheetCourse = e.target.value; store.set('pr_sheet_course', sheetCourse); renderSheet(); });
 $('#sheet-search').addEventListener('input', renderSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden && window.innerWidth < 1180) sheetOpen(false); });
+
+/* ---------- Frågebank i Inställningar ---------- */
+function renderBankInfo(){
+  const el = $('#bank-info'); if (!el) return;
+  const builtin = window.QBANK ? Object.values(window.QBANK).flat(2).length : 0;
+  const n = aiBankCount();
+  const kb = Math.round(JSON.stringify(aiBank()).length / 1024);
+  el.textContent = `Appen har ${builtin} inbyggda frågor. Dessutom sparas frågor som AI:n skriver i dina quiz, så banken växer av sig själv: just nu ${n} sparade frågor (${kb} kB). Max 30 per kapitel, de äldsta byts ut. Banken används när AI:n inte fungerar och i Snabbquiz.`;
+}
+$('#bank-clear').addEventListener('click', () => {
+  const b = $('#bank-clear');
+  if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Säker? Tryck igen'; return; }
+  store.set('pr_qbank_ai', {}); b.dataset.confirm = ''; b.textContent = 'Rensa sparade AI-frågor'; renderBankInfo(); toast('Sparade AI-frågor är rensade');
+});
 
 /* ---------- Mina kurser ---------- */
 function renderCourseUI(){
