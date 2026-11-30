@@ -161,6 +161,9 @@ section.view{display:flex;flex-direction:column;gap:20px}
 .md pre code{background:none;padding:0}
 .md table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
 .md th,.md td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.md details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:.6em 0 1em;background:var(--surface-2)}
+.md details summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.md details[open] summary{margin-bottom:6px}
 .md blockquote{margin:.6em 0;padding:4px 14px;border-left:3px solid var(--line);color:var(--muted)}
 .md a{color:var(--accent)}
 mjx-container{max-width:100%}
@@ -1453,12 +1456,13 @@ function renderCourse(){
   const c = COURSES[activeCourse];
   if (!c) { body.innerHTML = '<div class="empty">Du har inte valt några kurser än. <button class="btn small primary" type="button" data-pick-courses>Välj mina kurser</button></div>'; return; }
   if (writeState && writeState.course === activeCourse) { renderWrite(body); return; }
+  if (practiceState && practiceState.course === activeCourse) { renderPractice(body); return; }
   if (quizState && quizState.course === activeCourse) { renderCourseQuiz(body); return; }
   body.innerHTML = `
     <div class="course-intro">
       <div class="panel"><div class="eyebrow ${c.cls}">Kurs</div><h2 class="${c.cls}">${esc(activeCourse)}</h2><p>${esc(c.intro)}</p>
         <div class="chips"><button class="btn small primary" type="button" data-ask="Gör en pluggplan för 3 veckor inför slutprovet i ${esc(activeCourse)}. Ta med vad jag ska göra varje vecka.">Gör en pluggplan</button>
-        <button class="btn small" type="button" data-ask="Ge mig ett blandat provliknande test i ${esc(activeCourse)} med 6 uppgifter från lätt till svår. Ge inte svaren förrän jag ber om dem.">Testa mig</button>
+        <button class="btn small" type="button" data-practice="all" data-test="1">Testa mig</button>
         <button class="btn small quiz-btn" type="button" data-quiz="all">Quiz på hela kursen</button>${c.writing ? '<button class="btn small quiz-btn" type="button" data-write="1">Skrivträning</button>' : ''}</div>
       </div>
       <div class="panel"><div class="eyebrow">Tips inför provet</div><ul class="tips">${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
@@ -1470,7 +1474,7 @@ function renderCourse(){
         ${a.f && a.f.length ? `<div class="formulas">${a.f.map(([l, t]) => `<div class="formula"><span class="lbl">${esc(l)}</span>${c.math ? `<span class="tex">${esc('$' + t + '$')}</span>` : `<span class="txt">${esc(t)}</span>`}</div>`).join('')}</div>` : ''}
         <div class="acts">
           <button class="btn small" type="button" data-ask="Förklara området ”${esc(a.t)}” i ${esc(activeCourse)} från grunden, med ett enkelt exempel och vanliga misstag.">Förklara</button>
-          <button class="btn small" type="button" data-ask="Ge mig 3 övningsuppgifter om ”${esc(a.t)}” i ${esc(activeCourse)}, från lätt till svår. Visa lösningarna under en rubrik ”Lösningar” längst ner.">Öva</button>
+          <button class="btn small" type="button" data-practice="${i}">Öva</button>
           <button class="btn small quiz-btn" type="button" data-quiz="${i}">Quiz</button>
         </div>
       </article>`).join('')}</div>`;
@@ -1479,7 +1483,7 @@ function renderCourse(){
 $('#course-select').addEventListener('change', e => {
   activeCourse = e.target.value; store.set('pr_course', activeCourse);
   if (quizState && quizState.ctl) quizState.ctl.abort();
-  writeState = null;
+  writeState = null; practiceState = null;
   quizState = null;
   renderCourse();
 });
@@ -1689,6 +1693,54 @@ function renderCourseQuiz(body){
     if (st.done) { const r = Object.entries(st.quiz).filter(([i, a]) => st.pk.quiz[i] && st.pk.quiz[i].answer === a).length; done.querySelector('.qz-done').textContent = `Klart! ${r} av ${st.pk.quiz.length} rätt.`; }
   }
 }
+/* ---------- Öva / Testa mig: välj först ---------- */
+let practiceState = null;
+const SOL_LABEL = { dolda: 'lösningar dolda', direkt: 'lösningar direkt', ingen: 'utan lösningar' };
+function renderPractice(body){
+  const st = practiceState, c = COURSES[st.course];
+  body.innerHTML = `
+    <div><button class="btn ghost small" type="button" data-pact="back">← Tillbaka till ${esc(c.full)}</button></div>
+    <div class="pack-head"><div class="eyebrow ${c.cls}">${st.test ? 'Testa mig' : 'Öva'} · ${esc(c.full)}</div><h2></h2></div>
+    <div class="panel qz-setup">
+      <div class="qz-row"><span>Kapitel</span><select id="pr-area" class="mini-select" aria-label="Kapitel"><option value="all">Hela kursen</option>${c.areas.map((a, i) => `<option value="${i}">${esc(a.t)}</option>`).join('')}</select></div>
+      <div class="qz-row"><span>Betygsnivå</span><div class="seg lv-group" role="group" aria-label="Betygsnivå"><span class="lv-label">Nivå</span><button type="button" data-lv="E">E</button><button type="button" data-lv="C">C</button><button type="button" data-lv="A">A</button></div></div>
+      <div class="qz-row"><span>Antal uppgifter</span><div class="seg" role="group" aria-label="Antal uppgifter">${[3, 5, 8].map(n => `<button type="button" data-pn="${n}" aria-pressed="${n === st.n}">${n}</button>`).join('')}</div></div>
+      <div class="qz-row"><span>Lösningar</span><div class="seg" role="group" aria-label="Lösningar">
+        <button type="button" data-psol="dolda" aria-pressed="${st.sol === 'dolda'}">Dolda (visa när jag vill)</button>
+        <button type="button" data-psol="direkt" aria-pressed="${st.sol === 'direkt'}">Direkt</button>
+        <button type="button" data-psol="ingen" aria-pressed="${st.sol === 'ingen'}">Inga</button>
+      </div></div>
+      <p class="gtip">Uppgifterna kommer i chatten. Där kan du fråga vidare om något är svårt.</p>
+      <div><button class="btn primary" type="button" data-pact="start">Starta</button></div>
+    </div>`;
+  body.querySelector('h2').textContent = st.area === 'all' ? (st.test ? 'Provliknande test' : 'Hela kursen') : c.areas[st.area].t;
+  const sel = body.querySelector('#pr-area'); sel.value = String(st.area);
+  sel.onchange = () => { st.area = sel.value === 'all' ? 'all' : Number(sel.value); renderCourse(); };
+  renderLevels();
+}
+function startPractice(){
+  const st = practiceState; if (!st) return;
+  const c = COURSES[st.course];
+  const saved = store.get('pr_prac') || {};
+  if (st.test) saved.nTest = st.n; else saved.n = st.n;
+  saved.sol = st.sol; store.set('pr_prac', saved);
+  const what = st.area === 'all' ? 'blandat från hela kursen' : `om ”${c.areas[st.area].t}”`;
+  const solText = {
+    dolda: 'Efter VARJE uppgift skriver du lösningen steg för steg inne i ett hopfällbart block, exakt så här med tomma rader runt innehållet:\n\n<details><summary>Visa lösning</summary>\n\nLösningen här, med **Svar:** sist.\n\n</details>\n\nVisa inte lösningarna någon annanstans.',
+    direkt: 'Skriv lösningen steg för steg direkt efter varje uppgift, med **Svar:** sist.',
+    ingen: 'Skriv INGA lösningar och inga svar. Jag ber om facit senare.'
+  }[st.sol];
+  const prompt = `Ge mig ${st.n} ${st.test ? 'uppgifter som ett provliknande test' : 'övningsuppgifter'} ${what} i ${c.full}.
+Betygsnivå: ${levels.join(' och ')}. Fördela uppgifterna på de nivåerna och märk varje uppgift med nivån, t.ex. **[E]**.
+Numrera uppgifterna och gå från lättare till svårare. Håll dig till kursens innehåll.
+${solText}`;
+  const label = `${st.test ? 'Testa mig' : 'Öva'}: ${st.area === 'all' ? 'hela kursen' : c.areas[st.area].t} · ${st.n} uppgifter · ${levels.join(', ')} · ${SOL_LABEL[st.sol]}`;
+  practiceState = null; renderCourse();
+  chatCourse = st.course; renderCourseChips();
+  go('fraga');
+  send(prompt, label);
+}
+
 /* ---------- Skrivträning ---------- */
 let writeState = null;
 const WRITE_TYPES = {
@@ -1938,6 +1990,23 @@ function renderWrite(body){
   typeset(wb);
 }
 $('#course-body').addEventListener('click', e => {
+  const pr = e.target.closest('[data-practice]');
+  if (pr) {
+    const saved = store.get('pr_prac') || {};
+    practiceState = { course: activeCourse, area: pr.dataset.practice === 'all' ? 'all' : Number(pr.dataset.practice), test: !!pr.dataset.test, n: pr.dataset.test ? (saved.nTest || 6) : (saved.n || 5), sol: saved.sol || 'dolda' };
+    writeState = null; quizState = null; renderCourse(); window.scrollTo(0, 0); return;
+  }
+  const pa = e.target.closest('[data-pact]');
+  if (pa && practiceState) {
+    const a = pa.dataset.pact, st = practiceState;
+    if (a === 'back') { practiceState = null; renderCourse(); window.scrollTo(0, 0); }
+    else if (a === 'start') startPractice();
+    return;
+  }
+  const pn = e.target.closest('[data-pn]');
+  if (pn && practiceState) { practiceState.n = Number(pn.dataset.pn); $$('[data-pn]').forEach(b => b.setAttribute('aria-pressed', String(b === pn))); return; }
+  const ps = e.target.closest('[data-psol]');
+  if (ps && practiceState) { practiceState.sol = ps.dataset.psol; $$('[data-psol]').forEach(b => b.setAttribute('aria-pressed', String(b === ps))); return; }
   const wr = e.target.closest('[data-write]');
   if (wr) {
     const d = store.get('pr_write');
@@ -2122,7 +2191,7 @@ function runTool(tool){
 function setBusy(b){
   $('#send').hidden = b; $('#stop').hidden = !b; $('#q').disabled = b;
 }
-async function send(text){
+async function send(text, display){
   text = String(text || '').trim();
   if (!text && !pendingImgs.length) return;
   if (pendingImgs.some(p => p.loading)) return;
@@ -2137,8 +2206,8 @@ async function send(text){
   let content = text;
   if (blobs.length) content += `\n\n[Jag har bifogat ${blobs.length} fil(er)/bild(er).]`;
   texts.forEach(p => { content += `\n\n[Bifogad fil: ${p.name}]\n${p.text.slice(0, 20000)}`; });
-  turns.push({ role: 'user', content, display: text, imgs: imgs.length });
-  addUserBubble(text, imgs.length);
+  turns.push({ role: 'user', content, display: display || text, imgs: imgs.length });
+  addUserBubble(display || text, imgs.length);
   const out = addAiBubble();
   out.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (!apiKey) { turns.pop(); out.innerHTML = 'Du behöver lägga in din gratis Gemini-nyckel först. <a href="#installningar">Gå till Inställningar</a>.'; return; }
