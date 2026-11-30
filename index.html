@@ -407,6 +407,8 @@ dialog.picker::backdrop{background:rgba(10,15,30,.55)}
 .fig-row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
 .fig-row svg{flex:1 1 140px;max-width:280px}
 .fig-row.stack svg{flex:1 1 280px;max-width:360px}
+.fig-row.tri{flex-wrap:nowrap}
+.fig-row.tri svg{flex:1 1 0;min-width:0;max-width:170px}
 .fig-row.ion{flex-wrap:nowrap}
 .fig-row.ion svg{flex:1 1 0;min-width:0;max-width:190px}
 .fig-row.ion .fig-arrow{flex:none}
@@ -418,6 +420,44 @@ div.ex details summary{cursor:pointer;font-weight:700;color:var(--accent);margin
 .rd-ai{display:flex;gap:6px;flex-wrap:wrap}
 .rd-ai-out{border-left:3px solid var(--accent);padding:2px 0 2px 14px}
 .read-mark{font-size:.7rem;font-family:var(--f-mono);color:var(--ok);margin-left:auto;border:1px solid var(--ok);border-radius:999px;padding:1px 8px;white-space:nowrap;align-self:center}
+.iparts{display:flex;flex-direction:column;gap:8px}
+.ipart{display:flex;flex-direction:column;gap:2px;border-left:3px solid var(--accent);padding-left:12px}
+.ipart p{margin:0}
+.ipart-label{font-family:var(--f-mono);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
+.fbox{display:flex;flex-direction:column;align-items:center;text-align:center;border:2px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--surface-2);min-width:84px}
+.fbox b{font-family:var(--f-display);font-size:.95rem}
+.fbox small{font-size:.75rem;color:var(--muted)}
+.farrow{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);text-align:center;line-height:1.3}
+.flow + .flow{margin-top:8px}
+.tl{list-style:none;margin:0;padding:0 0 0 6px;display:flex;flex-direction:column;gap:0}
+.tl li{position:relative;padding:0 0 14px 22px;border-left:3px solid var(--c);display:flex;flex-direction:column;gap:1px}
+.tl li:last-child{padding-bottom:2px}
+.tl li::before{content:"";position:absolute;left:-8px;top:2px;width:13px;height:13px;border-radius:50%;background:var(--c)}
+.tl-when{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.tl li b{font-family:var(--f-display)}
+.tl li span:last-child{font-size:.88rem}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.lcard{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:8px 12px;background:var(--surface-2);display:flex;flex-direction:column;gap:2px}
+.lcard b{font-family:var(--f-display)}
+.lcard span{font-size:.85rem;color:var(--muted)}
+.fig-col{display:flex;flex-direction:column;gap:2px}
+.fig-col svg{max-height:120px}
+.phbar{display:flex;flex-direction:column;gap:4px;padding:4px 0 8px}
+.phgrad{height:22px;border-radius:6px;background:linear-gradient(90deg,#d7263d 0%,#f46036 15%,#f9c80e 35%,#7bc950 50%,#2e86ab 70%,#3d5a98 85%,#5c2a9d 100%)}
+.phticks{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.phlabels{position:relative;height:96px}
+.phlabels span{position:absolute;top:0;transform:translateX(-50%) rotate(-55deg);transform-origin:top center;white-space:nowrap;font-size:.72rem;color:var(--ink);margin-top:34px}
+.phlabels span:nth-child(odd){margin-top:34px}
+.phzones{display:flex;justify-content:space-between;font-weight:700;font-size:.85rem}
+.phzones span:first-child{color:#f46036}.phzones span:nth-child(2){color:#7bc950}.phzones span:last-child{color:#2e86ab}
+.spec{display:flex;flex-direction:column;gap:4px}
+.spec-bar{height:26px;border-radius:6px;background:linear-gradient(90deg,#7b2cbf 0%,#3a0ca3 10%,#4361ee 25%,#4cc9f0 38%,#52b788 50%,#ffd60a 65%,#fb8500 80%,#d00000 100%)}
+.spec-ticks,.spec-ends{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-family:var(--f-mono)}
+.series{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.series span{font-family:var(--f-display);font-weight:700;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--surface-2)}
+.series span.h{border-style:dashed;color:var(--muted)}
+.series-lbl{display:flex;justify-content:space-between;gap:10px;font-size:.75rem;color:var(--muted);margin-top:4px;flex-wrap:wrap}
 .tool-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mode{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -837,6 +877,10 @@ window.MathJax = {
 </script>
 <script src="bank.js"></script>
 <script src="learn.js"></script>
+<script src="learn-kemi.js"></script>
+<script src="learn-fysik.js"></script>
+<script src="learn-matte.js"></script>
+<script src="learn-svenska.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
@@ -1931,6 +1975,26 @@ function saveWriteDraft(){ if (writeState && writeState.task) store.set('pr_writ
 function writeTaskText(t){
   return `${t.title}\n${t.situation || ''}\n${t.question || ''}\n${t.instructions || ''}\n${(t.criteria || []).length ? 'Bedömningsaspekter: ' + t.criteria.join(', ') : ''}\n${(t.sources || []).map((x, i) => `Källa ${i + 1}: ${x.title} (${x.author}, ${x.publication} ${x.year})\n${x.text.slice(0, 1500)}`).join('\n\n')}${t.excerpt ? '\nUtdrag (' + t.excerpt.epoch + '):\n' + t.excerpt.text : ''}\nLängd: ${t.words || ''}`;
 }
+// Vilka delar en bra inledning har, per texttyp
+const INTRO_PARTS = {
+  pm: ['Bakgrund', 'Syfte', 'Frågeställning', 'Källor'],
+  utredande: ['Bakgrund', 'Syfte', 'Frågeställning', 'Källor'],
+  argumenterande: ['Fånga läsaren', 'Bakgrund', 'Tes'],
+  tal: ['Fånga publiken', 'Bakgrund', 'Tes'],
+  analys: ['Presentation av verket', 'Kort om handlingen', 'Vad analysen ska undersöka']
+};
+const INTRO_HELP = {
+  Bakgrund: 'presenterar ämnet och varför det är aktuellt',
+  Syfte: 'säger varför texten skrivs och för vem',
+  'Frågeställning': 'säger exakt vad texten ska ta reda på',
+  'Källor': 'berättar vad texten bygger på',
+  'Fånga läsaren': 'väcker intresse, till exempel med en fråga eller ett exempel',
+  'Fånga publiken': 'väcker intresse, till exempel med en fråga eller en berättelse',
+  Tes: 'säger tydligt vad du tycker och vill övertyga om',
+  'Presentation av verket': 'nämner titel, författare och år',
+  'Kort om handlingen': 'sammanfattar handlingen i några meningar',
+  'Vad analysen ska undersöka': 'säger vad du ska titta på, till exempel tema eller berättarteknik'
+};
 function writeTaskPrompt(type, topic){
   const T = WRITE_TYPES[type];
   return `Du är lärare i Svenska 2 på gymnasiet i Sverige och gör en skrivuppgift i samma stil som de nationella proven: eleven får en uppgiftsformulering och ett källhäfte och ska skriva utifrån dem. Texttyp: ${T.name}. ${T.desc}
@@ -1943,11 +2007,11 @@ Gör allt detta:
 - "instructions": vad texten ska innehålla, som punktlista i markdown${T.sources ? ', inklusive att minst två av källorna ska användas med referat eller citat och källhänvisning' : ''}.
 ${T.sources ? `- "sources": ett KÄLLHÄFTE med exakt 3 texter på 250–400 ord var. Olika perspektiv och olika texttyper, till exempel en nyhetsartikel, en debattartikel och en sammanfattning av en undersökning eller en intervju. Texterna ska innehålla konkreta fakta, siffror, exempel och citat som eleven kan referera till. De är påhittade för övningen men ska kännas realistiska: hitta på rimliga men fiktiva författare och publikationer. Påstå aldrig att de är verkliga.` : type === 'argumenterande' || type === 'tal' ? '- "sources": 1–2 korta texter (150–250 ord) med fakta och åsikter som eleven kan använda som belägg. Påhittade för övningen, med fiktiva författare.' : '- "sources": tom lista.'}
 ${T.excerpt ? '- "excerpt": ett eget, nyskrivet skönlitterärt utdrag (250–350 ord) i stil med en tydlig litterär epok, med epoken angiven. Inte ett citat från ett verkligt verk.' : '- "excerpt": null.'}
-- "intro": en färdig exempelinledning på 80–130 ord som eleven kan använda direkt eller inspireras av. Den ska presentera ämnet, syftet och frågeställningen${T.sources ? ' och gärna nämna källhäftet' : ''}.
+- "introParts": en färdig exempelinledning på 80–130 ord totalt, uppdelad i märkta delar så att eleven lär sig hur en inledning byggs upp. Använd de här delarna i den här ordningen: ${INTRO_PARTS[type].join(', ')}. Varje del är en eller några meningar.
 - "outline": förslag på disposition som punktlista i markdown, med vad som ska stå i varje del.
 - "criteria": 3–5 bedömningsaspekter.
 Svara ENDAST med ett JSON-objekt:
-{"title": "...", "situation": "...", "question": "...", "instructions": "...", "sources": [{"title": "...", "author": "...", "publication": "...", "year": "...", "text": "..."}], "excerpt": ${T.excerpt ? '{"epoch": "...", "text": "..."}' : 'null'}, "intro": "...", "outline": "...", "criteria": ["..."], "words": "${T.words}"}`;
+{"title": "...", "situation": "...", "question": "...", "instructions": "...", "sources": [{"title": "...", "author": "...", "publication": "...", "year": "...", "text": "..."}], "excerpt": ${T.excerpt ? '{"epoch": "...", "text": "..."}' : 'null'}, "introParts": [{"label": "${INTRO_PARTS[type][0]}", "text": "..."}], "outline": "...", "criteria": ["..."], "words": "${T.words}"}`;
 }
 function sourcesPrompt(task, type){
   return `Skriv ett källhäfte på svenska till en skrivuppgift för gymnasiet (texttyp: ${WRITE_TYPES[type].name}).
@@ -1962,7 +2026,8 @@ function normTask(d, type){
     title: String(d.title || 'Skrivuppgift'), situation: String(d.situation || ''), question: String(d.question || ''), instructions: String(d.instructions || WRITE_GENERIC[type]),
     sources: arr(d.sources).filter(x => x && x.text).map(x => ({ title: String(x.title || 'Källa'), author: String(x.author || ''), publication: String(x.publication || ''), year: String(x.year || ''), text: String(x.text) })),
     excerpt: d.excerpt && d.excerpt.text ? { epoch: String(d.excerpt.epoch || ''), text: String(d.excerpt.text) } : null,
-    intro: String(d.intro || ''), outline: String(d.outline || ''),
+    introParts: arr(d.introParts).filter(x => x && x.text).map(x => ({ label: String(x.label || 'Del'), text: String(x.text) })),
+    intro: arr(d.introParts).filter(x => x && x.text).map(x => String(x.text)).join(' ') || String(d.intro || ''), outline: String(d.outline || ''),
     criteria: arr(d.criteria).map(String), words: String(d.words || WRITE_TYPES[type].words), ai: !!d.ai, offline: !!d.offline
   };
 }
@@ -1978,7 +2043,12 @@ const OFFLINE_KITS = [
       { title: 'Mobilförbud löser inte problemen', author: 'Ahmed Yusuf, ordförande i Elevrösten Norrvik (påhittad)', publication: 'Norrviks Kuriren, debatt (påhittad)', year: '2025', text: 'Vuxenvärlden har hittat en enkel lösning på ett svårt problem: lås in mobilerna, så blir allt bra. Vi i Elevrösten menar att det är fel väg.\n\nFör det första är mobilen ett viktigt verktyg. Vi använder den för att söka information, spela in muntliga uppgifter och hålla koll på scheman. Att ta bort den gör skolan mindre lik det samhälle vi ska förberedas för.\n\nFör det andra flyttar ett förbud bara problemet. Det verkliga problemet är att sociala medier är byggda för att fånga vår uppmärksamhet. Det försvinner inte för att mobilen ligger i ett skåp i sex timmar. Det skolan i stället borde göra är att lära oss hantera skärmar, till exempel genom undervisning om hur appar är designade.\n\nFör det tredje handlar det om förtroende. Ett totalförbud behandlar alla elever som om de inte kan ta ansvar. Låt i stället varje lärare och klass komma överens om regler för lektionerna.' },
       { title: 'Skärmar och koncentration – sammanfattning av en studie', author: 'Institutet för skolforskning (påhittat)', publication: 'Rapport 2024:3 (påhittad)', year: '2024', text: 'I studien deltog 2 000 elever i årskurs 8 och gymnasiets första år från 40 skolor. Hälften gick på skolor där mobiler samlades in, hälften på skolor där mobiler var tillåtna på raster.\n\nResultaten visar att eleverna på skolorna med insamling fick något bättre resultat på ett koncentrationstest, i genomsnitt 6 procent högre. Skillnaden var störst bland elever som hade svaga resultat sedan tidigare. Eleverna på skolor med insamling rapporterade också att de oftare pratade med klasskamrater på rasterna.\n\nForskarna betonar att resultaten ska tolkas försiktigt. Skolorna skilde sig åt även på andra sätt, till exempel i storlek och arbetssätt, och studien kan därför inte bevisa att just mobilinsamlingen orsakade skillnaderna.\n\n– Mobilen är en faktor av flera. Det som verkar spela störst roll är tydliga och gemensamma regler, säger projektledaren Karin Åström.' }
     ],
-    intro: 'Under de senaste åren har allt fler skolor börjat samla in elevernas mobiltelefoner under skoldagen. Förespråkarna menar att det ger lugnare lektioner och bättre koncentration, medan kritikerna anser att mobilen är ett viktigt verktyg och att ett förbud inte löser grundproblemet. Även på vår skola diskuteras nu frågan. Syftet med detta PM är att ge rektorn och elevrådet ett sakligt underlag inför beslutet. Frågeställningen är: Vilka för- och nackdelar finns med att samla in elevernas mobiltelefoner under skoltid? PM:et bygger på tre texter ur källhäftet: en nyhetsartikel, en debattartikel och en sammanfattning av en studie.',
+    introParts: [
+      { label: 'Bakgrund', text: 'Under de senaste åren har allt fler skolor börjat samla in elevernas mobiltelefoner under skoldagen. Förespråkarna menar att det ger lugnare lektioner och bättre koncentration, medan kritikerna anser att mobilen är ett viktigt verktyg och att ett förbud inte löser grundproblemet. Även på vår skola diskuteras nu frågan.' },
+      { label: 'Syfte', text: 'Syftet med detta PM är att ge rektorn och elevrådet ett sakligt underlag inför beslutet.' },
+      { label: 'Frågeställning', text: 'Frågeställningen är: Vilka för- och nackdelar finns med att samla in elevernas mobiltelefoner under skoltid?' },
+      { label: 'Källor', text: 'PM:et bygger på tre texter ur källhäftet: en nyhetsartikel, en debattartikel och en sammanfattning av en studie.' }
+    ],
     outline: '- **Inledning:** bakgrund, syfte och frågeställning.\n- **Fördelar:** lugnare lektioner och bättre koncentration (källa 1 och 3).\n- **Nackdelar:** mobilen som verktyg och att problemet bara flyttas (källa 1 och 2).\n- **Jämförelse:** vad studien kan och inte kan visa, och vad olika grupper tycker.\n- **Avslutning:** sammanfattning och slutsats som svarar på frågeställningen.\n- **Källförteckning.**'
   },
   {
@@ -1991,7 +2061,12 @@ const OFFLINE_KITS = [
       { title: '”Jämförelsen är det som skaver”', author: 'Intervju med skolkuratorn Maria Holm, av Leo Nilsson (påhittad)', publication: 'Tidningen Elevhälsa (påhittad)', year: '2024', text: 'Maria Holm har arbetat som skolkurator i femton år. Hon märker att sociala medier ofta kommer upp i samtalen med elever.\n\n– Det handlar sällan om tiden i sig. Det som skaver är jämförelsen. Man ser andras bästa stunder och tror att alla andra har det bättre, säger hon.\n\nHon ser också hur konflikter från skolan fortsätter på kvällarna i olika grupper och chattar.\n\n– Förr kunde man gå hem och få en paus. Nu följer konflikterna med in i sovrummet.\n\nSamtidigt vill hon inte bara varna.\n\n– För vissa elever är nätet den plats där de känner sig förstådda. Därför tror jag inte på förbud. Jag tror på att prata om hur man använder sociala medier och att vuxna intresserar sig för vad unga faktiskt gör där.' },
       { title: 'Sociala medier räddade mig', author: 'Elin Berg, 19 år (påhittad)', publication: 'Ung Röst, krönika (påhittad)', year: '2025', text: 'När jag var femton blev jag sjuk och kunde inte gå i skolan på ett halvår. Mina vänner fortsatte sina liv, och jag låg hemma. Det var på nätet jag hittade andra i min situation. Vi skrev med varandra varje dag, delade tips och peppade varandra.\n\nJag blir trött när vuxna bara pratar om sociala medier som något farligt. Ja, det finns hets och jämförelser, och jag har själv mått dåligt av perfekta bilder. Men sociala medier är inte en sak. Det är tusen olika platser, och vissa av dem är fantastiska.\n\nDet vi unga behöver är inte förbud utan kunskap: hur algoritmerna fungerar, hur man rensar sitt flöde och när man ska lägga ifrån sig telefonen. Prata med oss i stället för om oss.' }
     ],
-    intro: 'Sociala medier är en stor del av vardagen för de flesta unga i dag. Samtidigt diskuteras det ofta om de påverkar ungas psykiska hälsa negativt, till exempel genom jämförelser, hets och sämre sömn. Andra pekar på att sociala medier också kan ge gemenskap och stöd. Syftet med detta PM är att ge elevhälsan ett sakligt underlag inför temamötet. Frågeställningen är: Hur påverkar sociala medier ungas psykiska hälsa? PM:et bygger på källhäftets tre texter: en enkätundersökning, en intervju med en skolkurator och en krönika skriven av en ung person.',
+    introParts: [
+      { label: 'Bakgrund', text: 'Sociala medier är en stor del av vardagen för de flesta unga i dag. Samtidigt diskuteras det ofta om de påverkar ungas psykiska hälsa negativt, till exempel genom jämförelser, hets och sämre sömn. Andra pekar på att sociala medier också kan ge gemenskap och stöd.' },
+      { label: 'Syfte', text: 'Syftet med detta PM är att ge elevhälsan ett sakligt underlag inför temamötet.' },
+      { label: 'Frågeställning', text: 'Frågeställningen är: Hur påverkar sociala medier ungas psykiska hälsa?' },
+      { label: 'Källor', text: 'PM:et bygger på källhäftets tre texter: en enkätundersökning, en intervju med en skolkurator och en krönika skriven av en ung person.' }
+    ],
     outline: '- **Inledning:** bakgrund, syfte och frågeställning.\n- **Negativa effekter:** jämförelse, sömn och konflikter (källa 1 och 2).\n- **Positiva effekter:** gemenskap och stöd (källa 1 och 3).\n- **Vad vet vi egentligen?** Skillnaden mellan samband och orsak (källa 1).\n- **Avslutning:** sammanfattning och slutsats.\n- **Källförteckning.**'
   }
 ];
@@ -2124,7 +2199,19 @@ function renderWrite(body){
     if (t.intro) {
       const d = document.createElement('details'); d.className = 'ex';
       const sm = document.createElement('summary'); sm.style.marginTop = '0'; sm.textContent = 'Exempel på inledning';
-      const tx = document.createElement('div'); tx.className = 'md'; tx.style.marginTop = '8px'; tx.innerHTML = mdHTML(t.intro);
+      const tx = document.createElement('div'); tx.className = 'md'; tx.style.marginTop = '8px';
+      if (t.introParts && t.introParts.length) {
+        const parts = document.createElement('div'); parts.className = 'iparts';
+        t.introParts.forEach(pt => {
+          const row = document.createElement('div'); row.className = 'ipart';
+          const lb = document.createElement('span'); lb.className = 'ipart-label'; lb.textContent = pt.label;
+          const tt = document.createElement('p'); tt.textContent = pt.text;
+          row.append(lb, tt); parts.append(row);
+        });
+        const help = document.createElement('p'); help.className = 'gtip';
+        help.textContent = 'En bra inledning har de här delarna: ' + t.introParts.map(pt => pt.label + (INTRO_HELP[pt.label] ? ' (' + INTRO_HELP[pt.label] + ')' : '')).join(', ') + '. Alla delar behövs. Om du skriver en egen inledning, se till att alla finns med.';
+        tx.append(parts, help);
+      } else tx.innerHTML = mdHTML(t.intro);
       const use = document.createElement('button'); use.type = 'button'; use.className = 'btn small'; use.style.marginTop = '8px'; use.textContent = 'Använd inledningen i min text';
       use.onclick = () => {
         const ta = $('#wr-text'); if (!ta) return;

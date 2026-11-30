@@ -64,7 +64,74 @@
     return `<svg viewBox="0 0 350 ${mode === 'en' || mode === 'radius' ? 166 : 150}" role="img" aria-label="Periodiska systemet förenklat">${o}</svg>`;
   }
 
-  window.LEARN_FIG = {
+
+  // ---- Generella figurverktyg (används av alla kurser) ----
+  let _uid = 0;
+  const arrowDef = (id, color) => `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${color}"/></marker>`;
+  const niceStep = r => { const raw = r / 6, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; };
+  const fmt = v => (Math.abs(v) < 1e-9 ? '0' : String(+v.toFixed(3)).replace('.', ',').replace('-', '−'));
+  // Koordinatsystem med grafer, skuggade ytor, punkter, sträckor och text
+  function graph({ w = 330, h = 230, xr, yr, fns = [], shade = [], points = [], segs = [], labels = [], xlabel = 'x', ylabel = 'y', xstep, ystep, noTicks }) {
+    const id = 'g' + (++_uid), pad = { l: 36, r: 16, t: 14, b: 30 };
+    const X = x => pad.l + (x - xr[0]) / (xr[1] - xr[0]) * (w - pad.l - pad.r);
+    const Y = y => h - pad.b - (y - yr[0]) / (yr[1] - yr[0]) * (h - pad.t - pad.b);
+    const sx = xstep || niceStep(xr[1] - xr[0]), sy = ystep || niceStep(yr[1] - yr[0]);
+    let o = `<defs><clipPath id="${id}c"><rect x="${pad.l}" y="${pad.t}" width="${w - pad.l - pad.r}" height="${h - pad.t - pad.b}"/></clipPath>${arrowDef(id + 'a', INK)}${arrowDef(id + 'b', 'var(--accent)')}${arrowDef(id + 'r', 'var(--fysik)')}${arrowDef(id + 'k', 'var(--kemi)')}</defs>`;
+    for (let x = Math.ceil(xr[0] / sx) * sx; x <= xr[1] + 1e-9; x += sx) { o += `<line x1="${X(x)}" y1="${pad.t}" x2="${X(x)}" y2="${h - pad.b}" stroke="${LINE}" stroke-width=".7"/>`; if (!noTicks && Math.abs(x) > 1e-9) o += T(X(x), h - pad.b + 14, fmt(x), { size: 9, fill: N }); }
+    for (let y = Math.ceil(yr[0] / sy) * sy; y <= yr[1] + 1e-9; y += sy) { o += `<line x1="${pad.l}" y1="${Y(y)}" x2="${w - pad.r}" y2="${Y(y)}" stroke="${LINE}" stroke-width=".7"/>`; if (!noTicks && Math.abs(y) > 1e-9) o += T(pad.l - 5, Y(y) + 3, fmt(y), { size: 9, fill: N, anchor: 'end' }); }
+    const ax = Math.min(Math.max(0, yr[0]), yr[1]), ay = Math.min(Math.max(0, xr[0]), xr[1]);
+    o += `<line x1="${pad.l}" y1="${Y(ax)}" x2="${w - pad.r + 6}" y2="${Y(ax)}" stroke="${INK}" stroke-width="1.3" marker-end="url(#${id}a)"/>`;
+    o += `<line x1="${X(ay)}" y1="${h - pad.b}" x2="${X(ay)}" y2="${pad.t - 6}" stroke="${INK}" stroke-width="1.3" marker-end="url(#${id}a)"/>`;
+    o += T(w - pad.r, Y(ax) - 6, xlabel, { size: 11, anchor: 'end', weight: 700 }) + T(X(ay) + 6, pad.t + 4, ylabel, { size: 11, anchor: 'start', weight: 700 });
+    let g = '';
+    shade.forEach(sh => {
+      const n = 80, a = sh.a, b = sh.b, top = [], bot = [];
+      for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; top.push(`${X(x).toFixed(1)},${Y(sh.f(x)).toFixed(1)}`); bot.unshift(`${X(x).toFixed(1)},${Y(sh.g ? sh.g(x) : 0).toFixed(1)}`); }
+      g += `<polygon points="${top.concat(bot).join(' ')}" fill="${sh.color || 'var(--accent)'}" opacity="${sh.opacity || .25}"/>`;
+    });
+    fns.forEach(fn => {
+      const n = 240; let d = '', pen = false;
+      for (let i = 0; i <= n; i++) {
+        const x = (fn.from ?? xr[0]) + ((fn.to ?? xr[1]) - (fn.from ?? xr[0])) * i / n, y = fn.f(x);
+        if (!isFinite(y) || y < yr[0] - (yr[1] - yr[0]) || y > yr[1] + (yr[1] - yr[0])) { pen = false; continue; }
+        d += (pen ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(y).toFixed(1) + ' '; pen = true;
+      }
+      g += `<path d="${d}" fill="none" stroke="${fn.color || 'var(--accent)'}" stroke-width="${fn.width || 2.4}" ${fn.dash ? `stroke-dasharray="${fn.dash}"` : ''}/>`;
+    });
+    segs.forEach(sg => { const m = sg.arrow ? `marker-end="url(#${id}${sg.arrow})"` : ''; g += `<line x1="${X(sg.x1)}" y1="${Y(sg.y1)}" x2="${X(sg.x2)}" y2="${Y(sg.y2)}" stroke="${sg.color || INK}" stroke-width="${sg.width || 1.6}" ${sg.dash ? `stroke-dasharray="${sg.dash}"` : ''} ${m}/>`; });
+    o += `<g clip-path="url(#${id}c)">${g}</g>`;
+    points.forEach(pt => { o += `<circle cx="${X(pt.x)}" cy="${Y(pt.y)}" r="${pt.r || 4.5}" fill="${pt.color || INK}"/>`; if (pt.label) o += T(X(pt.x) + (pt.dx ?? 8), Y(pt.y) + (pt.dy ?? -8), pt.label, { size: 11, anchor: pt.anchor || 'start', weight: 700, fill: pt.color || INK }); });
+    labels.forEach(lb => { o += T(X(lb.x), Y(lb.y), lb.text, { size: lb.size || 11, anchor: lb.anchor || 'middle', weight: lb.weight || 700, fill: lb.color || INK }); });
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Graf">${o}</svg>`;
+  }
+  // Molekyler: atomer som cirklar, bindningar som streck
+  function mol({ w = 300, h = 160, atoms, bonds = [], texts = [], arrows = [] }) {
+    const id = 'm' + (++_uid);
+    const COL = { H: 'var(--surface-2)', C: '#3b4252', O: 'var(--bad)', N: 'var(--accent)', Cl: 'var(--kemi)', Na: 'var(--fysik)', S: 'var(--hl)', e: 'var(--accent)', M: 'var(--matte)' };
+    const TXT = { H: INK, C: '#fff', O: '#fff', N: 'var(--accent-ink)', Cl: '#0e1320', Na: '#fff', S: INK, M: '#fff' };
+    let o = `<defs>${arrowDef(id + 'a', INK)}</defs>`;
+    bonds.forEach(([a, b, type = 1]) => {
+      const A = atoms[a], B = atoms[b], dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy), nx = -dy / L * 4, ny = dx / L * 4;
+      if (type === 'h') o += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="var(--kemi)" stroke-width="2.2" stroke-dasharray="3 4"/>`;
+      else { const offs = type === 2 ? [-1, 1] : type === 3 ? [-1.6, 0, 1.6] : [0]; offs.forEach(k => { o += `<line x1="${A.x + nx * k}" y1="${A.y + ny * k}" x2="${B.x + nx * k}" y2="${B.y + ny * k}" stroke="${INK}" stroke-width="2.4"/>`; }); }
+    });
+    atoms.forEach(at => {
+      const r = at.r || (at.el === 'H' ? 12 : 17);
+      o += `<circle cx="${at.x}" cy="${at.y}" r="${r}" fill="${at.fill || COL[at.el] || SURF}" stroke="${LINE}" stroke-width="1.2"/>`;
+      o += T(at.x, at.y + 4.5, at.label || at.el, { size: r > 14 ? 13 : 11, weight: 700, fill: at.txt || TXT[at.el] || INK });
+      if (at.charge) o += T(at.x + r * .85, at.y - r * .7, at.charge, { size: 11, weight: 700, fill: at.cc || INK });
+    });
+    texts.forEach(t => { o += T(t.x, t.y, t.text, { size: t.size || 12, anchor: t.anchor || 'middle', weight: t.weight || 700, fill: t.color || INK }); });
+    arrows.forEach(a => { o += `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${a.color || INK}" stroke-width="${a.width || 2}" ${a.dash ? `stroke-dasharray="${a.dash}"` : ''} marker-end="url(#${id}a)"/>`; });
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Molekyl">${o}</svg>`;
+  }
+  // HTML-figurer: flödesschema, tidslinje och kort
+  const flow = items => `<div class="flow">${items.map(it => typeof it === 'string' ? `<span class="farrow">${it}</span>` : `<span class="fbox" style="${it.c ? `border-color:${it.c}` : ''}"><b>${it.t}</b>${it.s ? `<small>${it.s}</small>` : ''}</span>`).join('')}</div>`;
+  const timeline = items => `<ol class="tl">${items.map(it => `<li style="--c:${it.c || 'var(--accent)'}"><span class="tl-when">${it.when}</span><b>${it.t}</b>${it.s ? `<span>${it.s}</span>` : ''}</li>`).join('')}</ol>`;
+  const cards = items => `<div class="lcards">${items.map(it => `<div class="lcard" style="--c:${it.c || 'var(--accent)'}"><b>${it.t}</b><span>${it.s}</span></div>`).join('')}</div>`;
+  window.LH = { T, atom, legend, fig, ptSchema, graph, mol, flow, timeline, cards, E, P, N, INK, LINE, SURF };
+
+  window.LEARN_FIG = Object.assign(window.LEARN_FIG || {}, {
     'atom-kol': () => fig(atom({ p: 6, n: 6, shells: [2, 4], label: 'Kolatom (C)' }) + legend([[P, 'Proton (+)'], [N, 'Neutron (ingen laddning)'], [E, 'Elektron (−)']]),
       'En kolatom har 6 protoner och 6 neutroner i kärnan. Runt kärnan finns 6 elektroner: 2 i första skalet och 4 i andra. (Bilden är inte skalenlig. I verkligheten är kärnan ungefär 100 000 gånger mindre än atomen.)'),
     'notation': () => fig(`<svg viewBox="0 0 340 170" role="img" aria-label="Hur man skriver en isotop">
@@ -75,7 +142,7 @@
       <line x1="118" y1="120" x2="70" y2="146" stroke="var(--kemi)" stroke-width="2"/>${T(16, 160, 'Atomnummer = antal protoner', { size: 11, anchor: 'start', fill: 'var(--kemi)', weight: 700 })}
       <line x1="200" y1="88" x2="248" y2="70" stroke="${N}" stroke-width="2"/>${T(252, 66, 'Kemiskt tecken', { size: 11, anchor: 'start', fill: N, weight: 700 })}
     </svg>`, 'Så skrivs en isotop. Masstalet står uppe till vänster och atomnumret nere till vänster.'),
-    'isotoper': () => fig(`<div class="fig-row">${[6, 7, 8].map(nn => atom({ p: 6, n: nn, shells: [], label: `kol-${6 + nn}`, w: 140, h: 110, cy: 66 })).join('')}</div>`
+    'isotoper': () => fig(`<div class="fig-row tri">${[6, 7, 8].map(nn => atom({ p: 6, n: nn, shells: [], label: `kol-${6 + nn}`, w: 140, h: 110, cy: 66 })).join('')}</div>`
       + legend([[P, 'Proton'], [N, 'Neutron']]), 'Tre isotoper av kol. Alla har 6 protoner (därför är det kol), men 6, 7 eller 8 neutroner. Kol-14 används för att datera gamla fynd.'),
     'skal-na-cl': () => fig(`<div class="fig-row">${atom({ shells: [2, 8, 1], simple: '11+', label: 'Natrium (Na) 2, 8, 1', w: 260, h: 230 })}${atom({ shells: [2, 8, 7], simple: '17+', label: 'Klor (Cl) 2, 8, 7', w: 260, h: 230 })}</div>`,
       'Natrium har 1 valenselektron och klor har 7. Det yttersta skalet bestämmer hur atomen reagerar.'),
@@ -85,10 +152,11 @@
     'pt-karta': () => fig(ptSchema('types') + legend([['color-mix(in srgb, var(--matte) 30%, var(--surface))', 'Metaller'], ['color-mix(in srgb, var(--hl) 90%, var(--surface))', 'Halvmetaller'], ['color-mix(in srgb, var(--kemi) 55%, var(--surface))', 'Icke-metaller'], ['color-mix(in srgb, var(--accent) 55%, var(--surface))', 'Ädelgaser']]),
       'Metallerna finns till vänster och i mitten, icke-metallerna uppe till höger och ädelgaserna längst till höger.'),
     'pt-trender': () => fig(`<div class="fig-row stack">${ptSchema('en', 'plain')}${ptSchema('radius', 'plain')}</div>`, 'Elektronegativiteten ökar uppåt och åt höger (fluor är högst). Atomradien ökar nedåt och åt vänster.')
-  };
+  });
 
   // ---------------------------------------------------------------------------
-  window.LEARN = {
+  window.LEARN = window.LEARN || {};
+  Object.assign(window.LEARN, {
     'Kemi 1': {
       0: {
         minutes: 10,
@@ -151,5 +219,5 @@
         }
       }
     }
-  };
+  });
 })();
