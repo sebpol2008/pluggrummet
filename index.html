@@ -1061,6 +1061,7 @@ function parseJsonLoose(t){
 // Varje modell har en egen gratisgräns hos Google. Tar gränsen slut, eller finns modellen inte,
 // provar appen automatiskt nästa modell. Användaren behöver inte göra något.
 const limitedUntil = {};
+const busyUntil = {}; // överbelastade modeller provas sist en stund, men spärras inte
 function limitMs(m){
   const u = getUsage();
   if (u.blockedModel === m && u.blockedUntil > Date.now()) return u.blockedUntil - Date.now();
@@ -1071,7 +1072,8 @@ async function geminiAuto(input, opts = {}){
   const tried = new Set();
   const now = () => Date.now();
   const candidates = () => [...new Set([model, DEFAULT_MODEL, BACKUP_MODEL, ...rankModels(names).filter(n => !/pro/.test(n))])]
-    .filter(n => n && !tried.has(n) && (limitedUntil[n] || 0) <= now());
+    .filter(n => n && !tried.has(n) && (limitedUntil[n] || 0) <= now())
+    .map((n, i) => ({ n, k: ((busyUntil[n] || 0) > now() ? 100 : 0) + i })).sort((a, b) => a.k - b.k).map(x => x.n);
   let lastErr = null, loaded = false;
   for (let attempt = 0; attempt < 6; attempt++) {
     let list = candidates();
@@ -1092,7 +1094,7 @@ async function geminiAuto(input, opts = {}){
       if (!e || e.text || e.code === 'cancelled') throw e;
       if (e.code === 'rate_limited') { limitedUntil[next] = now() + limitMs(next); continue; }
       if (e.code === 'bad_model') { limitedUntil[next] = now() + 6 * 3600e3; continue; }
-      if (e.code === 'overloaded' || e.code === 'upstream_error') { limitedUntil[next] = now() + 3 * 60e3; continue; }
+      if (e.code === 'overloaded' || e.code === 'upstream_error') { busyUntil[next] = now() + 3 * 60e3; continue; }
       throw e;
     }
   }
@@ -1732,7 +1734,7 @@ function startPractice(){
   }[st.sol];
   const prompt = `Ge mig ${st.n} ${st.test ? 'uppgifter som ett provliknande test' : 'övningsuppgifter'} ${what} i ${c.full}.
 Betygsnivå: ${levels.join(' och ')}. Fördela uppgifterna på de nivåerna och märk varje uppgift med nivån, t.ex. **[E]**.
-Numrera uppgifterna och gå från lättare till svårare. Håll dig till kursens innehåll.
+Numrera uppgifterna och gå från lättare till svårare. Håll dig till kursens innehåll. Lägg inte till någon extra ”Testa dig själv”-fråga, uppgifterna räcker.
 ${solText}`;
   const label = `${st.test ? 'Testa mig' : 'Öva'}: ${st.area === 'all' ? 'hela kursen' : c.areas[st.area].t} · ${st.n} uppgifter · ${levels.join(', ')} · ${SOL_LABEL[st.sol]}`;
   practiceState = null; renderCourse();
@@ -2129,12 +2131,42 @@ function addAiBubble(){
   $('#msgs').append(d);
   return d.querySelector('.md');
 }
+// "Försök igen": skickar samma fråga igen utan att man behöver skriva om den.
+let lastSend = null;
+function addRetry(where, out){
+  const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn small primary'; rb.textContent = 'Försök igen';
+  rb.style.marginLeft = '8px';
+  rb.onclick = () => retryLast(out);
+  where.append(rb);
+}
+function retryLast(out){
+  if (chatCtl) return;
+  let i = turns.length - 1;
+  while (i >= 0 && turns[i].role === 'assistant') i--;
+  if (i < 0) return;
+  const t = turns[i];
+  const mem = lastSend && (lastSend.display || lastSend.text) === (t.display || t.content) ? lastSend : null;
+  turns = turns.slice(0, i);
+  store.set('pr_chat', turns);
+  const bubble = out && out.closest('.msg');
+  const prev = bubble && bubble.previousElementSibling;
+  if (bubble) bubble.remove();
+  if (prev && prev.classList.contains('user')) prev.remove();
+  if (mem) { pendingImgs = mem.imgs.slice(); renderThumbs(); send(mem.text, mem.display); }
+  else send(t.content, t.display);
+}
 function renderChat(){
   $('#msgs').innerHTML = '';
   turns.forEach(t => {
     if (t.role === 'user') addUserBubble(t.display || t.content.replace(/\n\n\[Jag har bifogat.*\]$/s, ''), t.imgs || 0);
     else { const o = addAiBubble(); renderMd(o, t.content); setCopy(o, t.content); }
   });
+  if (turns.length && turns[turns.length - 1].role === 'user') {
+    const o = addAiBubble();
+    o.innerHTML = '';
+    const n = document.createElement('p'); n.className = 'notice'; n.textContent = 'Den här frågan fick inget svar.';
+    o.append(n); addRetry(n, o);
+  }
   renderStarters();
 }
 function rulesText(){
@@ -2145,7 +2177,7 @@ Regler:
 - Skriv all matematik med LaTeX: $...$ i löptext och $$...$$ på egen rad. Kemiska formler och reaktioner skrivs med mhchem inne i dollartecken, t.ex. $\\ce{2H2 + O2 -> 2H2O}$ och $\\ce{Ca^2+}$. Skriv aldrig \\ce{...} utan dollartecken runt.
 - Lös uppgifter steg för steg med numrerade steg och förklara kort VARFÖR varje steg görs. Ta med enheter i fysik och kemi.
 - Kontrollera att svaret är rimligt och avsluta lösningar med en fetstilad rad **Svar: ...**.
-- Avsluta med en kort rad "**Testa dig själv:** ..." med en liknande fråga (utan svar).
+- Lägg BARA till en avslutande rad "**Testa dig själv:** ..." (en liknande fråga utan svar) när eleven har bett dig förklara något eller lösa en enskild uppgift, så att eleven kan kolla att hen förstått. Lägg INTE till den när eleven själv har bett om uppgifter, övningar, ett test, ett quiz, en pluggplan, en sammanfattning eller ett dokument, eller när du bara svarar på en kort fråga.
 - Om eleven skickar en bild på en uppgift: skriv först kort av uppgiften så att eleven ser att du läst rätt.
 - Om något är otydligt, gör ett rimligt antagande och säg vad du antog.
 - Du gör gärna studiematerial åt eleven: förklaringar, sammanfattningar, övningar och presentationer att plugga på. Det enda du inte gör är att skriva färdiga texter som eleven ska lämna in som sina egna, till exempel en uppsats i svenska. Där hjälper du med disposition, exempelstycken och konkret respons på struktur, innehåll, språk och källor.
@@ -2198,6 +2230,7 @@ async function send(text, display){
   if (!text) text = pendingImgs.some(p => p.kind === 'img') ? 'Hjälp mig lösa uppgiften på bilden.' : 'Läs filen jag bifogade och hjälp mig med den.';
   if (chatCtl) return;
   const imgs = pendingImgs.slice();
+  lastSend = { text, display, imgs };
   pendingImgs = []; renderThumbs();
   $('#q').value = ''; autoGrow();
   $('#starters').hidden = true;
@@ -2241,6 +2274,7 @@ async function send(text, display){
     if (!e || e.code !== 'cancelled') {
       const n = document.createElement('p'); n.className = 'notice bad'; n.textContent = errCopy(e);
       out.append(n);
+      if (!e || !/no_key|bad_key/.test(e.code)) addRetry(n, out);
       if (e && /bad_key|bad_model|no_key/.test(e.code)) { const a = document.createElement('a'); a.href = '#installningar'; a.textContent = 'Öppna Inställningar'; n.append(' ', a); }
     } else if (!e.text) out.textContent = 'Stoppad.';
   } finally {
