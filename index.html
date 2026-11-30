@@ -386,6 +386,38 @@ dialog.picker::backdrop{background:rgba(10,15,30,.55)}
 .kit-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:6px}
 .kit-head b{font-family:var(--f-display);font-size:1.1rem}
 .kit-src .md{line-height:1.65}
+.reader{display:flex;flex-direction:column;gap:18px;max-width:740px;min-width:0}
+.reader h2{font-size:clamp(1.6rem,4.5vw,2.3rem)}
+.rd-meta{color:var(--muted);font-size:.88rem;margin:0}
+.rd-why{border-left:4px solid var(--accent);background:var(--surface);padding:12px 16px;border-radius:0 12px 12px 0}
+.rd-why p{margin:6px 0 0}
+.rd-sec{display:flex;flex-direction:column;gap:12px;padding-top:14px;border-top:1px dashed var(--line);min-width:0}
+.rd-sec h3{font-size:1.3rem}
+.rd-sec > .md{font-size:1.05rem;line-height:1.72}
+.rd-box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.bad-box{border-color:color-mix(in srgb, var(--bad) 45%, var(--line))}
+.term{border-bottom:2px dotted var(--accent);cursor:help;font-weight:700;border-radius:3px}
+.term:hover,.term:focus-visible{background:color-mix(in srgb, var(--accent) 18%, transparent);outline:none}
+.term-pop{position:absolute;z-index:70;width:min(320px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.term-pop p{margin:0;line-height:1.5}
+.term-pop .btn{width:fit-content}
+.lfig{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lfig svg{width:100%;height:auto;max-height:320px}
+.lfig figcaption{font-size:.86rem;color:var(--muted);line-height:1.5}
+.fig-row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fig-row svg{flex:1 1 140px;max-width:280px}
+.fig-row.stack svg{flex:1 1 280px;max-width:360px}
+.fig-row.ion{flex-wrap:nowrap}
+.fig-row.ion svg{flex:1 1 0;min-width:0;max-width:190px}
+.fig-row.ion .fig-arrow{flex:none}
+div.ex details summary{cursor:pointer;font-weight:700;color:var(--accent);margin-top:8px}
+.fig-arrow{font-size:1.8rem;display:flex;flex-direction:column;align-items:center;color:var(--muted);line-height:1}
+.fig-arrow small{font-size:.7rem;font-family:var(--f-mono)}
+.fig-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted);justify-content:center}
+.fig-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.rd-ai{display:flex;gap:6px;flex-wrap:wrap}
+.rd-ai-out{border-left:3px solid var(--accent);padding:2px 0 2px 14px}
+.read-mark{font-size:.7rem;font-family:var(--f-mono);color:var(--ok);margin-left:auto;border:1px solid var(--ok);border-radius:999px;padding:1px 8px;white-space:nowrap;align-self:center}
 .tool-cta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mode{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -804,6 +836,7 @@ window.MathJax = {
 };
 </script>
 <script src="bank.js"></script>
+<script src="learn.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js"></script>
@@ -1470,6 +1503,7 @@ function renderCourse(){
   if (writeState && writeState.course === activeCourse) { renderWrite(body); return; }
   if (practiceState && practiceState.course === activeCourse) { renderPractice(body); return; }
   if (quizState && quizState.course === activeCourse) { renderCourseQuiz(body); return; }
+  if (readState && readState.course === activeCourse) { renderRead(body); return; }
   body.innerHTML = `
     <div class="course-intro">
       <div class="panel"><div class="eyebrow ${c.cls}">Kurs</div><h2 class="${c.cls}">${esc(activeCourse)}</h2><p>${esc(c.intro)}</p>
@@ -1481,10 +1515,11 @@ function renderCourse(){
     </div>
     <div class="areas">${c.areas.map((a, i) => `
       <article class="panel area">
-        <h3><span class="num">${String(i + 1).padStart(2, '0')}</span>${esc(a.t)}</h3>
+        <h3><span class="num">${String(i + 1).padStart(2, '0')}</span>${esc(a.t)}${isRead(activeCourse, i) ? '<span class="read-mark">✓ Läst</span>' : ''}</h3>
         <ul>${a.p.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
         ${a.f && a.f.length ? `<div class="formulas">${a.f.map(([l, t]) => `<div class="formula"><span class="lbl">${esc(l)}</span>${c.math ? `<span class="tex">${esc('$' + t + '$')}</span>` : `<span class="txt">${esc(t)}</span>`}</div>`).join('')}</div>` : ''}
         <div class="acts">
+          <button class="btn small primary" type="button" data-read="${i}">Läs</button>
           <button class="btn small" type="button" data-ask="Förklara området ”${esc(a.t)}” i ${esc(activeCourse)} från grunden, med ett enkelt exempel och vanliga misstag.">Förklara</button>
           <button class="btn small" type="button" data-practice="${i}">Öva</button>
           <button class="btn small quiz-btn" type="button" data-quiz="${i}">Quiz</button>
@@ -1495,7 +1530,7 @@ function renderCourse(){
 $('#course-select').addEventListener('change', e => {
   activeCourse = e.target.value; store.set('pr_course', activeCourse);
   if (quizState && quizState.ctl) quizState.ctl.abort();
-  writeState = null; practiceState = null;
+  writeState = null; practiceState = null; readState = null;
   quizState = null;
   renderCourse();
 });
@@ -1705,6 +1740,128 @@ function renderCourseQuiz(body){
     if (st.done) { const r = Object.entries(st.quiz).filter(([i, a]) => st.pk.quiz[i] && st.pk.quiz[i].answer === a).length; done.querySelector('.qz-done').textContent = `Klart! ${r} av ${st.pk.quiz.length} rätt.`; }
   }
 }
+/* ---------- Läs: lärobokstext per kapitel ---------- */
+let readState = null;
+const isRead = (course, i) => !!(store.get('pr_read') || {})[course + '|' + i];
+const curLearn = () => readState && window.LEARN && window.LEARN[readState.course] && window.LEARN[readState.course][readState.area];
+// [[ord]] eller [[visad text|begrepp]] blir ett tryckbart begrepp
+const termify = md => String(md).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, shown, key) => `<span class="term" data-term="${esc((key || shown).toLowerCase())}" tabindex="0" role="button">${esc(shown)}</span>`);
+const untermify = md => String(md).replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1');
+function renderRead(body){
+  const st = readState, c = COURSES[st.course], area = c.areas[st.area];
+  const L = curLearn();
+  body.innerHTML = `
+    <div><button class="btn ghost small" type="button" data-ract="back">← Tillbaka till ${esc(c.full)}</button></div>
+    <article class="reader">
+      <div class="eyebrow ${c.cls}">Läs · ${esc(c.full)} · Kapitel ${st.area + 1}</div>
+      <h2></h2>
+      <div id="rd-body" class="reader"></div>
+    </article>`;
+  body.querySelector('h2').textContent = area.t;
+  const rb = body.querySelector('#rd-body');
+  if (!L) {
+    rb.innerHTML = `<div class="notice">Texten till det här kapitlet är inte skriven än. Under tiden kan AI:n förklara kapitlet från grunden.</div><div><button class="btn primary" type="button" data-ract="ai-explain">Låt AI:n förklara kapitlet</button></div>`;
+    return;
+  }
+  const meta = document.createElement('p'); meta.className = 'rd-meta';
+  meta.textContent = `Cirka ${L.minutes} minuters läsning · Tryck på understrukna ord för att se vad de betyder.`;
+  const why = document.createElement('div'); why.className = 'rd-why';
+  why.innerHTML = '<b>Varför behöver du det här?</b>';
+  const wp = document.createElement('p'); wp.textContent = L.why; why.append(wp);
+  rb.append(meta, why);
+  L.sections.forEach((sec, i) => {
+    const el = document.createElement('section'); el.className = 'rd-sec';
+    const h = document.createElement('h3'); h.textContent = `${i + 1}. ${sec.h}`;
+    const md = document.createElement('div'); md.className = 'md'; md.innerHTML = mdHTML(termify(sec.body));
+    el.append(h, md);
+    if (sec.fig && window.LEARN_FIG && window.LEARN_FIG[sec.fig]) { const f = document.createElement('div'); f.innerHTML = window.LEARN_FIG[sec.fig](); el.append(f.firstElementChild); }
+    if (sec.pt) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.dataset.ract = 'pt'; b.textContent = 'Öppna hela periodiska systemet'; b.style.width = 'fit-content'; el.append(b); }
+    const ai = document.createElement('div'); ai.className = 'rd-ai';
+    ai.innerHTML = `<button class="btn small" type="button" data-rai="simple" data-i="${i}">Förklara enklare</button><button class="btn small" type="button" data-rai="example" data-i="${i}">Ge ett exempel till</button>`;
+    const out = document.createElement('div'); out.className = 'rd-ai-out md'; out.dataset.rout = i;
+    const saved = st.ai[i];
+    if (saved) { out.innerHTML = mdHTML(saved.text); } else out.hidden = true;
+    el.append(ai, out);
+    rb.append(el);
+  });
+  const ex = document.createElement('section'); ex.className = 'rd-sec';
+  ex.innerHTML = '<h3>Lösta exempel</h3>';
+  L.examples.forEach((x, i) => {
+    const box = document.createElement('div'); box.className = 'ex';
+    const q = document.createElement('div'); q.className = 'md'; q.innerHTML = `<p class="eyebrow" style="margin:0 0 4px">Exempel ${i + 1}</p>` + mdHTML(x.q);
+    const d = document.createElement('details');
+    const sm = document.createElement('summary'); sm.textContent = 'Visa lösning';
+    const a = document.createElement('div'); a.className = 'md'; a.style.marginTop = '8px'; a.innerHTML = mdHTML(x.a);
+    d.append(sm, a); box.append(q, d); ex.append(box);
+  });
+  rb.append(ex);
+  const mis = document.createElement('section'); mis.className = 'rd-sec';
+  mis.innerHTML = '<h3>Vanliga misstag</h3>';
+  const ml = document.createElement('div'); ml.className = 'md rd-box bad-box'; ml.innerHTML = mdHTML(L.mistakes.map(m => '- ' + m).join('\n'));
+  mis.append(ml); rb.append(mis);
+  const sum = document.createElement('section'); sum.className = 'rd-sec';
+  sum.innerHTML = '<h3>Sammanfattning</h3>';
+  const sl = document.createElement('div'); sl.className = 'md rd-box'; sl.innerHTML = mdHTML(L.summary.map(m => '- ' + m).join('\n'));
+  sum.append(sl); rb.append(sum);
+  const chk = document.createElement('section'); chk.className = 'rd-sec';
+  chk.innerHTML = '<h3>Kolla att du förstått</h3><p class="gtip" style="margin:0">Tre snabba frågor från frågebanken.</p>';
+  if (!st.check) st.check = { quiz: {}, pk: { quiz: bankQuestions({ course: st.course, area: st.area, n: 3 }) } };
+  if (st.check.pk.quiz.length) { const w = document.createElement('div'); renderQuiz(w, st.check.pk, st.check, () => { st.check = null; renderCourse(); }); chk.append(w); }
+  rb.append(chk);
+  const end = document.createElement('div'); end.className = 'key-row';
+  const done = isRead(st.course, st.area);
+  end.innerHTML = `<button class="btn ${done ? '' : 'primary'}" type="button" data-ract="mark">${done ? '✓ Markerat som läst' : 'Markera kapitlet som läst'}</button><button class="btn" type="button" data-practice="${st.area}">Öva på kapitlet</button><button class="btn quiz-btn" type="button" data-quiz="${st.area}">Quiz</button>`;
+  rb.append(end);
+  typeset(rb);
+}
+async function readAI(i, mode){
+  const st = readState, L = curLearn(); if (!L) return;
+  const sec = L.sections[i], c = COURSES[st.course];
+  const out = document.querySelector(`[data-rout="${i}"]`); if (!out) return;
+  out.hidden = false;
+  if (!apiKey) { out.textContent = errCopy({ code: 'no_key' }); return; }
+  out.innerHTML = '<span class="thinking">Tänker</span>';
+  const prompt = `Du hjälper en gymnasieelev som läser om ”${sec.h}” i kursen ${c.full} och inte riktigt har förstått. Här är texten eleven läser:
+
+${untermify(sec.body)}
+
+${mode === 'simple' ? 'Förklara samma sak ENKLARE: korta meningar, vardagliga jämförelser och inga nya svåra ord utan förklaring. Högst 150 ord.' : 'Ge ETT nytt, konkret exempel som visar samma sak, och gå igenom det steg för steg. Högst 180 ord.'}
+Svara på svenska. Matematik med $...$ och kemi med $\\ce{...}$. Lägg inte till någon ”Testa dig själv”-fråga.`;
+  try {
+    const r = await sampleFn(prompt, { noThink: true, onText: ({ text }) => { const o = document.querySelector(`[data-rout="${i}"]`); if (o) renderMd(o, text, { math: false }); } });
+    if (readState !== st) return;
+    st.ai[i] = { mode, text: (mode === 'simple' ? '**Enklare förklaring:**\n\n' : '**Ett exempel till:**\n\n') + r.text };
+    const o = document.querySelector(`[data-rout="${i}"]`); if (o) renderMd(o, st.ai[i].text);
+  } catch (e) {
+    const o = document.querySelector(`[data-rout="${i}"]`); if (o) o.textContent = errCopy(e);
+  }
+}
+// Begreppsruta när man trycker på ett understruket ord
+function showTerm(el){
+  const old = $('#term-pop'); if (old) old.remove();
+  const L = curLearn(); if (!L) return;
+  const key = el.dataset.term, def = L.terms[key];
+  const pop = document.createElement('div'); pop.className = 'term-pop'; pop.id = 'term-pop'; pop.setAttribute('role', 'dialog');
+  const h = document.createElement('b'); h.textContent = key[0].toUpperCase() + key.slice(1);
+  const p = document.createElement('p'); p.textContent = def || 'Det här begreppet saknar förklaring än. Fråga AI:n!';
+  const ask = document.createElement('button'); ask.type = 'button'; ask.className = 'btn small'; ask.textContent = `Fråga AI om ”${key}”`;
+  ask.onclick = () => { const c = COURSES[readState.course]; pop.remove(); chatCourse = readState.course; renderCourseChips(); go('fraga'); send(`Förklara begreppet ”${key}” i ${c.full} enkelt, med en vardaglig jämförelse och ett exempel.`, `Vad betyder ”${key}”?`); };
+  pop.append(h, p, ask);
+  document.body.append(pop);
+  const r = el.getBoundingClientRect(), w = pop.offsetWidth;
+  pop.style.top = (r.bottom + window.scrollY + 8) + 'px';
+  pop.style.left = Math.max(8, Math.min(r.left + window.scrollX, window.scrollX + document.documentElement.clientWidth - w - 8)) + 'px';
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.term');
+  if (t) { showTerm(t); return; }
+  const pop = $('#term-pop'); if (pop && !e.target.closest('#term-pop')) pop.remove();
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('term')) { e.preventDefault(); showTerm(e.target); }
+  if (e.key === 'Escape') { const pop = $('#term-pop'); if (pop) pop.remove(); }
+});
+
 /* ---------- Öva / Testa mig: välj först ---------- */
 let practiceState = null;
 const SOL_LABEL = { dolda: 'lösningar dolda', direkt: 'lösningar direkt', ingen: 'utan lösningar' };
@@ -2002,6 +2159,26 @@ function renderWrite(body){
   typeset(wb);
 }
 $('#course-body').addEventListener('click', e => {
+  const rd = e.target.closest('[data-read]');
+  if (rd) { readState = { course: activeCourse, area: Number(rd.dataset.read), ai: {} }; quizState = null; practiceState = null; writeState = null; renderCourse(); window.scrollTo(0, 0); return; }
+  const ra = e.target.closest('[data-ract]');
+  if (ra && readState) {
+    const a = ra.dataset.ract, st = readState, c = COURSES[st.course];
+    if (a === 'back') { readState = null; renderCourse(); window.scrollTo(0, 0); }
+    else if (a === 'mark') {
+      const m = store.get('pr_read') || {}; const k = st.course + '|' + st.area;
+      if (m[k]) delete m[k]; else m[k] = Date.now();
+      store.set('pr_read', m);
+      ra.textContent = m[k] ? '✓ Markerat som läst' : 'Markera kapitlet som läst';
+      ra.classList.toggle('primary', !m[k]);
+      if (m[k]) toast('Bra jobbat! Kapitlet är markerat som läst.');
+    }
+    else if (a === 'ai-explain') { chatCourse = st.course; renderCourseChips(); go('fraga'); send(`Förklara kapitlet ”${c.areas[st.area].t}” i ${c.full} från grunden för någon som inte kan något om det. Förklara varje begrepp, använd vardagliga jämförelser och ge exempel.`, `Förklara kapitlet: ${c.areas[st.area].t}`); }
+    else if (a === 'pt') openPTBig();
+    return;
+  }
+  const rai = e.target.closest('[data-rai]');
+  if (rai && readState) { readAI(Number(rai.dataset.i), rai.dataset.rai); return; }
   const pr = e.target.closest('[data-practice]');
   if (pr) {
     const saved = store.get('pr_prac') || {};
@@ -3667,7 +3844,7 @@ function runIntro(){
 $('#brand-home').addEventListener('click', e => {
   e.preventDefault();
   if (quizState && quizState.ctl) quizState.ctl.abort();
-  quizState = null; practiceState = null; writeState = null; openPackId = null;
+  quizState = null; practiceState = null; writeState = null; readState = null; openPackId = null;
   if (!$('#sheet').hidden && window.innerWidth < 1180) sheetOpen(false);
   go('fraga');
   renderCourse(); renderPackList();
