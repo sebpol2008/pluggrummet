@@ -14,7 +14,7 @@
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var KEYS = ['pr_courses', 'pr_levels', 'pr_course', 'pr_chat', 'pr_chat_course', 'pr_packs', 'pr_qhist', 'pr_qstats',
     'pr_bank_seen', 'pr_qbank_ai', 'pr_write', 'pr_read', 'pr_prac', 'pr_sheet_course', 'pr_make_mode', 'pr_kit_last',
-    'pr_qn', 'pr_search', 'pr_accent', 'pr_size', 'pr_theme', 'pr_intro'];
+    'pr_qn', 'pr_search', 'pr_exam', 'pr_exam_hist', 'pr_accent', 'pr_size', 'pr_theme', 'pr_intro'];
   var CHUNK = 200000; // tecken per Firestore-dokument (gränsen är 1 MB)
 
   var LS = null;
@@ -69,6 +69,18 @@
       return uniq(a.concat(b), function (p) { return p && p.id; }).sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); });
     },
     pr_courses: function (a, b) { return Array.isArray(a) && Array.isArray(b) ? uniq(a.concat(b), J) : a; },
+    pr_exam: function (a, b) {
+      var G = 'FEDCBA', out = {};
+      Object.keys(b).forEach(function (k) { out[k] = b[k]; });
+      Object.keys(a).forEach(function (k) {
+        var x = a[k], y = out[k];
+        if (!y) { out[k] = x; return; }
+        var newer = (x.at || 0) >= (y.at || 0) ? x : y;
+        out[k] = { n: Math.max(x.n || 0, y.n || 0), best: G.indexOf(x.best) >= G.indexOf(y.best) ? x.best : y.best, last: newer.last, at: newer.at, pts: newer.pts };
+      });
+      return out;
+    },
+    pr_exam_hist: objMerge(40),
     pr_read: objMerge(999), pr_qstats: objMerge(999), pr_qhist: objMerge(80), pr_bank_seen: objMerge(40), pr_qbank_ai: objMerge(30)
   };
   function mergeVal(k, local, remote, localNewer) {

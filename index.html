@@ -420,6 +420,35 @@ div.ex details summary{cursor:pointer;font-weight:700;color:var(--accent);margin
 .fig-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .rd-ai{display:flex;gap:6px;flex-wrap:wrap}
 .rd-ai-out{border-left:3px solid var(--accent);padding:2px 0 2px 14px}
+.marks{margin-left:auto;display:flex;gap:6px;align-self:center;flex-wrap:wrap;justify-content:flex-end}
+.marks .read-mark{margin-left:0}
+.exam-mark{font-size:.7rem;font-family:var(--f-mono);font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap;background:var(--ok);color:var(--paper)}
+.g-A,.g-B{--g:#2fbf71}.g-C,.g-D{--g:#4c8dff}.g-E{--g:#d9a21b}.g-F{--g:#e5484d}
+.exam-mark.g-A,.exam-mark.g-B,.exam-mark.g-C,.exam-mark.g-D,.exam-mark.g-E{background:var(--g);color:#0b1020}
+.btn.exam-btn{border-color:var(--ok);color:var(--ok)}
+.xbar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin:8px 0}
+.xbar i{display:block;height:100%;background:var(--ok);border-radius:4px;transition:width .4s}
+.ex-prog b{font-size:1.05rem}
+.ex-q{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.ex-qhead{display:flex;gap:8px;align-items:center}
+.ex-pts{margin-left:auto;font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.ex-pts.ok{color:var(--ok)}.ex-pts.bad{color:#e5484d}.ex-pts.part{color:#d9a21b}
+.lv-badge{font-family:var(--f-mono);font-size:.7rem;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.lv-badge.lv-E{color:#d9a21b;border-color:#d9a21b}.lv-badge.lv-C{color:#4c8dff;border-color:#4c8dff}.lv-badge.lv-A{color:#2fbf71;border-color:#2fbf71}
+.ex-opts{display:grid;gap:8px}
+.ex-opt{text-align:left;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+.ex-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.ex-ans{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical;min-height:90px}
+.ex-img-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ex-img-n{font-size:.85rem;color:var(--ok)}
+.ex-result{display:flex;gap:18px;align-items:center;margin-bottom:12px}
+.ex-grade{flex:none;width:84px;height:84px;border-radius:20px;display:grid;place-items:center;font-size:2.6rem;font-weight:800;background:var(--g);color:#0b1020}
+.ex-sum{margin-top:8px}
+.ex-your{border-left:3px solid var(--line);padding-left:10px}
+.ex-fb{border-left:3px solid var(--accent);padding-left:10px}
+.ex-q details summary{cursor:pointer;font-weight:700}
+.ex-sol{margin-top:8px}
+@media (max-width:520px){.ex-result{flex-direction:column;align-items:flex-start}}
 .read-mark{font-size:.7rem;font-family:var(--f-mono);color:var(--ok);margin-left:auto;border:1px solid var(--ok);border-radius:999px;padding:1px 8px;white-space:nowrap;align-self:center}
 .iparts{display:flex;flex-direction:column;gap:8px}
 .ipart{display:flex;flex-direction:column;gap:2px;border-left:3px solid var(--accent);padding-left:12px}
@@ -1617,6 +1646,7 @@ function renderCourse(){
   const body = $('#course-body');
   const c = COURSES[activeCourse];
   if (!c) { body.innerHTML = '<div class="empty">Du har inte valt några kurser än. <button class="btn small primary" type="button" data-pick-courses>Välj mina kurser</button></div>'; return; }
+  if (examState && examState.course === activeCourse) { renderExam(body); return; }
   if (writeState && writeState.course === activeCourse) { renderWrite(body); return; }
   if (practiceState && practiceState.course === activeCourse) { renderPractice(body); return; }
   if (quizState && quizState.course === activeCourse) { renderCourseQuiz(body); return; }
@@ -1628,11 +1658,13 @@ function renderCourse(){
         <button class="btn small" type="button" data-practice="all" data-test="1">Testa mig</button>
         <button class="btn small quiz-btn" type="button" data-quiz="all">Quiz på hela kursen</button>${c.writing ? '<button class="btn small quiz-btn" type="button" data-write="1">Skrivträning</button>' : ''}</div>
       </div>
+      ${(() => { const done = c.areas.filter((_, i) => examBest(activeCourse, i)).length, pct = Math.round(100 * done / c.areas.length);
+        return `<div class="panel ex-prog"><div class="eyebrow">Din progress</div><b>${done} av ${c.areas.length} moment klarade</b><div class="xbar"><i style="width:${pct}%"></i></div><small class="lede" style="margin:0">Ett moment är klarat när du fått minst E på dess slutprov. Tryck ”Slutprov” på ett moment för att börja.</small></div>`; })()}
       <div class="panel"><div class="eyebrow">Tips inför provet</div><ul class="tips">${c.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
     </div>
     <div class="areas">${c.areas.map((a, i) => `
       <article class="panel area">
-        <h3><span class="num">${String(i + 1).padStart(2, '0')}</span>${esc(a.t)}${isRead(activeCourse, i) ? '<span class="read-mark">✓ Läst</span>' : ''}</h3>
+        <h3><span class="num">${String(i + 1).padStart(2, '0')}</span>${esc(a.t)}<span class="marks">${isRead(activeCourse, i) ? '<span class="read-mark">✓ Läst</span>' : ''}${examBest(activeCourse, i) ? `<span class="exam-mark g-${examBest(activeCourse, i)}" title="Slutprovet är klarat. Bästa betyg: ${examBest(activeCourse, i)}">✓ Klarat · ${examBest(activeCourse, i)}</span>` : ''}</span></h3>
         <ul>${a.p.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
         ${a.f && a.f.length ? `<div class="formulas">${a.f.map(([l, t]) => `<div class="formula"><span class="lbl">${esc(l)}</span>${c.math ? `<span class="tex">${esc('$' + t + '$')}</span>` : `<span class="txt">${esc(t)}</span>`}</div>`).join('')}</div>` : ''}
         <div class="acts">
@@ -1640,6 +1672,7 @@ function renderCourse(){
           <button class="btn small" type="button" data-ask="Förklara området ”${esc(a.t)}” i ${esc(activeCourse)} från grunden, med ett enkelt exempel och vanliga misstag.">Fråga AI</button>
           <button class="btn small" type="button" data-practice="${i}">Öva</button>
           <button class="btn small quiz-btn" type="button" data-quiz="${i}">Quiz</button>
+          <button class="btn small exam-btn" type="button" data-exam="${i}">Slutprov</button>
         </div>
       </article>`).join('')}</div>`;
   typeset(body);
@@ -1648,7 +1681,7 @@ $('#course-select').addEventListener('change', e => {
   activeCourse = e.target.value; store.set('pr_course', activeCourse);
   if (quizState && quizState.ctl) quizState.ctl.abort();
   writeState = null; practiceState = null; readState = null;
-  quizState = null;
+  quizState = null; if (examState && examState.ctl) examState.ctl.abort(); examState = null;
   renderCourse();
 });
 /* ---------- Quiz per kapitel ---------- */
@@ -1856,6 +1889,325 @@ function renderCourseQuiz(body){
     qb.append(done);
     if (st.done) { const r = Object.entries(st.quiz).filter(([i, a]) => st.pk.quiz[i] && st.pk.quiz[i].answer === a).length; done.querySelector('.qz-done').textContent = `Klart! ${r} av ${st.pk.quiz.length} rätt.`; }
   }
+}
+/* ---------- Slutprov per moment ---------- */
+// Ett riktigt skriftligt prov: nästan bara egna svar och uträkningar. AI:n gör provet, rättar med delpoäng
+// efter en bedömningsmall, och appen räknar fram betyget (F–A) på samma sätt som ett prov i skolan.
+let examState = null;
+const GRADES = ['F', 'E', 'D', 'C', 'B', 'A'];
+const examKey = st => st.course + '|' + st.area;
+function examResults(){ const r = store.get('pr_exam'); return r && typeof r === 'object' ? r : {}; }
+function examBest(course, i){ const r = examResults()[course + '|' + i]; return r && r.best && r.best !== 'F' ? r.best : ''; }
+function saveExamDraft(){
+  const st = examState; if (!st) return;
+  if (!/run|grading|result|gradeErr/.test(st.phase)) { store.set('pr_exam_draft', null); return; }
+  store.set('pr_exam_draft', { course: st.course, area: st.area, exam: st.exam, answers: st.answers, phase: st.phase === 'grading' ? 'gradeErr' : st.phase, result: st.result || null, t0: st.t0 });
+}
+function examPrompt(st){
+  const c = COURSES[st.course], a = c.areas[st.area];
+  const learn = window.LEARN && window.LEARN[st.course] && window.LEARN[st.course][st.area];
+  const seen = ((store.get('pr_exam_hist') || {})[examKey(st)] || []).slice(-24);
+  const m = c.math;
+  return `Du är en erfaren gymnasielärare i Sverige och ska skriva ett riktigt SLUTPROV på ett moment, som ett skriftligt prov i skolan.
+Kurs: ${c.full}.
+Moment: ${a.t}.
+Momentets innehåll (håll dig strikt till detta, inget från andra kurser eller högre kurser):
+${a.p.map(p => '- ' + p).join('\n')}
+${a.f && a.f.length ? 'Formler i momentet: ' + a.f.map(([l, t]) => l + ': ' + t).join('; ') : ''}
+${learn && learn.terms ? 'Viktiga begrepp: ' + Object.keys(learn.terms).slice(0, 30).join(', ') : ''}
+
+Provet ska ha exakt 9 uppgifter i den här ordningen:
+1–2. E-nivå, flerval ("type": "mc"), 1 poäng var. Snabba kontrollfrågor på grundbegrepp. Fyra alternativ, exakt ett rätt.
+3–4. E-nivå, skriftliga ("type": "open"), 2 poäng var. ${m ? 'Standarduppgifter i ett eller två steg där eleven själv räknar och visar uträkningen.' : 'Eleven förklarar ett begrepp eller ger exempel med egna ord.'}
+5–7. C-nivå, skriftliga, 3 poäng var. ${m ? 'Uppgifter i flera steg som kombinerar begrepp. Eleven ska räkna, visa uträkningen och motivera.' : 'Eleven ska förklara samband, jämföra och resonera med välgrundade motiveringar.'}
+8–9. A-nivå, skriftliga, 4 poäng var. ${m ? 'Komplexa problem som eleven inte sett förut: flera steg, att själv ställa upp en modell eller ekvation, generalisera, eller visa och motivera varför något gäller.' : 'Analys och nyanserade resonemang: ta ställning, värdera, se konsekvenser och olika perspektiv, med utförliga motiveringar.'}
+Uppgifterna ska vara på riktig provnivå, som ett prov läraren ger, inte för lätta. Skriftliga uppgifter får INTE vara flerval eller sant/falskt. Använd nya siffror och situationer. Skriv tydligt vad eleven ska svara på${m ? ' och att uträkningen ska visas' : ''}. Avslöja inte svaret i frågan.
+${seen.length ? 'Eleven har redan fått de här uppgifterna. Ställ inte samma eller nästan samma igen:\n' + seen.map(q => '- ' + q.slice(0, 140)).join('\n') : ''}
+Variationsnummer: ${Math.floor(Math.random() * 100000)}
+
+Svara ENDAST med JSON i exakt detta format:
+{"questions": [
+  {"level": "E", "type": "mc", "points": 1, "question": "...", "options": ["...", "...", "...", "..."], "answer": 0, "solution": "kort förklaring"},
+  {"level": "C", "type": "open", "points": 3, "question": "...", "solution": "fullständig lösning eller exempelsvar, steg för steg", "rubric": ["+1 p: ...", "+1 p: ...", "+1 p: ..."]}
+]}
+rubric: en rad per poäng som säger exakt vad som ger poängen (till exempel rätt metod, korrekt beräkning, korrekt svar med enhet, korrekt motivering). Antalet rader ska vara lika med poängen.
+Matematik skrivs med $...$, kemi med $\\ce{...}$ (dollartecknen MÅSTE alltid finnas runt \\ce{...}), dubbla backslash i JSON.`;
+}
+function normExam(v){
+  const list = Array.isArray(v) ? v : (v && Array.isArray(v.questions) ? v.questions : []);
+  const out = [];
+  for (const q of list) {
+    if (!q || !q.question) continue;
+    const level = normLv(q.level) || 'C';
+    const mc = q.type === 'mc' && Array.isArray(q.options) && q.options.length >= 2 && q.options[q.answer] !== undefined;
+    if (q.type === 'mc' && !mc) continue;
+    const def = mc ? 1 : level === 'E' ? 2 : level === 'C' ? 3 : 4;
+    const points = Math.max(1, Math.min(6, Math.round(Number(q.points)) || def));
+    out.push({
+      level, type: mc ? 'mc' : 'open', points, question: String(q.question),
+      options: mc ? q.options.map(String) : undefined, answer: mc ? Number(q.answer) : undefined,
+      solution: String(q.solution || ''), rubric: Array.isArray(q.rubric) ? q.rubric.map(String).slice(0, 8) : []
+    });
+  }
+  if (out.filter(q => q.type === 'open').length < 4) throw { code: 'invalid_json', message: '' };
+  return { questions: out };
+}
+async function startExam(){
+  const st = examState; if (!st) return;
+  if (!apiKey) { st.phase = 'error'; st.err = errCopy({ code: 'no_key' }); renderCourse(); return; }
+  st.phase = 'loading'; st.err = ''; st.answers = {}; st.imgs = {}; st.result = null; st.t0 = Date.now();
+  renderCourse(); window.scrollTo(0, 0);
+  st.ctl = new AbortController();
+  const tick = setInterval(() => { const el = $('#ex-progress'); if (el && examState === st && st.phase === 'loading') el.textContent = `AI:n skriver provet... ${Math.round((Date.now() - st.t0) / 1000)} s (brukar ta 20–60 s)`; }, 1000);
+  try {
+    st.exam = normExam(await sampleFn.json(examPrompt(st), { signal: st.ctl.signal }));
+    st.phase = 'run'; st.t0 = Date.now();
+    const h = store.get('pr_exam_hist') || {};
+    h[examKey(st)] = [...(h[examKey(st)] || []), ...st.exam.questions.filter(q => q.type === 'open').map(q => q.question.slice(0, 200))].slice(-40);
+    store.set('pr_exam_hist', h);
+  } catch (e) {
+    st.phase = e && e.code === 'cancelled' ? 'intro' : 'error'; st.err = errCopy(e);
+  }
+  clearInterval(tick); st.ctl = null;
+  saveExamDraft();
+  if (examState === st) { renderCourse(); window.scrollTo(0, 0); }
+}
+function examGrade(pts){
+  const p = l => pts[l][1] ? pts[l][0] / pts[l][1] : 0;
+  const e = p('E'), c = p('C'), a = p('A');
+  if (e < 0.6) return 'F';
+  if (c < 0.35) return 'E';
+  if (c < 0.6) return 'D';
+  if (a < 0.35) return 'C';
+  if (a < 0.6) return 'B';
+  return 'A';
+}
+async function shrinkImg(file){
+  try {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    return await new Promise(r => cv.toBlob(b => r(b || file), 'image/jpeg', 0.85));
+  } catch { return file; }
+}
+async function gradeExam(){
+  const st = examState; if (!st || !st.exam) return;
+  const c = COURSES[st.course], a = c.areas[st.area], qs = st.exam.questions;
+  st.phase = 'grading'; st.err = ''; renderCourse(); window.scrollTo(0, 0);
+  const res = qs.map((q, i) => {
+    if (q.type === 'mc') { const ok = st.answers[i] === q.answer; return { points: ok ? q.points : 0, feedback: ok ? 'Rätt.' : 'Fel svar.' }; }
+    return null;
+  });
+  const images = [];
+  const toGrade = qs.map((q, i) => ({ q, i })).filter(({ q, i }) => q.type === 'open' && ((st.answers[i] || '').trim() || (st.imgs[i] || []).length));
+  qs.forEach((q, i) => { if (q.type === 'open' && !res[i] && !toGrade.some(x => x.i === i)) res[i] = { points: 0, feedback: 'Inget svar.' }; });
+  let summary = '';
+  try {
+    if (toGrade.length) {
+      const blocks = toGrade.map(({ q, i }) => {
+        const imgs = (st.imgs[i] || []).map(b => { images.push(b); return images.length; });
+        return `UPPGIFT ${i + 1} (${q.level}-nivå, max ${q.points} p)
+Fråga: ${q.question}
+Bedömningsmall: ${q.rubric.join(' | ') || '(ingen, bedöm själv)'}
+Lösning: ${q.solution}
+Elevens svar: ${(st.answers[i] || '').trim() || '(skrivet på bild)'}${imgs.length ? `\nEleven har bifogat bild ${imgs.join(' och ')} med sin uträkning.` : ''}`;
+      }).join('\n\n---\n\n');
+      const prompt = `Du är en rättvis och noggrann gymnasielärare i Sverige som rättar ett skriftligt prov i ${c.full}, moment ”${a.t}”.
+Rätta varje elevsvar mot bedömningsmallen och ge poäng. Ge delpoäng: rätt metod eller tankegång ger poäng även om ett räknefel gör slutsvaret fel. Ge INTE poäng för sådant som inte står i svaret, och inte för ett rätt slutsvar utan uträkning när uträkning krävs. Var rättvis: inte snäll, inte elak.
+${images.length ? 'Bilderna är numrerade i den ordning de bifogas.\n' : ''}
+${blocks}
+
+Svara ENDAST med JSON:
+{"results": [{"q": 3, "points": 1, "feedback": "1–3 meningar: vad som var rätt, vad som saknades och hur man gör rätt"}], "summary": "2–4 meningar till eleven: styrkor, och vad hen ska öva på för att nå nästa betyg"}
+"q" är uppgiftens nummer. Ta med alla uppgifter ovan. Matematik med $...$, dubbla backslash i JSON.`;
+      st.ctl = new AbortController();
+      const v = await sampleFn.json(prompt, { signal: st.ctl.signal, images });
+      const list = (v && Array.isArray(v.results)) ? v.results : [];
+      toGrade.forEach(({ q, i }) => {
+        const r = list.find(x => Number(x.q) === i + 1);
+        if (!r) throw { code: 'invalid_json', message: '' };
+        res[i] = { points: Math.max(0, Math.min(q.points, Math.round(Number(r.points) * 2) / 2 || 0)), feedback: String(r.feedback || '') };
+      });
+      summary = String((v && v.summary) || '');
+    }
+  } catch (e) {
+    st.ctl = null;
+    if (examState !== st) return;
+    st.phase = 'gradeErr'; st.err = (e && e.code === 'cancelled' ? 'Rättningen avbröts.' : errCopy(e)) + ' Dina svar är sparade, så du kan försöka rätta igen.';
+    saveExamDraft(); renderCourse(); window.scrollTo(0, 0); return;
+  }
+  st.ctl = null;
+  const pts = { E: [0, 0], C: [0, 0], A: [0, 0] };
+  qs.forEach((q, i) => { pts[q.level][0] += res[i].points; pts[q.level][1] += q.points; });
+  const grade = examGrade(pts);
+  st.result = { res, pts, grade, summary, at: Date.now() };
+  const all = examResults(), k = examKey(st), o = all[k] || { n: 0, best: 'F' };
+  all[k] = { n: (o.n || 0) + 1, best: GRADES.indexOf(grade) > GRADES.indexOf(o.best || 'F') ? grade : (o.best || 'F'), last: grade, at: Date.now(), pts };
+  store.set('pr_exam', all);
+  st.newBest = GRADES.indexOf(grade) > GRADES.indexOf(o.best || 'F') && grade !== 'F';
+  st.phase = 'result'; saveExamDraft();
+  if (examState === st) { renderCourse(); window.scrollTo(0, 0); }
+}
+function renderExam(body){
+  const st = examState, c = COURSES[st.course], a = c.areas[st.area];
+  const rec = examResults()[examKey(st)];
+  body.innerHTML = `
+    <div><button class="btn ghost small" type="button" data-xact="back">← Tillbaka till ${esc(c.full)}</button></div>
+    <div class="pack-head"><div class="eyebrow ${c.cls}">Slutprov · ${esc(c.full)}</div><h2></h2></div>
+    <div id="ex-body"></div>`;
+  body.querySelector('h2').textContent = a.t;
+  const xb = body.querySelector('#ex-body');
+  const recText = rec ? `Du har gjort slutprovet ${rec.n} ${rec.n === 1 ? 'gång' : 'gånger'}. Bästa betyg: <b>${esc(rec.best)}</b>, senaste: <b>${esc(rec.last)}</b>.` : 'Du har inte gjort slutprovet på det här momentet än.';
+  if (st.phase === 'intro' || st.phase === 'error') {
+    xb.innerHTML = `
+      <div class="panel ex-intro">
+        <p style="margin:0">Ett riktigt skriftligt prov på momentet, med uppgifter från <b>E</b> till <b>A</b>. Du ${c.math ? 'räknar och visar dina uträkningar' : 'svarar med egna ord och resonerar'}, precis som på ett prov i skolan. AI:n rättar med delpoäng och sätter ett betyg.</p>
+        <ul class="tips">
+          <li><b>9 uppgifter:</b> 2 snabba flervalsfrågor och 2 skrivuppgifter på E-nivå, 3 på C-nivå och 2 på A-nivå. Totalt 23 poäng.</li>
+          <li><b>Betyget:</b> E kräver godkänt på E-uppgifterna. För C behöver du också klara C-uppgifterna, och för A även A-uppgifterna.</li>
+          ${c.math ? '<li><b>Uträkningar:</b> skriv dem i rutan eller fota det du räknat på papper med 📷-knappen.</li>' : ''}
+          <li>Räkna med <b>30–60 minuter</b>. Dina svar sparas hela tiden, så du kan ta paus.</li>
+          <li>Klarar du minst <b>E</b> räknas momentet som klarat.</li>
+        </ul>
+        <div class="qz-stats">${recText}</div>
+        ${st.phase === 'error' ? `<div class="notice bad">${esc(st.err)}</div>` : ''}
+        <div class="key-row" style="margin-top:0"><button class="btn primary" type="button" data-xact="start">Starta slutprovet</button><button class="btn" type="button" data-read="${st.area}">Läs kapitlet först</button></div>
+      </div>`;
+  } else if (st.phase === 'loading' || st.phase === 'grading') {
+    xb.innerHTML = `<div class="progress panel"><b>${st.phase === 'loading' ? 'Skriver ditt prov' : 'Läraren rättar ditt prov'}</b><div class="bar"><i></i></div><small class="lede" style="margin:0" id="ex-progress">${st.phase === 'loading' ? 'AI:n skriver provet...' : 'AI:n går igenom dina svar och sätter poäng. Det brukar ta 20–60 sekunder.'}</small><div><button class="btn small" type="button" data-xact="stop">Avbryt</button></div></div>`;
+  } else if (st.phase === 'run' || st.phase === 'gradeErr') {
+    const qs = st.exam.questions;
+    const head = document.createElement('div'); head.className = 'notice'; head.style.marginBottom = '12px';
+    head.textContent = `${qs.length} uppgifter · ${qs.reduce((t, q) => t + q.points, 0)} poäng. Dina svar sparas automatiskt. Tryck ”Lämna in provet” längst ner när du är klar.`;
+    xb.append(head);
+    qs.forEach((q, i) => {
+      const box = document.createElement('div'); box.className = 'panel ex-q';
+      box.innerHTML = `<div class="ex-qhead"><b>Uppgift ${i + 1}</b><span class="lv-badge lv-${q.level}">${q.level}</span><span class="ex-pts">${q.points} p</span></div><div class="ex-text"></div>`;
+      renderMd(box.querySelector('.ex-text'), q.question, { math: false });
+      if (q.type === 'mc') {
+        const opts = document.createElement('div'); opts.className = 'ex-opts';
+        q.options.forEach((o, j) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'ex-opt'; b.dataset.xopt = i + ':' + j;
+          b.setAttribute('aria-pressed', String(st.answers[i] === j));
+          renderMd(b, o, { inline: true, math: false }); opts.append(b);
+        });
+        box.append(opts);
+      } else {
+        const ta = document.createElement('textarea'); ta.className = 'ex-ans'; ta.rows = q.level === 'E' ? 4 : 7; ta.dataset.xans = i;
+        ta.placeholder = c.math ? 'Skriv din uträkning och ditt svar här. Till exempel x^2, sqrt(2), 3,5 m/s' : 'Skriv ditt svar här, med egna ord och motiveringar.';
+        ta.value = st.answers[i] || '';
+        box.append(ta);
+        const row = document.createElement('div'); row.className = 'ex-img-row';
+        const n = (st.imgs[i] || []).length;
+        row.innerHTML = `<label class="btn small ghost">📷 ${c.math ? 'Fota din uträkning' : 'Lägg till bild'}<input type="file" accept="image/*" multiple hidden data-ximg="${i}"></label><span class="ex-img-n">${n ? `${n} bild${n > 1 ? 'er' : ''} bifogad${n > 1 ? 'e' : ''}` : ''}</span>${n ? `<button class="btn small ghost" type="button" data-ximgclr="${i}">Ta bort bilder</button>` : ''}`;
+        box.append(row);
+      }
+      xb.append(box);
+    });
+    if (st.phase === 'gradeErr') { const er = document.createElement('div'); er.className = 'notice bad'; er.textContent = st.err; xb.append(er); }
+    const acts = document.createElement('div'); acts.className = 'key-row';
+    acts.innerHTML = `<button class="btn primary" type="button" data-xact="submit">${st.phase === 'gradeErr' ? 'Rätta igen' : 'Lämna in provet'}</button><button class="btn ghost" type="button" data-xact="restart">Börja om med ett nytt prov</button>`;
+    xb.append(acts);
+    if (Object.keys(st.imgs).length) { const nb = document.createElement('p'); nb.className = 'lede'; nb.style.margin = '0'; nb.textContent = 'Bilder sparas bara tills du stänger appen. Lämna in innan dess.'; xb.append(nb); }
+    typeset(xb);
+  } else if (st.phase === 'result') {
+    const r = st.result, qs = st.exam.questions;
+    const tot = r.pts.E[0] + r.pts.C[0] + r.pts.A[0], max = r.pts.E[1] + r.pts.C[1] + r.pts.A[1];
+    const pass = r.grade !== 'F';
+    const top = document.createElement('div'); top.className = 'panel ex-result';
+    top.innerHTML = `<div class="ex-grade g-${r.grade}">${r.grade}</div>
+      <div><b>${pass ? (st.newBest ? 'Momentet är klarat! Nytt bästa betyg.' : 'Momentet är klarat!') : 'Inte godkänt den här gången'}</b>
+      <div class="lede" style="margin:4px 0 0">${tot} av ${max} poäng · E-uppgifter ${r.pts.E[0]}/${r.pts.E[1]} · C-uppgifter ${r.pts.C[0]}/${r.pts.C[1]} · A-uppgifter ${r.pts.A[0]}/${r.pts.A[1]}</div>
+      <div class="ex-sum"></div></div>`;
+    if (r.summary) renderMd(top.querySelector('.ex-sum'), r.summary, { math: false });
+    xb.append(top);
+    qs.forEach((q, i) => {
+      const got = r.res[i];
+      const box = document.createElement('div'); box.className = 'panel ex-q';
+      const full = got.points >= q.points, zero = got.points === 0;
+      box.innerHTML = `<div class="ex-qhead"><b>Uppgift ${i + 1}</b><span class="lv-badge lv-${q.level}">${q.level}</span><span class="ex-pts ${full ? 'ok' : zero ? 'bad' : 'part'}">${got.points} / ${q.points} p</span></div>
+        <div class="ex-text"></div><div class="ex-your"><span class="eyebrow">Ditt svar</span><div class="ex-yt"></div></div>
+        <div class="ex-fb"></div><details><summary>Visa lösningen${q.rubric.length ? ' och bedömningen' : ''}</summary><div class="ex-sol"></div></details>`;
+      renderMd(box.querySelector('.ex-text'), q.question, { math: false });
+      const yt = box.querySelector('.ex-yt');
+      if (q.type === 'mc') renderMd(yt, st.answers[i] === undefined ? '*(inget svar)*' : q.options[st.answers[i]], { math: false });
+      else renderMd(yt, (st.answers[i] || '').trim() ? st.answers[i] : (st.imgs[i] || []).length ? '*(svar på bild)*' : '*(inget svar)*', { math: false });
+      renderMd(box.querySelector('.ex-fb'), got.feedback, { math: false });
+      renderMd(box.querySelector('.ex-sol'), (q.type === 'mc' ? '**Rätt svar:** ' + q.options[q.answer] + '\n\n' : '') + q.solution + (q.rubric.length ? '\n\n**Bedömning:**\n' + q.rubric.map(x => '- ' + x).join('\n') : ''), { math: false });
+      xb.append(box);
+    });
+    const acts = document.createElement('div'); acts.className = 'key-row';
+    acts.innerHTML = `<button class="btn primary" type="button" data-xact="start">Gör ett nytt slutprov</button><button class="btn" type="button" data-xact="help">Gå igenom mina fel med AI</button><button class="btn ghost" type="button" data-xact="back">Tillbaka till kursen</button>`;
+    xb.append(acts);
+    typeset(xb);
+  }
+}
+let examSaveT = null;
+$('#course-body').addEventListener('input', e => {
+  const ta = e.target.closest('[data-xans]');
+  if (!ta || !examState) return;
+  examState.answers[Number(ta.dataset.xans)] = ta.value;
+  clearTimeout(examSaveT); examSaveT = setTimeout(saveExamDraft, 500);
+});
+$('#course-body').addEventListener('change', async e => {
+  const inp = e.target.closest('[data-ximg]');
+  if (!inp || !examState) return;
+  const st = examState, i = Number(inp.dataset.ximg);
+  const files = Array.from(inp.files || []).filter(f => /^image\//.test(f.type)).slice(0, 4);
+  if (!files.length) return;
+  st.imgs[i] = [...(st.imgs[i] || []), ...(await Promise.all(files.map(shrinkImg)))].slice(0, 4);
+  rerenderKeepScroll(); toast('Bilden är bifogad');
+});
+function examClick(e){
+  const op = e.target.closest('[data-xopt]');
+  if (op && examState) {
+    const [i, j] = op.dataset.xopt.split(':').map(Number);
+    examState.answers[i] = j; saveExamDraft();
+    op.parentElement.querySelectorAll('[data-xopt]').forEach(b => b.setAttribute('aria-pressed', String(b === op)));
+    return true;
+  }
+  const ic = e.target.closest('[data-ximgclr]');
+  if (ic && examState) { delete examState.imgs[Number(ic.dataset.ximgclr)]; rerenderKeepScroll(); return true; }
+  const ex = e.target.closest('[data-exam]');
+  if (ex) {
+    const area = Number(ex.dataset.exam), d = store.get('pr_exam_draft');
+    examState = d && d.course === activeCourse && d.area === area && d.exam
+      ? { course: activeCourse, area, exam: d.exam, answers: d.answers || {}, imgs: {}, phase: d.phase, result: d.result, t0: d.t0, err: d.phase === 'gradeErr' ? 'Rättningen blev inte klar förra gången. Tryck ”Rätta igen”.' : '' }
+      : { course: activeCourse, area, phase: 'intro', answers: {}, imgs: {} };
+    readState = null; quizState = null; practiceState = null; writeState = null;
+    renderCourse(); window.scrollTo(0, 0); return true;
+  }
+  const xa = e.target.closest('[data-xact]');
+  if (xa && examState) {
+    const a = xa.dataset.xact, st = examState;
+    if (a === 'back') {
+      if (st.ctl) st.ctl.abort();
+      if (st.phase === 'result') store.set('pr_exam_draft', null);
+      examState = null; renderCourse(); window.scrollTo(0, 0);
+    }
+    else if (a === 'start') startExam();
+    else if (a === 'stop') { if (st.ctl) st.ctl.abort(); }
+    else if (a === 'restart') {
+      if (xa.dataset.confirm !== '1') { xa.dataset.confirm = '1'; xa.textContent = 'Säker? Dina svar försvinner. Tryck igen'; return true; }
+      startExam();
+    }
+    else if (a === 'submit') {
+      const qs = st.exam.questions;
+      const empty = qs.filter((q, i) => q.type === 'mc' ? st.answers[i] === undefined : !(st.answers[i] || '').trim() && !(st.imgs[i] || []).length).length;
+      if (empty && xa.dataset.confirm !== '1') { xa.dataset.confirm = '1'; xa.textContent = `${empty} uppgift${empty > 1 ? 'er' : ''} saknar svar. Lämna in ändå?`; return true; }
+      gradeExam();
+    }
+    else if (a === 'help') {
+      const c = COURSES[st.course], r = st.result, qs = st.exam.questions;
+      const miss = qs.map((q, i) => ({ q, i, got: r.res[i] })).filter(x => x.got.points < x.q.points);
+      chatCtx = { title: 'Slutprov: ' + c.areas[st.area].t + ' (' + r.grade + ')', text: miss.map(({ q, i, got }) => `Uppgift ${i + 1} (${q.level}, ${got.points}/${q.points} p)\nFråga: ${q.question}\nMitt svar: ${q.type === 'mc' ? (q.options[st.answers[i]] || '-') : (st.answers[i] || '-')}\nLärarens kommentar: ${got.feedback}\nLösning: ${q.solution}`).join('\n\n').slice(0, 12000) };
+      chatCourse = st.course; renderCourseChips(); renderCtx(); go('fraga');
+      send('Gå igenom uppgifterna jag missade på slutprovet, en i taget. Förklara steg för steg hur man löser dem och vad jag gjorde fel, och ge mig sedan en liknande uppgift att öva på.', 'Gå igenom mina fel på slutprovet');
+    }
+    return true;
+  }
+  return false;
 }
 /* ---------- Läs: lärobokstext per kapitel ---------- */
 let readState = null;
@@ -2319,8 +2671,9 @@ function renderWrite(body){
   typeset(wb);
 }
 $('#course-body').addEventListener('click', e => {
+  if (examClick(e)) return;
   const rd = e.target.closest('[data-read]');
-  if (rd) { readState = { course: activeCourse, area: Number(rd.dataset.read), ai: {} }; quizState = null; practiceState = null; writeState = null; renderCourse(); window.scrollTo(0, 0); return; }
+  if (rd) { readState = { course: activeCourse, area: Number(rd.dataset.read), ai: {} }; examState = null; quizState = null; practiceState = null; writeState = null; renderCourse(); window.scrollTo(0, 0); return; }
   const ra = e.target.closest('[data-ract]');
   if (ra && readState) {
     const a = ra.dataset.ract, st = readState, c = COURSES[st.course];
