@@ -1,68 +1,68 @@
 # Pluggrummet
 
-Pluggrummet är en gratis pluggapp för gymnasiet med AI-hjälp, quiz, lektioner, formelblad och läsavsnitt. Just nu finns kurserna Kemi 1, Fysik 2, Matematik 3c och Svenska 2.
+Pluggrummet is a free study app for Swedish upper secondary school (gymnasiet). It has AI help, quizzes, lessons, formula sheets and reading sections for several courses, and more are added over time. The app itself is in Swedish.
 
-Appen: https://sebpol2008.github.io/pluggrummet/
+App: https://sebpol2008.github.io/pluggrummet/
 
-Pluggrummet är ett **privat hobbyprojekt**. Det är inget företag, ingen skola och ingen officiell tjänst.
-
----
-
-## Ansvarsfriskrivning: läs detta innan du använder appen
-
-**Du använder Pluggrummet helt på egen risk.**
-
-- Appen tillhandahålls **i befintligt skick ("as is")**, utan några garantier. Det finns inga löften om att den alltid fungerar, att den är felfri eller att din data finns kvar.
-- **Den som har gjort appen ansvarar inte** för någon skada eller förlust som uppstår när du använder appen. Det gäller till exempel:
-  - fel svar från AI:n eller fel i quiz, lektioner, formelblad eller läsavsnitt
-  - sämre betyg, missade inlämningar eller problem i skolan
-  - fusk, plagiat eller brott mot skolans regler när du använder AI-skrivna texter
-  - data som försvinner, till exempel chattar, pluggpaket, quizresultat eller texter
-  - att din Gemini-nyckel eller ditt Google-konto används av någon annan
-  - avbrott, buggar eller ändringar hos Google, Firebase, GitHub eller andra tjänster som appen bygger på
-- **Du ansvarar själv** för vad du skriver, vad du laddar upp och hur du använder svaren.
-- Appen kan ändras, pausas eller stängas ner när som helst, utan förvarning.
-
-Genom att använda appen godkänner du detta.
+Pluggrummet is a **private hobby project**. It is not a company, a school or an official service.
 
 ---
 
-## Vad sparas, och var?
+## Disclaimer: read this before using the app
 
-| Vad | Var | Vem kan se det |
+**You use Pluggrummet entirely at your own risk.**
+
+- The app is provided **"as is" and "as available"**, without warranties of any kind, express or implied. There is no promise that it will always work, that it is free of errors, or that your data will be kept.
+- **The creator of the app is not liable** for any damage or loss that results from using it. This includes, for example:
+  - wrong answers from the AI, or errors in quizzes, lessons, formula sheets or reading sections
+  - lower grades, missed assignments or other problems at school
+  - cheating, plagiarism or breaking school rules by using AI-written text
+  - lost data, such as chats, study packs, quiz results or texts
+  - someone else using your Gemini API key or your Google account
+  - outages, bugs or changes at Google, Firebase, GitHub or other services the app depends on
+- **You are responsible** for what you write, what you upload and how you use the answers.
+- The app may be changed, paused or shut down at any time without notice.
+
+By using the app, you accept these terms.
+
+---
+
+## What is stored, and where?
+
+| What | Where | Who can see it |
 |---|---|---|
-| Allt du gör i appen | I webbläsaren på din egen enhet | Bara den som använder enheten |
-| Namn, e-post, kurser, nivåer, lästa kapitel, quizresultat, sparade paket, chattar och skrivträning, **om du loggar in** | Google Firebase, servrar i Stockholm | Du via appen. Den som driver appen har teknisk åtkomst som administratör. |
-| Din Gemini-nyckel | På din enhet. I ditt konto **bara om du själv kryssar i det.** | Samma som ovan |
-| Det du skriver till AI:n och filer du laddar upp | Skickas till **Google Gemini** för att få ett svar | Google. På gratisnivån får Google använda innehållet för att förbättra sina tjänster, och människor kan läsa det. |
+| Everything you do in the app | In the browser on your own device | Only whoever uses that device |
+| Name, email, courses, levels, chapters read, quiz results, saved packs, chats and writing practice, **if you sign in** | Google Firebase, servers in Stockholm, Sweden | You, through the app. The person running the app has technical access as an administrator. |
+| Your Gemini API key | On your device. In your account **only if you choose to tick that box.** | Same as above |
+| What you write to the AI, and files you upload | Sent to **Google Gemini** to get an answer | Google. On the free tier, Google may use the content to improve its services, and it may be read by humans. |
 
-**Ditt lösenord når aldrig appen.** Inloggningen sker hos Google.
+**Your password never reaches the app.** Sign-in is handled by Google.
 
-Säkerhetsreglerna i databasen gör att varje inloggad person bara kan läsa och skriva sin egen data. Ingen annan användare kan se den.
+The database security rules make sure each signed-in person can only read and write their own data. No other user can see it.
 
-## Risker du ska känna till
+## Risks you should know about
 
-1. **AI:n kan ha fel.** Kontrollera viktiga svar mot boken, facit eller din lärare.
-2. **Skriv aldrig något privat till AI:n**, till exempel personnummer, adresser, lösenord, hälsouppgifter eller saker om andra personer.
-3. **Följ skolans regler.** Lämna inte in AI-skrivna texter som dina egna.
-4. **Håll din Gemini-nyckel hemlig.** Den som har den kan använda din gratiskvot.
-5. **Skydda ditt Google-konto** med tvåstegsverifiering. Kontot är nyckeln till din data.
-6. **Spara viktiga texter på ett annat ställe också.** Data i appen kan försvinna.
+1. **The AI can be wrong.** Check important answers against your textbook, the answer key or your teacher.
+2. **Never write anything private to the AI**, such as personal identity numbers, addresses, passwords, health information or details about other people.
+3. **Follow your school's rules.** Do not hand in AI-written text as your own work.
+4. **Keep your Gemini API key secret.** Anyone who has it can use your free quota.
+5. **Protect your Google account** with two-step verification. It is the key to your data.
+6. **Keep a copy of important texts somewhere else too.** Data in the app can be lost.
 
-## Kostar det något?
+## Does it cost anything?
 
-Nej. Appen använder bara gratistjänster (Google Gemini gratisnivå, Firebase Spark och GitHub Pages), och inget betalkort är kopplat. Om en gratiskvot tar slut slutar funktionen att fungera tills kvoten nollställs. Det kostar inga pengar.
+No. The app only uses free services: the Google Gemini free tier, the Firebase Spark plan and GitHub Pages. No payment card is connected. If a free quota runs out, that feature stops working until the quota resets. It never costs money.
 
-## Dina rättigheter
+## Your rights
 
-- Du kan när som helst **logga ut**. Det som finns på din enhet ligger kvar.
-- Du kan **radera ditt konto och all din data i molnet** under *Inställningar → Konto och synk → Radera mitt konto*.
-- Du kan radera allt på din enhet under *Inställningar → Radera all sparad data*.
-- Har du frågor kan du höra av dig till den som gav dig länken till appen.
+- You can **sign out** at any time. Whatever is on your device stays there.
+- You can **delete your account and all your data in the cloud** under *Inställningar → Konto och synk → Radera mitt konto*.
+- You can delete everything on your device under *Inställningar → Radera all sparad data*.
+- If you have questions, contact the person who gave you the link to the app.
 
-## Tjänster som appen använder
+## Services the app uses
 
-- [Google Gemini API](https://ai.google.dev/), för AI-svaren
-- [Google Firebase](https://firebase.google.com/), för inloggning och synk
-- [GitHub Pages](https://pages.github.com/), där appen ligger
-- Öppna bibliotek från CDN: MathJax, marked, DOMPurify, mammoth, JSZip och pptxgenjs
+- [Google Gemini API](https://ai.google.dev/), for AI answers
+- [Google Firebase](https://firebase.google.com/), for sign-in and sync
+- [GitHub Pages](https://pages.github.com/), which hosts the app
+- Open-source libraries loaded from CDNs: MathJax, marked, DOMPurify, mammoth, JSZip and pptxgenjs
