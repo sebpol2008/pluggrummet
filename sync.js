@@ -236,6 +236,7 @@
   function errText(e) {
     var c = (e && e.code) || '';
     if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') return 'Inloggningen avbröts.';
+    if (c === 'auth/configuration-not-found' || c === 'auth/operation-not-allowed') return 'Google-inloggning är inte påslagen i Firebase än. Gå till Authentication → Sign-in method → Google → Enable → Spara.';
     if (c === 'auth/unauthorized-domain') return 'Den här adressen är inte godkänd i Firebase. Lägg till den under Authentication → Settings → Authorized domains.';
     if (c === 'auth/network-request-failed' || c === 'unavailable') return 'Kunde inte nå Google. Kolla internet och försök igen.';
     if (c === 'permission-denied') return 'Firebase nekade åtkomst. Kolla att reglerna under Firestore → Rules är publicerade.';
