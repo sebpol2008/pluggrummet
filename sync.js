@@ -251,6 +251,7 @@
     var text = $('sync-text'); if (!text) return;
     var on = !!user;
     if ($('cd-sync')) $('cd-sync').hidden = on || !!meta.uid;
+    $('sync-delete-row').hidden = !on;
     $('sync-login').hidden = on; $('sync-now').hidden = !on; $('sync-logout').hidden = !on; $('sync-key-row').hidden = !on;
     $('sync-login').disabled = false;
     $('sync-key').checked = !!meta.withKey;
@@ -263,8 +264,18 @@
     }
     var s = $('sync-status'); s.hidden = !status; s.textContent = status; s.className = 'notice' + (statusBad ? ' bad' : '');
   }
+  var TERMS_V = '2';
+  function openTerms(forLogin) {
+    var d = $('terms-dialog'); if (!d) return;
+    $('terms-accept-row').hidden = !forLogin; $('terms-accept').hidden = !forLogin;
+    $('terms-check').checked = false; $('terms-accept').disabled = true;
+    if (d.open) d.close();
+    try { d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+    d.scrollTop = 0;
+  }
   var userLogin = false;
   function login() {
+    if (rawGet('pr_terms') !== TERMS_V) { openTerms(true); if (!fb) loadSdk().catch(function () {}); return; }
     setStatus(''); userLogin = true;
     var go = function () {
       var p = new fb.auth.GoogleAuthProvider();
@@ -283,6 +294,18 @@
     if (!$('sync-login')) return;
     Array.prototype.forEach.call(document.querySelectorAll('[data-sync-login]'), function (b) { b.addEventListener('click', login); });
     $('sync-now').addEventListener('click', function () { sync(true); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-terms-open]'), function (b) { b.addEventListener('click', function () { openTerms(false); }); });
+    $('terms-check').addEventListener('change', function (e) { $('terms-accept').disabled = !e.target.checked; });
+    $('terms-close').addEventListener('click', function () { $('terms-dialog').close(); });
+    $('terms-accept').addEventListener('click', function () {
+      rawSet('pr_terms', TERMS_V); $('terms-dialog').close(); login();
+    });
+    $('sync-delete').addEventListener('click', function () {
+      var b = $('sync-delete');
+      if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Säker? Kontot och all data i molnet raderas för gott. Tryck igen'; return; }
+      b.dataset.confirm = ''; b.textContent = 'Radera mitt konto och all data i molnet';
+      deleteAccount();
+    });
     $('sync-logout').addEventListener('click', function () {
       if (!fb) return;
       push().catch(function () {}).then(function () { return fb.auth().signOut(); }).then(function () { toast('Utloggad. Det som finns på enheten ligger kvar.'); });
@@ -310,6 +333,31 @@
     if (document.visibilityState === 'hidden' && user && Object.keys(meta.dirty).length) push().catch(function () {});
   });
   window.addEventListener('online', function () { if (user) sync(); });
+
+  /* ---------- Radera kontot (GDPR: rätten att bli raderad) ---------- */
+  async function deleteAccount() {
+    if (!user || !fb) return;
+    setStatus('Raderar…');
+    try {
+      var snap = await col().get(), db = fb.firestore(), batch = db.batch(), n = 0;
+      for (var i = 0; i < snap.docs.length; i++) {
+        batch.delete(snap.docs[i].ref);
+        if (++n % 400 === 0) { await batch.commit(); batch = db.batch(); }
+      }
+      await batch.commit();
+      try { await user.delete(); }
+      catch (e) {
+        if (e && e.code === 'auth/requires-recent-login') {
+          await user.reauthenticateWithPopup(new fb.auth.GoogleAuthProvider());
+          await user.delete();
+        } else throw e;
+      }
+      meta = { base: {}, dirty: {}, cn: {} }; saveMeta(); rawSet('pr_terms', null);
+      setStatus('Ditt konto och all din data i molnet är raderade. Det som finns på den här enheten ligger kvar.');
+    } catch (e) {
+      setStatus('Kunde inte radera allt: ' + errText(e), true);
+    }
+  }
 
   window.PRSync = {
     // Används av "Radera all sparad data": raderar bara på den här enheten, inte i kontot.

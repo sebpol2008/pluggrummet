@@ -1,5 +1,5 @@
 // Pluggrummet service worker: gör appen installerbar och snabb. AI-anrop till Google cachas aldrig.
-const CACHE = 'pluggrummet-v35';
+const CACHE = 'pluggrummet-v36';
 const SHELL = ['./', './index.html', './sync.js', './bank.js', './learn.js', './learn-kemi.js', './learn-fysik.js', './learn-matte.js', './learn-svenska.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

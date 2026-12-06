@@ -364,6 +364,7 @@ html.intro-calm .intro-name span{background-size:100% 100%;animation:none}
 .course-bar select{font-size:1.1rem;font-weight:700;font-family:var(--f-display)}
 dialog.picker{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-shadow:var(--shadow)}
 dialog.picker::backdrop{background:rgba(10,15,30,.55)}
+dialog.terms{width:min(640px,calc(100vw - 32px))} dialog.terms h3{font-size:1.05rem;margin:6px 0 -4px} dialog.terms ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.5}
 .cd{display:flex;flex-direction:column;gap:12px;margin:0}
 .cd h2{font-size:1.4rem}
 .cd-list{display:flex;flex-direction:column;gap:8px}
@@ -754,9 +755,11 @@ if(_off||_nav==='reload'||_nav==='back_forward'){_i.remove();}else{document.docu
         <button class="btn primary" type="button" id="sync-login" data-sync-login>Logga in med Google</button>
         <button class="btn" type="button" id="sync-now" hidden>Synka nu</button>
         <button class="btn ghost" type="button" id="sync-logout" hidden>Logga ut</button>
+        <button class="btn ghost" type="button" data-terms-open>Integritet och risker</button>
       </div>
       <label id="sync-key-row" hidden style="display:flex;gap:8px;align-items:center;margin-top:10px;cursor:pointer"><input type="checkbox" id="sync-key"> Spara Gemini-nyckeln i mitt konto också, så slipper jag klistra in den på varje enhet</label>
       <div id="sync-status" class="notice" hidden style="margin-top:10px"></div>
+      <div class="key-row" id="sync-delete-row" hidden><button class="btn ghost danger" type="button" id="sync-delete">Radera mitt konto och all data i molnet</button></div>
     </div>
     <div>
       <div class="eyebrow">Inställningar</div>
@@ -871,12 +874,52 @@ if(_off||_nav==='reload'||_nav==='back_forward'){_i.remove();}else{document.docu
     <div class="cd-list" id="cd-list"></div>
     <p class="lede" style="margin:0">Fler kurser läggs till efter hand.</p>
     <div class="notice" id="cd-sync" hidden style="margin:0">Har du redan använt Pluggrummet på en annan enhet? Logga in så hämtas allt du sparat.
-      <div class="key-row" style="margin-top:8px"><button class="btn small" type="button" data-sync-login>Logga in med Google</button></div></div>
+      <div class="key-row" style="margin-top:8px"><button class="btn small" type="button" data-sync-login>Logga in med Google</button><button class="btn small ghost" type="button" data-terms-open>Integritet och risker</button></div></div>
     <div class="key-row">
       <button class="btn primary" value="save" id="cd-save">Spara</button>
       <button class="btn ghost" value="cancel" id="cd-cancel" formnovalidate>Avbryt</button>
     </div>
   </form>
+</dialog>
+<dialog class="picker terms" id="terms-dialog" aria-labelledby="terms-title">
+  <div class="cd">
+    <h2 id="terms-title">Integritet och risker</h2>
+    <p class="lede" style="margin:0">Pluggrummet är ett hobbyprojekt, inget företag. Här står i klartext vad som sparas, vem som kan se det och vad du ska tänka på.</p>
+    <div class="notice bad" style="margin:0"><b>Du använder appen på egen risk.</b> Appen ges ut i befintligt skick, utan garantier. Den som har gjort appen ansvarar inte för fel svar, sämre betyg, problem i skolan, data som försvinner eller annat som kan hända när du använder den. Läs hela texten i <a href="https://github.com/sebpol2008/pluggrummet#readme" target="_blank" rel="noopener noreferrer">README-filen</a>.</div>
+    <h3>Vad sparas var?</h3>
+    <ul>
+      <li><b>På din enhet:</b> allt du gör i appen sparas i webbläsaren på mobilen eller datorn.</li>
+      <li><b>I ditt konto, om du loggar in:</b> ditt namn och din e-post från Google, dina kurser och nivåer, lästa kapitel, quizresultat, sparade paket, chattar och skrivträning. Datan ligger hos Google (Firebase) på servrar i Stockholm.</li>
+      <li><b>Din Gemini-nyckel</b> sparas bara i kontot om du själv kryssar i det.</li>
+      <li><b>Ditt lösenord</b> når aldrig appen. Inloggningen sker hos Google.</li>
+    </ul>
+    <h3>Vem kan se det?</h3>
+    <ul>
+      <li>Via appen kan bara du se din data. Ingen annan användare kan läsa den.</li>
+      <li>Den som driver appen har teknisk åtkomst till databasen, som en administratör. Datan tittas inte på och delas inte med någon.</li>
+      <li>Det du skriver till AI:n och de filer du laddar upp skickas till <b>Google Gemini</b> för att få ett svar. På Googles gratisnivå får Google använda innehållet för att förbättra sina tjänster, och det kan läsas av människor. <b>Skriv eller ladda därför aldrig upp något privat</b>, till exempel personnummer, adresser, lösenord eller saker om andra personer.</li>
+    </ul>
+    <h3>Risker att känna till</h3>
+    <ul>
+      <li><b>AI:n kan ha fel.</b> Kolla viktiga svar mot boken, facit eller din lärare.</li>
+      <li><b>Fusk:</b> följ skolans regler. Lämna inte in AI-skrivna texter som dina egna.</li>
+      <li><b>Håll Gemini-nyckeln hemlig.</b> Den som har den kan använda din gratiskvot.</li>
+      <li><b>Ditt Google-konto är nyckeln till din data.</b> Slå gärna på tvåstegsverifiering hos Google.</li>
+      <li><b>Ingen garanti:</b> data kan försvinna om något går fel. Spara viktiga texter på ett annat ställe också.</li>
+      <li><b>Det kostar inget.</b> Appen använder bara gratistjänster, och inget betalkort är kopplat.</li>
+    </ul>
+    <h3>Dina rättigheter</h3>
+    <ul>
+      <li>Du kan när som helst logga ut. Det som finns på enheten ligger då kvar.</li>
+      <li>Under <b>Inställningar → Konto och synk → Radera mitt konto</b> tar du bort ditt konto och all din data i molnet för gott.</li>
+      <li>Har du frågor kan du höra av dig till den som gav dig länken till appen.</li>
+    </ul>
+    <label id="terms-accept-row" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="terms-check" style="margin-top:4px"> Jag har läst detta, förstår riskerna och använder appen på egen risk</label>
+    <div class="key-row">
+      <button class="btn primary" type="button" id="terms-accept" disabled>Fortsätt och logga in</button>
+      <button class="btn ghost" type="button" id="terms-close">Stäng</button>
+    </div>
+  </div>
 </dialog>
 <footer class="wrap">AI kan räkna fel ibland. Kolla svaret mot facit eller din lärare när det är viktigt.</footer>
 
