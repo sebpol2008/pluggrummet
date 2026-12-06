@@ -1095,7 +1095,7 @@ function errCopy(e){
     case 'storage_full': return 'Webbläsarens lagring är full. Ta bort några gamla paket och försök igen.';
     case 'offline': return 'Ingen internetanslutning. Kolla nätet och försök igen.';
     case 'search_unavailable': return 'Google-sökningen fungerar inte med den här modellen just nu. Stäng av ”Sök på Google” och försök igen.';
-    case 'overloaded': return e.allBusy ? 'Googles AI är överbelastad just nu. Appen provade flera modeller men alla var upptagna. Vänta en minut och försök igen.' : 'Googles AI är överbelastad just nu. Försök igen om en stund.';
+    case 'overloaded': return e.allBusy ? 'Googles AI är överbelastad just nu. Appen provade flera modeller och väntade, men alla var fortfarande upptagna. Vänta några minuter och försök igen.' : 'Googles AI är överbelastad just nu. Försök igen om en stund.';
     default: return e && e.allBusy ? 'Googles AI svarar inte just nu. Appen provade flera modeller. Vänta en minut och försök igen.' : 'Något gick fel hos Google. Försök igen om en stund.';
   }
 }
@@ -1219,6 +1219,20 @@ async function geminiAuto(input, opts = {}){
     .filter(n => n && !tried.has(n) && (limitedUntil[n] || 0) <= now())
     .map((n, i) => ({ n, k: ((busyUntil[n] || 0) > now() ? 100 : 0) + i })).sort((a, b) => a.k - b.k).map(x => x.n);
   let lastErr = null, loaded = false;
+  // Överbelastning går oftast över på några sekunder. Är alla modeller upptagna väntar appen och försöker igen
+  // (3 s, 7 s, 15 s) innan den ger upp. Under tiden visas en notis så att man vet att den jobbar.
+  const WAITS = [3, 7, 15];
+  for (let round = 0; round <= WAITS.length; round++) {
+  if (round > 0) {
+    if (!lastErr || !/overloaded|upstream_error/.test(lastErr.code)) break;
+    const w = WAITS[round - 1];
+    toast(`Googles AI är upptagen. Försöker igen om ${w} s…`);
+    await new Promise((ok, bad) => {
+      const t = setTimeout(ok, w * 1000);
+      if (opts.signal) opts.signal.addEventListener('abort', () => { clearTimeout(t); bad({ code: 'cancelled', message: '' }); }, { once: true });
+    });
+    tried.clear(); Object.keys(busyUntil).forEach(k => delete busyUntil[k]);
+  }
   for (let attempt = 0; attempt < 6; attempt++) {
     let list = candidates();
     if (!list.length && !loaded && apiKey) { loaded = true; try { names = await loadModels(); store.set('pr_models', names); } catch {} list = candidates(); }
@@ -1241,6 +1255,8 @@ async function geminiAuto(input, opts = {}){
       if (e.code === 'overloaded' || e.code === 'upstream_error') { busyUntil[next] = now() + 3 * 60e3; continue; }
       throw e;
     }
+  }
+  if (!lastErr || !/overloaded|upstream_error/.test(lastErr.code)) break;
   }
   if (lastErr && lastErr.code === 'rate_limited') lastErr.allLimited = true;
   if (lastErr && /overloaded|upstream_error/.test(lastErr.code)) lastErr.allBusy = true;
