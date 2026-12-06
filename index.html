@@ -747,6 +747,17 @@ if(_off||_nav==='reload'||_nav==='back_forward'){_i.remove();}else{document.docu
 
   <!-- INSTÄLLNINGAR -->
   <section class="view" id="view-installningar" hidden>
+    <div class="panel" id="sync-panel">
+      <b style="font-size:1.1rem">👤 Konto och synk</b>
+      <p class="lede" style="margin:0" id="sync-text">Logga in med Google så följer det du pluggar med mellan mobilen och datorn.</p>
+      <div class="key-row">
+        <button class="btn primary" type="button" id="sync-login" data-sync-login>Logga in med Google</button>
+        <button class="btn" type="button" id="sync-now" hidden>Synka nu</button>
+        <button class="btn ghost" type="button" id="sync-logout" hidden>Logga ut</button>
+      </div>
+      <label id="sync-key-row" hidden style="display:flex;gap:8px;align-items:center;margin-top:10px;cursor:pointer"><input type="checkbox" id="sync-key"> Spara Gemini-nyckeln i mitt konto också, så slipper jag klistra in den på varje enhet</label>
+      <div id="sync-status" class="notice" hidden style="margin-top:10px"></div>
+    </div>
     <div>
       <div class="eyebrow">Inställningar</div>
       <h1 style="font-size:1.8rem">Koppla in Googles gratis-AI</h1>
@@ -828,7 +839,7 @@ if(_off||_nav==='reload'||_nav==='back_forward'){_i.remove();}else{document.docu
     </div>
     <div class="panel">
       <b>Vem ser vad?</b>
-      <p class="lede" style="margin:0">Nyckeln, dina chattar och dina pluggpaket sparas bara i den här webbläsaren, inte i filen. Du kan alltså skicka filen till en kompis utan att din nyckel följer med. Det du frågar och laddar upp skickas till Google för att få svar, så ladda bara upp skolmaterial och inget privat.</p>
+      <p class="lede" style="margin:0">Nyckeln, dina chattar och dina pluggpaket sparas i den här webbläsaren. Om du loggar in sparas de också i ditt eget konto, som bara du kan läsa. Nyckeln sparas bara i kontot om du själv kryssar i det. Radera-knappen här nedanför raderar bara det som finns på den här enheten. Det du frågar och laddar upp skickas till Google för att få svar, så ladda bara upp skolmaterial och inget privat.</p>
       <div class="key-row"><button class="btn ghost danger" type="button" id="wipe">Radera all sparad data</button></div>
     </div>
     <div class="panel">
@@ -859,6 +870,8 @@ if(_off||_nav==='reload'||_nav==='back_forward'){_i.remove();}else{document.docu
     <p class="lede" style="margin:0">Välj kurserna du vill plugga på. Du kan ändra det när som helst under Inställningar.</p>
     <div class="cd-list" id="cd-list"></div>
     <p class="lede" style="margin:0">Fler kurser läggs till efter hand.</p>
+    <div class="notice" id="cd-sync" hidden style="margin:0">Har du redan använt Pluggrummet på en annan enhet? Logga in så hämtas allt du sparat.
+      <div class="key-row" style="margin-top:8px"><button class="btn small" type="button" data-sync-login>Logga in med Google</button></div></div>
     <div class="key-row">
       <button class="btn primary" value="save" id="cd-save">Spara</button>
       <button class="btn ghost" value="cancel" id="cd-cancel" formnovalidate>Avbryt</button>
@@ -875,6 +888,7 @@ window.MathJax = {
   startup: { typeset: false, ready() { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => window.__mjFlush && window.__mjFlush()); } }
 };
 </script>
+<script src="sync.js"></script>
 <script src="bank.js"></script>
 <script src="learn.js"></script>
 <script src="learn-kemi.js"></script>
@@ -1394,8 +1408,8 @@ $('#key-del').addEventListener('click', () => {
 $('#wipe').addEventListener('click', () => {
   const b = $('#wipe');
   if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Säker? Allt raderas. Tryck igen'; return; }
-  try { Object.keys(localStorage).filter(k => k.startsWith('pr_')).forEach(k => localStorage.removeItem(k)); } catch {}
-  location.reload();
+  const done = () => { try { Object.keys(localStorage).filter(k => k.startsWith('pr_')).forEach(k => localStorage.removeItem(k)); } catch {} location.reload(); };
+  if (window.PRSync) window.PRSync.localWipe().then(done); else done();
 });
 const searchTgl = $('#search-tgl');
 searchTgl.setAttribute('aria-pressed', String(useSearch));
@@ -1563,8 +1577,8 @@ function renderCourse(){
         <ul>${a.p.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
         ${a.f && a.f.length ? `<div class="formulas">${a.f.map(([l, t]) => `<div class="formula"><span class="lbl">${esc(l)}</span>${c.math ? `<span class="tex">${esc('$' + t + '$')}</span>` : `<span class="txt">${esc(t)}</span>`}</div>`).join('')}</div>` : ''}
         <div class="acts">
-          <button class="btn small primary" type="button" data-read="${i}">Läs</button>
-          <button class="btn small" type="button" data-ask="Förklara området ”${esc(a.t)}” i ${esc(activeCourse)} från grunden, med ett enkelt exempel och vanliga misstag.">Förklara</button>
+          <button class="btn small primary" type="button" data-read="${i}" title="Läs kapitlet med bilder och förklaringar">Läs</button>
+          <button class="btn small" type="button" data-ask="Förklara området ”${esc(a.t)}” i ${esc(activeCourse)} från grunden, med ett enkelt exempel och vanliga misstag.">Fråga AI</button>
           <button class="btn small" type="button" data-practice="${i}">Öva</button>
           <button class="btn small quiz-btn" type="button" data-quiz="${i}">Quiz</button>
         </div>
